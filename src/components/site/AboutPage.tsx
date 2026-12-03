@@ -1,138 +1,212 @@
-import { HeartHandshake, ShieldCheck, Users, Workflow } from "lucide-react";
+import { Handshake, Repeat2, Scale, ShieldCheck } from "lucide-react";
 
-import { values } from "@/data/site";
-import { PageHero, PartnerCta, SectionHeading } from "./Shared";
+import { about, communityPartners, servicePartnerCta, values } from "@/data/content";
+import { SERVICE_REQUEST_URL } from "@/data/site";
+import {
+  ButtonLink,
+  LogoWall,
+  PageHero,
+  Reveal,
+  SectionHeading,
+  ServicePartnerCta,
+} from "./Shared";
+import { SectionNav } from "./Enterprise";
 
-const valueIcons = [Workflow, HeartHandshake, ShieldCheck, Users];
-const communityPartners = [
-  {
-    name: "Disney VoluntEARS",
-    image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/10/disney-voluntEARS.png",
-    href: "https://disneyconnect.com/disneyland/our-impact/disney-voluntears/",
-  },
-  {
-    name: "Feeding America",
-    image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/10/Feeding_America_logo.svg.png",
-    href: "https://www.feedingamerica.org/",
-  },
-  {
-    name: "Habitat for Humanity",
-    image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/10/HallCounty_Hz_2clr-.png",
-    href: "https://www.habitat.org/",
-  },
-  {
-    name: "St. Jude",
-    image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/10/St.-Jude-Logo-2002.png",
-    href: "https://www.stjude.org/",
-  },
-  {
-    name: "Waterkeeper Alliance",
-    image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/10/WKA_Logo_Blue_on_Transparent_903x.png",
-    href: "https://waterkeeper.org/",
-  },
-  {
-    name: "Wounded Warrior Project",
-    image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/10/wounded-warrior-project-vector-logo.png",
-    href: "https://www.woundedwarriorproject.org/",
-  },
-];
+const valueIcons = [Repeat2, Scale, ShieldCheck, Handshake];
 
 export function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="Who we serve"
-        title="Our mission"
-        description="Reliable, best-in-class professional services that help our partners meet their business goals—delivered with thoroughness, trust, and integrity."
-        image="https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/09/Ware-Construciton-2-scaled-1-1920x1440.webp"
-        current="Who We Are"
+        eyebrow={about.eyebrow}
+        title={about.title}
+        description={about.mission}
+        image={about.images.hero}
+        crumbs={[{ label: "About" }, { label: "Who We Are" }]}
+        actions={
+          <>
+            <ButtonLink to="/contact">Partner with RAS</ButtonLink>
+            <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
+              Request Service
+            </ButtonLink>
+          </>
+        }
+        highlights={[
+          "Nearly two decades of experience",
+          "Long-term partnerships",
+          "Safety-conscious teams",
+        ]}
       />
 
-      <section className="section-space bg-background">
-        <div className="site-container grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="eyebrow">A 15-year legacy</p>
-            <h2 className="display-title mt-3 text-5xl sm:text-6xl">Here today. Here for the long haul.</h2>
-          </div>
-          <div className="space-y-5 text-lg text-muted-foreground">
-            <p>
-              In a world driven by instant gratification and short-term gains, RAS stands apart. With nearly two decades of industry experience, we are committed to long-term stability in our team, finances, and operations.
-            </p>
-            <p>
-              That’s how we ensure we’re here for you—not just today, but tomorrow, next year, and well into the future. We look ahead through the lens of long-term partnership.
-            </p>
-          </div>
+      <SectionNav
+        items={[
+          { id: "legacy", label: "Legacy" },
+          { id: "values", label: "Our values" },
+          { id: "leadership", label: "Leadership" },
+          { id: "community", label: "Community" },
+        ]}
+      />
+
+      {/* Legacy */}
+      <section
+        id="legacy"
+        aria-labelledby="legacy-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] bg-background"
+      >
+        <div className="site-container grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24">
+          <Reveal className="relative">
+            <div
+              className="absolute -inset-3 -z-10 rounded-sm bg-mist-soft sm:-inset-4"
+              aria-hidden="true"
+            />
+            <img
+              src={about.images.legacy}
+              alt="Right Angle Solutions field team at sunset"
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-sm object-cover shadow-card"
+            />
+            <div className="surface-dark absolute -bottom-6 right-6 rounded-sm bg-brand px-6 py-5 shadow-card sm:right-8">
+              <p className="font-display text-5xl font-bold leading-none text-on-dark">15</p>
+              <p className="mt-1 font-display text-sm font-semibold uppercase tracking-[0.18em] text-on-dark/85">
+                Year legacy
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <SectionHeading
+              id="legacy-title"
+              eyebrow="In this for the long haul"
+              title={about.legacy.title}
+            />
+            <div className="mt-6 space-y-5 text-lg leading-relaxed text-muted-foreground">
+              {about.legacy.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <section className="section-space bg-steel">
-        <div className="site-container">
-          <SectionHeading
-            eyebrow="Our values"
-            title="The standards behind every solution."
-            description="Our values guide how we serve, communicate, work safely, and build relationships."
-          />
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+      {/* Values */}
+      <section
+        id="values"
+        aria-labelledby="values-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] surface-dark relative isolate overflow-hidden bg-navy-deep"
+      >
+        <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
+        <div className="site-container py-16 lg:py-24">
+          <Reveal>
+            <SectionHeading
+              id="values-title"
+              dark
+              align="center"
+              eyebrow="Our Values"
+              title="The standard behind every project."
+            />
+          </Reveal>
+          <div className="mt-12 grid gap-px overflow-hidden rounded-sm border border-on-dark/10 bg-on-dark/10 md:grid-cols-2">
             {values.map((value, index) => {
-              const Icon = valueIcons[index] ?? Workflow;
+              const Icon = valueIcons[index] ?? ShieldCheck;
               return (
-                <article key={value.title} className="group border-l-4 border-primary bg-card p-7 shadow-card sm:p-9">
-                  <Icon className="size-10 text-primary" strokeWidth={1.5} aria-hidden="true" />
-                  <h3 className="mt-6 font-display text-3xl font-semibold uppercase">{value.title}</h3>
-                  <p className="mt-4 text-muted-foreground">{value.text}</p>
-                </article>
+                <Reveal
+                  key={value.title}
+                  delay={index * 90}
+                  className="flex flex-col bg-navy-deep p-8 sm:p-10"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="grid size-14 place-items-center rounded-sm bg-mist/10 text-mist">
+                      <Icon className="size-7" strokeWidth={1.6} aria-hidden="true" />
+                    </span>
+                    <span className="font-display text-5xl font-bold leading-none text-on-dark/10">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-6 font-display text-[1.9rem] font-semibold uppercase leading-tight text-on-dark">
+                    {value.title}
+                  </h3>
+                  <p className="mt-4 leading-relaxed text-on-dark/80">{value.text}</p>
+                </Reveal>
               );
             })}
           </div>
         </div>
       </section>
 
-      <section className="section-space bg-background">
-        <div className="site-container grid gap-10 lg:grid-cols-[0.65fr_1.35fr]">
-          <div>
-            <p className="eyebrow">Our leadership</p>
-            <h2 className="display-title mt-3 text-5xl">Duane E. Cook</h2>
-            <p className="mt-3 font-display text-xl font-semibold uppercase tracking-wide text-primary">Founder & CEO</p>
-          </div>
-          <div className="border-l-2 border-primary pl-7 text-lg leading-relaxed text-muted-foreground sm:pl-10">
-            <p>
-              Duane Cook, founder of Right Angle Solutions Inc.®, is a seasoned leader in facilities management who established the company with a steadfast commitment to integrity, safety, and practical solutions.
+      {/* Leadership */}
+      <section
+        id="leadership"
+        aria-labelledby="leadership-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] bg-card"
+      >
+        <div className="site-container grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24">
+          <Reveal className="order-2 lg:order-1">
+            <SectionHeading
+              eyebrow="Our Leadership"
+              title={about.leader.name}
+              id="leadership-title"
+            />
+            <p className="mt-3 font-display text-lg font-semibold uppercase tracking-[0.2em] text-brand">
+              {about.leader.eyebrow}
             </p>
-            <p className="mt-5">
-              Beginning with a hands-on approach, Duane developed RAS into the trusted “easy button” for clients, emphasizing long-term partnerships over quick transactions. Known for transparency and dedication, he ensures every project meets high standards without overcharging. His focus on understanding and aligning with partners’ goals has earned respect for a straightforward, results-driven approach.
+            <p className="mt-6 border-l-2 border-brand/40 pl-6 text-lg leading-relaxed text-muted-foreground">
+              {about.leader.bio}
             </p>
-          </div>
+          </Reveal>
+          <Reveal delay={120} className="order-1 lg:order-2">
+            <div className="surface-dark relative isolate overflow-hidden rounded-sm bg-navy-deep shadow-card">
+              <img
+                src={about.images.leadership}
+                alt=""
+                loading="lazy"
+                className="aspect-[6/5] w-full object-cover opacity-90"
+              />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-[linear-gradient(0deg,var(--navy-deep),transparent)] p-7">
+                <div>
+                  <p className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-mist">
+                    Founder &amp; CEO
+                  </p>
+                  <p className="mt-1 font-display text-3xl font-semibold uppercase text-on-dark">
+                    {about.leader.name}
+                  </p>
+                </div>
+                <span className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-on-dark-muted">
+                  Right Angle Solutions, Inc.®
+                </span>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <section className="section-space border-y border-border bg-steel">
-        <div className="site-container">
-          <SectionHeading
-            eyebrow="Giving back"
-            title="To our community"
-            description="RAS reinvests financially in our hometowns and commits time and energy to organizations that enrich communities and serve people in need. Together, we can and do make a difference."
-            align="center"
-          />
-          <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden border border-border bg-border md:grid-cols-3">
-            {communityPartners.map((partner) => (
-              <a
-                key={partner.name}
-                href={partner.href}
-                target="_blank"
-                rel="noreferrer"
-                className="flex min-h-36 items-center justify-center bg-card p-7 transition-colors hover:bg-accent"
-              >
-                <img src={partner.image} alt={partner.name} className="max-h-20 w-auto object-contain" loading="lazy" />
-              </a>
-            ))}
-          </div>
+      {/* Community */}
+      <section
+        id="community"
+        aria-labelledby="community-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] border-t border-border bg-background"
+      >
+        <div className="site-container py-16 lg:py-24">
+          <Reveal className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+            <SectionHeading
+              id="community-title"
+              eyebrow={about.community.eyebrow}
+              title={about.community.title}
+            />
+            <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
+              {about.community.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              <p className="font-display text-xl font-semibold uppercase tracking-[0.06em] text-brand">
+                {about.community.closing}
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <LogoWall logos={communityPartners} size="lg" className="mt-12" />
+          </Reveal>
         </div>
       </section>
 
-      <PartnerCta
-        title="Build a lasting partnership with RAS."
-        text="Schedule a call with our team to learn about tailored, turnkey solutions for your organization."
-      />
+      <ServicePartnerCta text={servicePartnerCta.about} label="Contact Us" />
     </>
   );
 }

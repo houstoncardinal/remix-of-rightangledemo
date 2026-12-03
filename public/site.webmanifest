@@ -1,0 +1,27 @@
+{
+  "name": "Right Angle Solutions, Inc.®",
+  "short_name": "RAS",
+  "description": "Turnkey Facility Maintenance Solutions — 24/7 emergency: (855) 218-0440",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#334a76",
+  "icons": [
+    {
+      "src": "/brand/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/favicon-270x270.png",
+      "sizes": "270x270",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/favicon-180x180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

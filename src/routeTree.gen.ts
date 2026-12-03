@@ -13,9 +13,21 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as SiteMapRouteImport } from './routes/site-map'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as WhyChooseUsRouteImport } from './routes/why-choose-us'
 import { Route as DivisionsIndexRouteImport } from './routes/divisions.index'
+import { Route as DivisionsAmusementParkNovelVenueServicesRouteImport } from './routes/divisions.amusement-park-novel-venue-services'
+import { Route as DivisionsEnvironmentalServicesRouteImport } from './routes/divisions.environmental-services'
+import { Route as DivisionsFabricationWeldingAndErectionRouteImport } from './routes/divisions.fabrication-welding-and-erection'
+import { Route as DivisionsFacilityMaintenanceAndConstructionRouteImport } from './routes/divisions.facility-maintenance-and-construction'
+import { Route as DivisionsSafetyRescueRouteImport } from './routes/divisions.safety-rescue'
+import { Route as DivisionsWaterInfrastructureRouteImport } from './routes/divisions.water-infrastructure'
+import { Route as MarketsIndexRouteImport } from './routes/markets.index'
+import { Route as MarketsCommercialIndustrialRouteImport } from './routes/markets.commercial-industrial'
+import { Route as MarketsFederalDefenseRouteImport } from './routes/markets.federal-defense'
+import { Route as MarketsInfrastructureRouteImport } from './routes/markets.infrastructure'
+import { Route as MarketsSustainabilityRouteImport } from './routes/markets.sustainability'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +49,11 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SiteMapRoute = SiteMapRouteImport.update({
+  id: '/site-map',
+  path: '/site-map',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsConditionsRoute = TermsConditionsRouteImport.update({
   id: '/terms-conditions',
   path: '/terms-conditions',
@@ -52,24 +69,109 @@ const DivisionsIndexRoute = DivisionsIndexRouteImport.update({
   path: '/divisions/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DivisionsAmusementParkNovelVenueServicesRoute =
+  DivisionsAmusementParkNovelVenueServicesRouteImport.update({
+    id: '/divisions/amusement-park-novel-venue-services',
+    path: '/divisions/amusement-park-novel-venue-services',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DivisionsEnvironmentalServicesRoute =
+  DivisionsEnvironmentalServicesRouteImport.update({
+    id: '/divisions/environmental-services',
+    path: '/divisions/environmental-services',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DivisionsFabricationWeldingAndErectionRoute =
+  DivisionsFabricationWeldingAndErectionRouteImport.update({
+    id: '/divisions/fabrication-welding-and-erection',
+    path: '/divisions/fabrication-welding-and-erection',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DivisionsFacilityMaintenanceAndConstructionRoute =
+  DivisionsFacilityMaintenanceAndConstructionRouteImport.update({
+    id: '/divisions/facility-maintenance-and-construction',
+    path: '/divisions/facility-maintenance-and-construction',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DivisionsSafetyRescueRoute = DivisionsSafetyRescueRouteImport.update({
+  id: '/divisions/safety-rescue',
+  path: '/divisions/safety-rescue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DivisionsWaterInfrastructureRoute =
+  DivisionsWaterInfrastructureRouteImport.update({
+    id: '/divisions/water-infrastructure',
+    path: '/divisions/water-infrastructure',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MarketsIndexRoute = MarketsIndexRouteImport.update({
+  id: '/markets/',
+  path: '/markets/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsCommercialIndustrialRoute =
+  MarketsCommercialIndustrialRouteImport.update({
+    id: '/markets/commercial-industrial',
+    path: '/markets/commercial-industrial',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MarketsFederalDefenseRoute = MarketsFederalDefenseRouteImport.update({
+  id: '/markets/federal-defense',
+  path: '/markets/federal-defense',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsInfrastructureRoute = MarketsInfrastructureRouteImport.update({
+  id: '/markets/infrastructure',
+  path: '/markets/infrastructure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsSustainabilityRoute = MarketsSustainabilityRouteImport.update({
+  id: '/markets/sustainability',
+  path: '/markets/sustainability',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
+  '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
+  '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
+  '/divisions/facility-maintenance-and-construction': typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  '/divisions/safety-rescue': typeof DivisionsSafetyRescueRoute
+  '/divisions/water-infrastructure': typeof DivisionsWaterInfrastructureRoute
+  '/markets/commercial-industrial': typeof MarketsCommercialIndustrialRoute
+  '/markets/federal-defense': typeof MarketsFederalDefenseRoute
+  '/markets/infrastructure': typeof MarketsInfrastructureRoute
+  '/markets/sustainability': typeof MarketsSustainabilityRoute
   '/divisions/': typeof DivisionsIndexRoute
+  '/markets/': typeof MarketsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
+  '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
+  '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
+  '/divisions/facility-maintenance-and-construction': typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  '/divisions/safety-rescue': typeof DivisionsSafetyRescueRoute
+  '/divisions/water-infrastructure': typeof DivisionsWaterInfrastructureRoute
+  '/markets/commercial-industrial': typeof MarketsCommercialIndustrialRoute
+  '/markets/federal-defense': typeof MarketsFederalDefenseRoute
+  '/markets/infrastructure': typeof MarketsInfrastructureRoute
+  '/markets/sustainability': typeof MarketsSustainabilityRoute
   '/divisions': typeof DivisionsIndexRoute
+  '/markets': typeof MarketsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +179,21 @@ export interface FileRoutesById {
   '/about-us': typeof AboutUsRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
+  '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
+  '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
+  '/divisions/facility-maintenance-and-construction': typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  '/divisions/safety-rescue': typeof DivisionsSafetyRescueRoute
+  '/divisions/water-infrastructure': typeof DivisionsWaterInfrastructureRoute
+  '/markets/commercial-industrial': typeof MarketsCommercialIndustrialRoute
+  '/markets/federal-defense': typeof MarketsFederalDefenseRoute
+  '/markets/infrastructure': typeof MarketsInfrastructureRoute
+  '/markets/sustainability': typeof MarketsSustainabilityRoute
   '/divisions/': typeof DivisionsIndexRoute
+  '/markets/': typeof MarketsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +202,63 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/contact'
     | '/privacy-policy'
+    | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/divisions/amusement-park-novel-venue-services'
+    | '/divisions/environmental-services'
+    | '/divisions/fabrication-welding-and-erection'
+    | '/divisions/facility-maintenance-and-construction'
+    | '/divisions/safety-rescue'
+    | '/divisions/water-infrastructure'
+    | '/markets/commercial-industrial'
+    | '/markets/federal-defense'
+    | '/markets/infrastructure'
+    | '/markets/sustainability'
     | '/divisions/'
+    | '/markets/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about-us'
     | '/contact'
     | '/privacy-policy'
+    | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/divisions/amusement-park-novel-venue-services'
+    | '/divisions/environmental-services'
+    | '/divisions/fabrication-welding-and-erection'
+    | '/divisions/facility-maintenance-and-construction'
+    | '/divisions/safety-rescue'
+    | '/divisions/water-infrastructure'
+    | '/markets/commercial-industrial'
+    | '/markets/federal-defense'
+    | '/markets/infrastructure'
+    | '/markets/sustainability'
     | '/divisions'
+    | '/markets'
   id:
     | '__root__'
     | '/'
     | '/about-us'
     | '/contact'
     | '/privacy-policy'
+    | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/divisions/amusement-park-novel-venue-services'
+    | '/divisions/environmental-services'
+    | '/divisions/fabrication-welding-and-erection'
+    | '/divisions/facility-maintenance-and-construction'
+    | '/divisions/safety-rescue'
+    | '/divisions/water-infrastructure'
+    | '/markets/commercial-industrial'
+    | '/markets/federal-defense'
+    | '/markets/infrastructure'
+    | '/markets/sustainability'
     | '/divisions/'
+    | '/markets/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,9 +266,21 @@ export interface RootRouteChildren {
   AboutUsRoute: typeof AboutUsRoute
   ContactRoute: typeof ContactRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  SiteMapRoute: typeof SiteMapRoute
   TermsConditionsRoute: typeof TermsConditionsRoute
   WhyChooseUsRoute: typeof WhyChooseUsRoute
+  DivisionsAmusementParkNovelVenueServicesRoute: typeof DivisionsAmusementParkNovelVenueServicesRoute
+  DivisionsEnvironmentalServicesRoute: typeof DivisionsEnvironmentalServicesRoute
+  DivisionsFabricationWeldingAndErectionRoute: typeof DivisionsFabricationWeldingAndErectionRoute
+  DivisionsFacilityMaintenanceAndConstructionRoute: typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  DivisionsSafetyRescueRoute: typeof DivisionsSafetyRescueRoute
+  DivisionsWaterInfrastructureRoute: typeof DivisionsWaterInfrastructureRoute
+  MarketsCommercialIndustrialRoute: typeof MarketsCommercialIndustrialRoute
+  MarketsFederalDefenseRoute: typeof MarketsFederalDefenseRoute
+  MarketsInfrastructureRoute: typeof MarketsInfrastructureRoute
+  MarketsSustainabilityRoute: typeof MarketsSustainabilityRoute
   DivisionsIndexRoute: typeof DivisionsIndexRoute
+  MarketsIndexRoute: typeof MarketsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,6 +313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/site-map': {
+      id: '/site-map'
+      path: '/site-map'
+      fullPath: '/site-map'
+      preLoaderRoute: typeof SiteMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms-conditions': {
       id: '/terms-conditions'
       path: '/terms-conditions'
@@ -172,6 +341,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DivisionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/divisions/amusement-park-novel-venue-services': {
+      id: '/divisions/amusement-park-novel-venue-services'
+      path: '/divisions/amusement-park-novel-venue-services'
+      fullPath: '/divisions/amusement-park-novel-venue-services'
+      preLoaderRoute: typeof DivisionsAmusementParkNovelVenueServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/environmental-services': {
+      id: '/divisions/environmental-services'
+      path: '/divisions/environmental-services'
+      fullPath: '/divisions/environmental-services'
+      preLoaderRoute: typeof DivisionsEnvironmentalServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/fabrication-welding-and-erection': {
+      id: '/divisions/fabrication-welding-and-erection'
+      path: '/divisions/fabrication-welding-and-erection'
+      fullPath: '/divisions/fabrication-welding-and-erection'
+      preLoaderRoute: typeof DivisionsFabricationWeldingAndErectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/facility-maintenance-and-construction': {
+      id: '/divisions/facility-maintenance-and-construction'
+      path: '/divisions/facility-maintenance-and-construction'
+      fullPath: '/divisions/facility-maintenance-and-construction'
+      preLoaderRoute: typeof DivisionsFacilityMaintenanceAndConstructionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/safety-rescue': {
+      id: '/divisions/safety-rescue'
+      path: '/divisions/safety-rescue'
+      fullPath: '/divisions/safety-rescue'
+      preLoaderRoute: typeof DivisionsSafetyRescueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/water-infrastructure': {
+      id: '/divisions/water-infrastructure'
+      path: '/divisions/water-infrastructure'
+      fullPath: '/divisions/water-infrastructure'
+      preLoaderRoute: typeof DivisionsWaterInfrastructureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets/': {
+      id: '/markets/'
+      path: '/markets'
+      fullPath: '/markets/'
+      preLoaderRoute: typeof MarketsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets/commercial-industrial': {
+      id: '/markets/commercial-industrial'
+      path: '/markets/commercial-industrial'
+      fullPath: '/markets/commercial-industrial'
+      preLoaderRoute: typeof MarketsCommercialIndustrialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets/federal-defense': {
+      id: '/markets/federal-defense'
+      path: '/markets/federal-defense'
+      fullPath: '/markets/federal-defense'
+      preLoaderRoute: typeof MarketsFederalDefenseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets/infrastructure': {
+      id: '/markets/infrastructure'
+      path: '/markets/infrastructure'
+      fullPath: '/markets/infrastructure'
+      preLoaderRoute: typeof MarketsInfrastructureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets/sustainability': {
+      id: '/markets/sustainability'
+      path: '/markets/sustainability'
+      fullPath: '/markets/sustainability'
+      preLoaderRoute: typeof MarketsSustainabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -180,9 +426,24 @@ const rootRouteChildren: RootRouteChildren = {
   AboutUsRoute: AboutUsRoute,
   ContactRoute: ContactRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  SiteMapRoute: SiteMapRoute,
   TermsConditionsRoute: TermsConditionsRoute,
   WhyChooseUsRoute: WhyChooseUsRoute,
+  DivisionsAmusementParkNovelVenueServicesRoute:
+    DivisionsAmusementParkNovelVenueServicesRoute,
+  DivisionsEnvironmentalServicesRoute: DivisionsEnvironmentalServicesRoute,
+  DivisionsFabricationWeldingAndErectionRoute:
+    DivisionsFabricationWeldingAndErectionRoute,
+  DivisionsFacilityMaintenanceAndConstructionRoute:
+    DivisionsFacilityMaintenanceAndConstructionRoute,
+  DivisionsSafetyRescueRoute: DivisionsSafetyRescueRoute,
+  DivisionsWaterInfrastructureRoute: DivisionsWaterInfrastructureRoute,
+  MarketsCommercialIndustrialRoute: MarketsCommercialIndustrialRoute,
+  MarketsFederalDefenseRoute: MarketsFederalDefenseRoute,
+  MarketsInfrastructureRoute: MarketsInfrastructureRoute,
+  MarketsSustainabilityRoute: MarketsSustainabilityRoute,
   DivisionsIndexRoute: DivisionsIndexRoute,
+  MarketsIndexRoute: MarketsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

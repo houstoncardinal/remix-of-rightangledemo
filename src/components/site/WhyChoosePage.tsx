@@ -1,137 +1,314 @@
-import { ArrowUpRight, Building2, Check, Quote, ShieldCheck } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  Car,
+  Factory,
+  FerrisWheel,
+  Hotel,
+  Landmark,
+  Plane,
+  Quote,
+  ShieldCheck,
+  Store,
+  Truck,
+  Warehouse,
+} from "lucide-react";
 
-import { certifications, industries, testimonials } from "@/data/site";
-import { ButtonLink, PageHero, PartnerCta, SectionHeading } from "./Shared";
+import {
+  industries,
+  offices,
+  servicePartnerCta,
+  supplierPartners,
+  testimonials,
+  why,
+} from "@/data/content";
+import { certifications, registrations } from "@/data/site";
+import {
+  ButtonLink,
+  LogoWall,
+  PageHero,
+  Reveal,
+  SectionHeading,
+  ServicePartnerCta,
+} from "./Shared";
+import { SectionNav } from "./Enterprise";
 
-const partnerLogos = [
-  { name: "LVT", image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2025/05/lvt.svg", href: "https://www.lvt.com/" },
-  { name: "Renegade Steel Buildings", image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2025/05/RenegadeSteelBuildings.png", href: "https://renegadesteelbuildings.com/" },
-  { name: "Fire Research", image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2025/05/FireResearch.png", href: "https://fireresearch.com/" },
-  { name: "Rite-Hite", image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2025/05/RiteHiteEquipment.png", href: "https://www.ritehite.com/en/am" },
-  { name: "Patterson Fans", image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2025/05/PattersonFans.png", href: "https://www.pattersonfan.com/" },
-  { name: "Bluff Manufacturing", image: "https://www.rightanglesolutionsinc.com/wp-content/uploads/2025/05/BluffManufacturing.png", href: "https://bluffmanufacturing.com/" },
-];
+const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 
 export function WhyChoosePage() {
   return (
     <>
       <PageHero
-        eyebrow="Why choose us"
-        title="Your partner for success"
-        description="We make facility management easier, building lasting partnerships through reliable, tailored solutions and a commitment to your success."
-        image="https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/09/iStock-1174965989-1920x1281.jpg"
-        current="Why Choose Us"
+        eyebrow={why.eyebrow}
+        title={why.title}
+        description={why.text}
+        image={why.images.hero}
+        crumbs={[{ label: "About" }, { label: "Why Choose Us" }]}
+        actions={
+          <>
+            <ButtonLink to="/contact">{why.label}</ButtonLink>
+            <ButtonLink to="/divisions" variant="outline">
+              Explore divisions
+            </ButtonLink>
+          </>
+        }
+        highlights={["Licensed, bonded & insured", "Coast to coast coverage", "Rapid response"]}
       />
 
-      <section className="section-space bg-background">
-        <div className="site-container grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-          <div>
-            <p className="eyebrow">Nationwide coverage</p>
-            <h2 className="display-title mt-3 text-5xl sm:text-6xl">Coast-to-coast services</h2>
-            <p className="mt-6 text-lg text-muted-foreground">
-              RAS delivers nationwide coverage with a skilled, agile team known for rapid response and unwavering reliability. Our highly efficient professionals achieve exceptional results by maximizing available resources, ensuring top-tier performance and adaptability across the country.
-            </p>
-            <ButtonLink to="/contact" className="mt-8">Talk with our team</ButtonLink>
-          </div>
-          <img
-            src="https://www.rightanglesolutionsinc.com/wp-content/uploads/2025/07/RAS-Map2-scaled-1-1920x1246.png"
-            alt="RAS nationwide service coverage map"
-            className="w-full border border-border bg-card shadow-card"
-          />
+      <SectionNav
+        items={[
+          { id: "coverage", label: "Coverage" },
+          { id: "safety", label: "Safety" },
+          { id: "industries", label: "Industries" },
+          { id: "testimonials", label: "Testimonials" },
+          { id: "partners", label: "Partners" },
+        ]}
+      />
+
+      {/* Coast to coast */}
+      <section
+        id="coverage"
+        aria-labelledby="coast-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] bg-background"
+      >
+        <div className="site-container grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24">
+          <Reveal className="relative overflow-hidden rounded-sm bg-navy-deep p-6 shadow-card sm:p-10">
+            <div className="diagonal-lines absolute inset-0 opacity-40" aria-hidden="true" />
+            <img
+              src={why.images.map}
+              alt="Map of the United States showing Right Angle Solutions coast to coast service coverage"
+              loading="lazy"
+              className="relative w-full"
+            />
+          </Reveal>
+          <Reveal delay={120}>
+            <SectionHeading
+              id="coast-title"
+              eyebrow="Nationwide"
+              title={why.coast.title}
+              description={why.coast.text}
+            />
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {offices.map((office) => (
+                <li key={office.name}>
+                  <a
+                    href={office.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-full flex-col rounded-sm border border-border bg-card px-4 py-3 transition-colors hover:border-brand"
+                  >
+                    <span className="font-display text-sm font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink">
+                      {office.name.replace(" Regional Office", "").replace("Corporate ", "")}
+                    </span>
+                    <span className="mt-1 text-xs tracking-wide text-muted-foreground">
+                      {office.states.length ? office.states.join(" · ") : "Anaheim, CA"}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 
-      <section className="section-space bg-navy text-on-dark">
-        <div className="site-container grid gap-12 lg:grid-cols-2">
-          <div>
-            <ShieldCheck className="size-12 text-primary" strokeWidth={1.4} aria-hidden="true" />
-            <p className="eyebrow mt-7">Our values</p>
-            <h2 className="display-title mt-3 text-5xl sm:text-6xl">Safety is our priority</h2>
-            <p className="mt-6 text-lg text-on-dark-muted">
-              We are licensed, bonded, and insured beyond regulatory requirements. You can always expect a professional, uniformed, trained team member onsite with modernized equipment to deliver superior service. We promise to deliver with assurance of safety.
+      {/* Safety */}
+      <section
+        id="safety"
+        aria-labelledby="safety-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] surface-dark relative isolate overflow-hidden bg-navy-deep"
+      >
+        <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
+        <div className="site-container grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24">
+          <Reveal>
+            <SectionHeading
+              id="safety-title"
+              dark
+              eyebrow={why.safety.eyebrow}
+              title={why.safety.title}
+              description={why.safety.text}
+            />
+            <p className="mt-10 font-display text-sm font-semibold uppercase tracking-[0.2em] text-mist">
+              {why.safety.registrationsTitle}
             </p>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-3 lg:content-center">
-            {[
-              { label: "DOT", value: "2810688" },
-              { label: "EPA", value: "CAR000276337" },
-              { label: "MC", value: "78899" },
-            ].map((registration) => (
-              <div key={registration.label} className="border border-on-dark/20 bg-on-dark/5 p-5">
-                <p className="font-display text-lg font-semibold uppercase tracking-wider text-primary">{registration.label}</p>
-                <p className="mt-2 break-words font-display text-xl text-on-dark">{registration.value}</p>
-                <p className="mt-2 text-xs uppercase tracking-wide text-on-dark-muted">Registration number</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="site-container mt-14 grid grid-cols-2 items-center gap-8 border-t border-on-dark/15 pt-10 md:grid-cols-4">
-          {certifications.map((certification) => (
-            <div key={certification.name} className="flex h-24 items-center justify-center bg-on-dark p-4">
-              <img src={certification.image} alt={certification.name} className="max-h-16 w-auto object-contain" loading="lazy" />
-            </div>
-          ))}
+            <ul className="mt-4 grid grid-cols-3 gap-3">
+              {registrations.map((registration) => (
+                <li
+                  key={registration.label}
+                  className="rounded-sm border border-on-dark/15 bg-on-dark/5 px-4 py-5 text-center"
+                >
+                  <span className="block font-display text-3xl font-bold leading-none text-on-dark">
+                    {registration.label}
+                  </span>
+                  <span className="mt-2 block break-all font-display text-sm font-semibold tracking-[0.06em] text-mist sm:text-base">
+                    {registration.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 flex items-center gap-3 font-display text-xl font-semibold uppercase tracking-[0.04em] text-on-dark">
+              <ShieldCheck className="size-6 shrink-0 text-mist" aria-hidden="true" />
+              {why.safety.promise}
+            </p>
+          </Reveal>
+          <Reveal delay={120} className="relative">
+            <img
+              src={why.images.safety}
+              alt="Right Angle Solutions crew member in high-visibility safety gear on site"
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-sm object-cover shadow-card"
+            />
+            <ul className="absolute -bottom-6 left-6 right-6 grid grid-cols-4 gap-2 rounded-sm bg-card p-3 shadow-card">
+              {certifications.map((certification) => (
+                <li key={certification.name} className="flex h-16 items-center justify-center">
+                  <img
+                    src={certification.image}
+                    alt={certification.name}
+                    loading="lazy"
+                    className="max-h-full w-auto object-contain"
+                  />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 
-      <section id="industries" className="section-space scroll-mt-24 bg-steel">
-        <div className="site-container grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-          <div>
-            <Building2 className="size-11 text-primary" strokeWidth={1.4} aria-hidden="true" />
-            <p className="eyebrow mt-6">Who we serve</p>
-            <h2 className="display-title mt-3 text-5xl sm:text-6xl">Industries we serve</h2>
-            <p className="mt-6 text-lg text-muted-foreground">
-              Our trained technicians deliver a wide array of services to partners nationwide. We collaborate efficiently to deliver high-quality results, regardless of the task at hand.
-            </p>
-          </div>
-          <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
-            {industries.map((industry) => (
-              <div key={industry} className="flex min-h-28 items-center gap-4 bg-card p-5">
-                <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="font-display text-xl font-semibold uppercase leading-tight">{industry}</span>
-              </div>
-            ))}
-          </div>
+      {/* Industries */}
+      <section
+        id="industries"
+        aria-labelledby="industries-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] bg-background"
+      >
+        <div className="site-container py-16 pt-24 lg:py-24 lg:pt-28">
+          <Reveal>
+            <SectionHeading
+              id="industries-title"
+              align="center"
+              eyebrow="Who we serve"
+              title={why.industries.title}
+              description={why.industries.text}
+            />
+          </Reveal>
+          <Reveal className="mt-12 grid gap-4 sm:grid-cols-2">
+            <img
+              src={why.images.industries}
+              alt="Warehouse facility built and maintained by Right Angle Solutions"
+              loading="lazy"
+              className="aspect-[16/8] w-full rounded-sm object-cover"
+            />
+            <img
+              src="/images/ras/retail-storefront-wide.jpg"
+              alt="Retail storefront in a busy city district"
+              loading="lazy"
+              className="aspect-[16/8] w-full rounded-sm object-cover"
+            />
+          </Reveal>
+          <ul className="mt-4 grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+            {industries.map((industry, index) => {
+              const Icon = industryIcons[index] ?? Factory;
+              return (
+                <Reveal
+                  as="li"
+                  key={industry}
+                  delay={(index % 3) * 80}
+                  className="group flex items-center gap-5 bg-card p-6 transition-colors hover:bg-mist-soft/50 sm:p-7"
+                >
+                  <span className="grid size-14 shrink-0 place-items-center rounded-sm bg-brand/8 text-brand transition-colors group-hover:bg-brand group-hover:text-primary-foreground">
+                    <Icon className="size-7" strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <span className="font-display text-xl font-semibold uppercase leading-tight text-brand-ink">
+                    {industry}
+                  </span>
+                </Reveal>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      <section className="section-space bg-background">
-        <div className="site-container">
-          <SectionHeading
-            eyebrow="Testimonials"
-            title="Partners, not simply contractors."
-            description="We act with integrity, honesty, and transparency. Hear what our partners have to say."
-          />
+      {/* Testimonials */}
+      <section
+        id="testimonials"
+        aria-labelledby="testimonials-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] border-y border-border bg-card"
+      >
+        <div className="site-container py-16 lg:py-24">
+          <Reveal>
+            <SectionHeading
+              id="testimonials-title"
+              align="center"
+              eyebrow={why.testimonials.eyebrow}
+              title={why.testimonials.title}
+              description={why.testimonials.text}
+            />
+          </Reveal>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {testimonials.map((testimonial) => (
-              <blockquote key={testimonial.name} className="relative flex flex-col border-t-4 border-primary bg-card p-7 shadow-card sm:p-8">
-                <Quote className="absolute right-7 top-7 size-9 text-accent" aria-hidden="true" />
-                <p className="relative flex-1 text-lg leading-relaxed">“{testimonial.quote}”</p>
-                <footer className="mt-7 border-t border-border pt-5">
-                  <p className="font-display text-xl font-semibold uppercase">{testimonial.name}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{testimonial.role}</p>
-                </footer>
-              </blockquote>
+            {testimonials.map((testimonial, index) => (
+              <Reveal key={testimonial.name} delay={(index % 2) * 100} className="h-full">
+                <figure className="relative flex h-full flex-col rounded-sm border border-border bg-background p-8 sm:p-10">
+                  <Quote
+                    className="size-10 text-brand/25"
+                    fill="currentColor"
+                    strokeWidth={0}
+                    aria-hidden="true"
+                  />
+                  <blockquote className="mt-5 flex-1 text-lg leading-relaxed text-foreground/90">
+                    “{testimonial.quote}”
+                  </blockquote>
+                  <figcaption className="mt-8 flex items-center gap-4 border-t border-border pt-6">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand font-display text-lg font-bold text-primary-foreground">
+                      {testimonial.name.charAt(0)}
+                    </span>
+                    <span>
+                      <span className="block font-display text-xl font-semibold uppercase tracking-[0.04em] text-brand-ink">
+                        {testimonial.name}
+                      </span>
+                      <span className="block text-sm text-muted-foreground">
+                        {testimonial.role}
+                      </span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="border-y border-border bg-steel py-14">
-        <div className="site-container">
-          <p className="eyebrow text-center">Trusted partners & suppliers</p>
-          <div className="mt-8 grid grid-cols-2 items-center gap-px overflow-hidden border border-border bg-border md:grid-cols-3 lg:grid-cols-6">
-            {partnerLogos.map((partner) => (
-              <a key={partner.name} href={partner.href} target="_blank" rel="noreferrer" className="group flex h-28 items-center justify-center bg-card p-5 hover:bg-accent">
-                <img src={partner.image} alt={partner.name} className="max-h-16 w-auto object-contain" loading="lazy" />
-                <ArrowUpRight className="sr-only" aria-hidden="true" />
-              </a>
-            ))}
-          </div>
+      {/* Suppliers */}
+      <section
+        id="partners"
+        aria-labelledby="suppliers-title"
+        className="scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] bg-background"
+      >
+        <div className="site-container py-16 lg:py-20">
+          <Reveal>
+            <SectionHeading
+              id="suppliers-title"
+              align="center"
+              eyebrow="Trusted partners & suppliers"
+              title="Built with industry leaders."
+            />
+          </Reveal>
+          <Reveal delay={120}>
+            <LogoWall logos={supplierPartners} className="mt-12" />
+          </Reveal>
+          <p className="mt-10 text-center">
+            <Link
+              to="/divisions"
+              className="group inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
+            >
+              See what we deliver{" "}
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </p>
         </div>
       </section>
 
-      <PartnerCta title="Experience a different kind of partnership." text="Bring your next facility challenge to a team committed to consistency, integrity, and safety." />
+      <ServicePartnerCta text={servicePartnerCta.why} label="Contact" />
     </>
   );
 }

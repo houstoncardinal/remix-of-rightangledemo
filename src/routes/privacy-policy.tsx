@@ -1,22 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LegalPage } from "@/components/site/LegalPage";
+import { webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
-const image =
-  "https://www.rightanglesolutionsinc.com/wp-content/uploads/2024/09/iStock-1174965989-1920x1281.jpg";
+const title = "Privacy Policy | Right Angle Solutions";
+const description =
+  "How Right Angle Solutions, Inc.® collects, uses, discloses, and safeguards your information when you visit our website.";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () =>
     pageHead({
-      title: "Privacy Policy | Right Angle Solutions",
-      description:
-        "Read how Right Angle Solutions collects, uses, protects, and manages personal information and website data.",
-      image,
+      title,
+      description,
+      path: "/privacy-policy",
+      schema: [
+        ...webPage({
+          path: "/privacy-policy",
+          name: title,
+          description,
+          type: "WebPage",
+          trail: [{ name: "Privacy Policy", path: "/privacy-policy" }],
+        }),
+      ],
     }),
-  component: PrivacyPolicyRoute,
+  component: () => <LegalPage type="privacy" />,
 });
-
-function PrivacyPolicyRoute() {
-  return <LegalPage type="privacy" />;
-}

@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Right Angle Showcase
+
+my client: https://www.rightanglesolutionsinc.com/ wants to build a new modern website, build the new website and make it look exactly like this demo they put together. please also review their original website and import content, make sure it has their details, services, pages and follows the linking routes of the existing website
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://right-angle-showcase.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c2bfadae-f9ed-4012-b525-e42da8434dac).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS

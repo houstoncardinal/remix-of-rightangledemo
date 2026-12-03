@@ -36,7 +36,8 @@ import {
   SwitcherRail,
   type NavItem,
 } from "./Enterprise";
-import { ButtonLink, Reveal, ServicePartnerCta } from "./Shared";
+import { cn } from "@/lib/utils";
+import { ButtonLink, HeroCall, HeroStats, PageHero, Reveal, ServicePartnerCta } from "./Shared";
 
 const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 export const industryIcon = (name: string) => industryIcons[industries.indexOf(name)] ?? Factory;
@@ -65,140 +66,83 @@ export function MarketPage({ market }: { market: Market }) {
 
   return (
     <>
-      {/* Hero */}
-      <section className="surface-dark relative isolate overflow-hidden bg-navy-deep">
-        <img
-          src={market.image}
-          alt={market.imageAlt}
-          className="absolute inset-0 -z-20 size-full object-cover animate-in fade-in zoom-in-[1.03] duration-1000"
-          fetchPriority="high"
-        />
-        <div
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_85%,transparent)_40%,color-mix(in_oklab,var(--navy-deep)_35%,transparent)_100%)]"
-          aria-hidden="true"
-        />
-        <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
-
-        <div className="site-container py-14 lg:py-20">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-on-dark-muted">
-              <li>
-                <Link to="/" className="hover:text-on-dark">
-                  Home
-                </Link>
-              </li>
-              <li className="flex items-center gap-2">
-                <ChevronRight className="size-3.5" aria-hidden="true" />
-                <Link to="/markets" className="hover:text-on-dark">
-                  Markets
-                </Link>
-              </li>
-              <li className="flex items-center gap-2">
-                <ChevronRight className="size-3.5" aria-hidden="true" />
-                <span aria-current="page" className="text-on-dark">
-                  {market.title}
-                </span>
-              </li>
-            </ol>
-          </nav>
-
-          <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-8">
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 lg:col-span-7">
-              <p className="font-display text-sm font-semibold uppercase tracking-[0.24em] text-mist">
-                Market {String(index + 1).padStart(2, "0")} /{" "}
-                {String(markets.length).padStart(2, "0")}
-              </p>
-              <h1 className="display-title mt-4 text-[3rem] text-on-dark sm:text-6xl lg:text-[5rem]">
-                {market.title}
-              </h1>
-              <p className="mt-3 font-display text-2xl font-semibold uppercase tracking-[0.04em] text-mist sm:text-3xl">
-                {market.tagline}
-              </p>
-              <div className="mt-7 h-1 w-14 bg-mist" aria-hidden="true" />
-              <p className="mt-7 max-w-2xl text-lg leading-relaxed text-on-dark/90 sm:text-[1.2rem]">
-                {market.description}
-              </p>
-              <div className="mt-9 flex flex-wrap gap-4">
-                <ButtonLink to="/contact">Talk to our team</ButtonLink>
-                <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
-                  Request Service
-                </ButtonLink>
-              </div>
+      <PageHero
+        kicker={`Market ${String(index + 1).padStart(2, "0")} of ${String(markets.length).padStart(2, "0")}`}
+        eyebrow="Markets we serve"
+        title={market.title}
+        description={
+          <>
+            <span className="block font-display text-xl font-semibold uppercase tracking-[0.04em] text-mist sm:text-2xl">
+              {market.tagline}
+            </span>
+            <span className="mt-3 block">{market.description}</span>
+          </>
+        }
+        image={market.image}
+        imageAlt={market.imageAlt}
+        crumbs={[{ label: "Markets", to: "/markets" }, { label: market.title }]}
+        highlights={market.highlights.length === 3 ? [...market.highlights, "24/7 emergency response"] : market.highlights}
+        actions={
+          <>
+            <ButtonLink to="/contact">Talk to our team</ButtonLink>
+            <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
+              Request Service
+            </ButtonLink>
+          </>
+        }
+        asideTitle="Market at a glance"
+        aside={
+          <>
+            <HeroStats
+              stats={[
+                { value: String(marketDivisions.length), label: "Divisions engaged" },
+                { value: String(market.sectors.length), label: "Sectors served" },
+                { value: String(market.capabilities.length), label: "Key capabilities" },
+                { value: "24/7", label: "Emergency response" },
+              ]}
+            />
+            <p className="mt-5 font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Divisions</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {marketDivisions.map((division) => (
+                <li key={division.path}>
+                  <Link
+                    to={division.path}
+                    title={division.title}
+                    className="flex items-center gap-2 rounded-sm border border-border px-2.5 py-1.5 text-xs font-medium text-brand-ink transition-colors hover:border-brand/50 hover:text-brand"
+                  >
+                    <img src={division.icon.dark} alt="" width={36} height={50} className="h-4 w-auto" />
+                    {division.shortTitle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5">
+              <HeroCall />
             </div>
-            <div className="animate-in fade-in slide-in-from-right-4 delay-200 duration-700 fill-mode-both lg:col-span-5 lg:col-start-8 xl:col-span-4 xl:col-start-9">
-              <div className="rounded-sm border border-on-dark/15 bg-navy-deep/55 p-6 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] backdrop-blur-xl sm:p-7">
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-on-dark-muted">
-                  Market at a glance
-                </p>
-                <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-on-dark/12 bg-on-dark/12">
-                  {[
-                    { value: String(marketDivisions.length), label: "Divisions engaged" },
-                    { value: String(market.sectors.length), label: "Sectors served" },
-                  ].map((stat) => (
-                    <div key={stat.label} className="bg-navy-deep/80 p-4">
-                      <dt className="sr-only">{stat.label}</dt>
-                      <dd>
-                        <span className="block font-display text-[2.4rem] font-bold leading-none text-on-dark">
-                          {stat.value}
-                        </span>
-                        <span className="mt-1.5 block font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-on-dark-muted">
-                          {stat.label}
-                        </span>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <ul className="mt-5 space-y-2.5">
-                  {market.highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-on-dark/90">
-                      <span
-                        className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-mist/15 text-mist"
-                        aria-hidden="true"
-                      >
-                        <Check className="size-3" strokeWidth={3} />
-                      </span>
-                      <span className="font-display text-[0.95rem] font-semibold uppercase tracking-[0.06em]">
-                        {item}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href={EMERGENCY_TEL}
-                  className="mt-5 flex items-center justify-between gap-3 rounded-sm bg-on-dark px-5 py-4 font-display font-bold tracking-[0.04em] text-navy-deep transition-colors hover:bg-mist"
-                >
-                  <span className="flex items-center gap-3">
-                    <Phone className="size-4" aria-hidden="true" /> {EMERGENCY_PHONE}
-                  </span>
-                  <span className="text-xs uppercase tracking-[0.18em] text-brand">24/7</span>
-                </a>
-              </div>
-            </div>
+          </>
+        }
+        rail={
+          <div className="hidden md:block">
+            <SwitcherRail
+              label="All markets"
+              items={markets.map((item) => ({
+                path: item.path,
+                label: item.title,
+                image: item.image,
+                current: item.path === market.path,
+              }))}
+              renderLink={(item, className, children) => {
+                const target = markets.find((m) => m.path === item.path)!;
+                return (
+                  <Link to={target.path} className={className} aria-current={item.current ? "page" : undefined}>
+                    {children}
+                  </Link>
+                );
+              }}
+            />
           </div>
-        </div>
-
-        <SwitcherRail
-          label="All markets"
-          items={markets.map((item) => ({
-            path: item.path,
-            label: item.title,
-            image: item.image,
-            current: item.path === market.path,
-          }))}
-          renderLink={(item, className, children) => {
-            const target = markets.find((m) => m.path === item.path)!;
-            return (
-              <Link
-                to={target.path}
-                className={className}
-                aria-current={item.current ? "page" : undefined}
-              >
-                {children}
-              </Link>
-            );
-          }}
-        />
-      </section>
+        }
+      />
 
       <SectionNav
         items={chapters}
@@ -308,9 +252,22 @@ export function MarketPage({ market }: { market: Market }) {
             title="The teams behind the work."
             description={`${marketDivisions.length} specialized divisions support ${market.title.toLowerCase()} clients.`}
           />
-          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul
+            className={cn(
+              "mt-12 grid gap-5 sm:grid-cols-2",
+              marketDivisions.length % 3 === 0 ? "lg:grid-cols-3" : marketDivisions.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4",
+            )}
+          >
             {marketDivisions.map((division, divisionIndex) => (
-              <Reveal as="li" key={division.path} delay={divisionIndex * 80} className="h-full">
+              <Reveal
+                as="li"
+                key={division.path}
+                delay={divisionIndex * 80}
+                className={cn(
+                  "h-full",
+                  marketDivisions.length % 2 === 1 && divisionIndex === marketDivisions.length - 1 && "sm:col-span-2 lg:col-span-1",
+                )}
+              >
                 <Link
                   to={division.path}
                   className="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card transition-[box-shadow,transform,border-color] duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-card"
@@ -336,9 +293,14 @@ export function MarketPage({ market }: { market: Market }) {
                     <span className="font-display text-xl font-semibold uppercase leading-tight text-brand-ink group-hover:text-brand">
                       {division.title}
                     </span>
-                    <span className="mt-3 line-clamp-3 flex-1 text-[0.95rem] leading-relaxed text-muted-foreground">
-                      {division.heroText}
+                    <span className="mt-3 flex-1 border-l-2 border-brand/30 pl-3 text-[0.92rem] italic leading-relaxed text-muted-foreground">
+                      “{market.evidence[division.path]?.quote ?? division.heroText}”
                     </span>
+                    {market.evidence[division.path] ? (
+                      <span className="mt-3 font-display text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-brand/70">
+                        {market.evidence[division.path]!.basis} · Source: division page
+                      </span>
+                    ) : null}
                     <span className="mt-5 flex items-center justify-between border-t border-border pt-4 font-display text-xs font-semibold uppercase tracking-[0.16em] text-brand">
                       View division
                       <ArrowRight

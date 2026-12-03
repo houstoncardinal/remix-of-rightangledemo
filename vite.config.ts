@@ -8,6 +8,7 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import netlify from "@netlify/vite-plugin-tanstack-start";
 
 export default defineConfig({
   tanstackStart: {
@@ -15,4 +16,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Target Netlify for production builds (overrides the default cloudflare-module preset).
+  // In Lovable builds, LOVABLE_NITRO_PRESET takes precedence; on Netlify this pins netlify.
+  nitro: { preset: "netlify" },
+  plugins: [netlify()],
 });

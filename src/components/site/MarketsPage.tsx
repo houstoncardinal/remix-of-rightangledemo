@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Minus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Minus } from "lucide-react";
+import { useState } from "react";
 
 import { industries } from "@/data/content";
-import { markets } from "@/data/markets";
+import { markets, sourceUrl } from "@/data/markets";
 import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Anchor, ChapterHeading, SectionNav } from "./Enterprise";
@@ -175,11 +176,7 @@ export function MarketsPage() {
       </Anchor>
 
       {/* Coverage matrix */}
-      <Anchor
-        id="coverage"
-        label="Coverage matrix"
-        className="surface-dark relative isolate overflow-hidden bg-navy-deep"
-      >
+      <Anchor id="coverage" label="Coverage matrix" className="surface-dark relative isolate overflow-hidden bg-navy-deep">
         <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
         <div className="site-container py-16 lg:py-24">
           <ChapterHeading
@@ -187,119 +184,11 @@ export function MarketsPage() {
             index={2}
             label="Coverage matrix"
             title="Which divisions serve which markets."
-            description="Every market is supported by multiple specialized divisions working as one team."
+            description="Every check is sourced: select one to see the exact language from that division’s page on rightanglesolutionsinc.com."
           />
-
-          {/* Desktop table */}
-          <Reveal className="mt-12 hidden overflow-hidden rounded-sm border border-on-dark/12 md:block">
-            <table className="w-full table-fixed border-collapse text-left">
-              <caption className="sr-only">Divisions serving each market</caption>
-              <thead>
-                <tr className="bg-on-dark/[0.05]">
-                  <th
-                    scope="col"
-                    className="w-[34%] px-6 py-5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-on-dark-muted"
-                  >
-                    Division
-                  </th>
-                  {markets.map((market) => (
-                    <th
-                      key={market.path}
-                      scope="col"
-                      className="border-l border-on-dark/12 px-4 py-5 text-center"
-                    >
-                      <Link
-                        to={market.path}
-                        className="font-display text-sm font-semibold uppercase leading-tight tracking-[0.06em] text-on-dark hover:text-mist"
-                      >
-                        {market.title}
-                      </Link>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {divisions.map((division) => (
-                  <tr
-                    key={division.path}
-                    className="border-t border-on-dark/12 transition-colors hover:bg-on-dark/[0.04]"
-                  >
-                    <th scope="row" className="px-6 py-4">
-                      <Link to={division.path} className="group flex items-center gap-3">
-                        <img
-                          src={division.icon.light}
-                          alt=""
-                          width={36}
-                          height={50}
-                          className="h-7 w-auto"
-                        />
-                        <span className="font-display text-[1.02rem] font-semibold uppercase leading-tight text-on-dark group-hover:text-mist">
-                          {division.title}
-                        </span>
-                      </Link>
-                    </th>
-                    {markets.map((market) => {
-                      const serves = market.divisions.includes(division.path);
-                      return (
-                        <td
-                          key={market.path}
-                          className="border-l border-on-dark/12 px-4 py-4 text-center"
-                        >
-                          {serves ? (
-                            <span className="inline-grid size-8 place-items-center rounded-full bg-mist text-navy-deep">
-                              <Check
-                                className="size-4"
-                                strokeWidth={3}
-                                aria-label="Serves this market"
-                              />
-                            </span>
-                          ) : (
-                            <Minus
-                              className="mx-auto size-4 text-on-dark/25"
-                              aria-label="Not a primary division for this market"
-                            />
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <Reveal className="mt-12">
+            <CoverageMatrix />
           </Reveal>
-
-          {/* Mobile cards */}
-          <ul className="mt-10 grid gap-4 md:hidden">
-            {markets.map((market) => (
-              <li
-                key={market.path}
-                className="rounded-sm border border-on-dark/12 bg-on-dark/[0.04] p-5"
-              >
-                <Link
-                  to={market.path}
-                  className="font-display text-xl font-semibold uppercase text-on-dark"
-                >
-                  {market.title}
-                </Link>
-                <ul className="mt-3 space-y-2">
-                  {divisions
-                    .filter((division) => market.divisions.includes(division.path))
-                    .map((division) => (
-                      <li key={division.path} className="flex items-center gap-3 text-on-dark/85">
-                        <img
-                          src={division.icon.light}
-                          alt=""
-                          width={36}
-                          height={50}
-                          className="h-5 w-auto"
-                        />
-                        {division.title}
-                      </li>
-                    ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
         </div>
       </Anchor>
 
@@ -345,5 +234,166 @@ export function MarketsPage() {
 
       <ServicePartnerCta />
     </>
+  );
+}
+
+/* ------------------------------------------------------- Coverage matrix -- */
+
+type Cell = { market: number; division: number };
+
+function CoverageMatrix() {
+  const first = (() => {
+    for (let d = 0; d < divisions.length; d++)
+      for (let m = 0; m < markets.length; m++) if (markets[m]!.evidence[divisions[d]!.path]) return { market: m, division: d };
+    return { market: 0, division: 0 };
+  })();
+  const [cell, setCell] = useState<Cell>(first);
+  const market = markets[cell.market]!;
+  const division = divisions[cell.division]!;
+  const evidence = market.evidence[division.path];
+  const links = markets.reduce((total, item) => total + Object.keys(item.evidence).length, 0);
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      {/* Matrix */}
+      <div className="hidden overflow-hidden rounded-sm border border-on-dark/12 md:block">
+        <table className="w-full table-fixed border-collapse text-left">
+          <caption className="sr-only">Divisions serving each market, with sources</caption>
+          <thead>
+            <tr className="bg-on-dark/[0.05]">
+              <th scope="col" className="w-[36%] px-5 py-4 font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-on-dark-muted">
+                Division
+              </th>
+              {markets.map((item, m) => (
+                <th
+                  key={item.path}
+                  scope="col"
+                  className={cn("border-l border-on-dark/12 px-2 py-4 text-center", m === cell.market && "bg-on-dark/[0.06]")}
+                >
+                  <Link to={item.path} className="font-display text-[0.8rem] font-semibold uppercase leading-tight tracking-[0.05em] text-on-dark hover:text-mist">
+                    {item.title}
+                  </Link>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {divisions.map((item, d) => (
+              <tr key={item.path} className={cn("border-t border-on-dark/12", d === cell.division && "bg-on-dark/[0.04]")}>
+                <th scope="row" className="px-5 py-3.5">
+                  <Link to={item.path} className="group flex items-center gap-3">
+                    <img src={item.icon.light} alt="" width={36} height={50} className="h-6 w-auto" />
+                    <span className="font-display text-[0.95rem] font-semibold uppercase leading-tight text-on-dark group-hover:text-mist">
+                      {item.title}
+                    </span>
+                  </Link>
+                </th>
+                {markets.map((col, m) => {
+                  const proof = col.evidence[item.path];
+                  const active = m === cell.market && d === cell.division;
+                  return (
+                    <td key={col.path} className={cn("border-l border-on-dark/12 p-1.5 text-center", m === cell.market && "bg-on-dark/[0.03]")}>
+                      {proof ? (
+                        <button
+                          type="button"
+                          onClick={() => setCell({ market: m, division: d })}
+                          aria-pressed={active}
+                          aria-label={`${item.title} serves ${col.title}: show source`}
+                          className={cn(
+                            "mx-auto grid size-9 place-items-center rounded-full transition-all",
+                            active
+                              ? "scale-110 bg-on-dark text-navy-deep ring-4 ring-mist/40"
+                              : "bg-mist text-navy-deep hover:scale-110 hover:bg-on-dark",
+                          )}
+                        >
+                          <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+                        </button>
+                      ) : (
+                        <Minus className="mx-auto size-4 text-on-dark/20" aria-label="Not a primary division for this market" />
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Evidence panel */}
+      <div className="surface-light hidden flex-col rounded-sm bg-card p-7 md:flex" aria-live="polite">
+        <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Source</p>
+        <p className="mt-3 flex flex-wrap items-center gap-2 font-display text-lg font-semibold uppercase leading-tight text-brand-ink">
+          <img src={division.icon.dark} alt="" width={36} height={50} className="h-6 w-auto" />
+          {division.title}
+          <ArrowRight className="size-4 text-brand/50" aria-hidden="true" />
+          {market.title}
+        </p>
+        {evidence ? (
+          <>
+            <span className="mt-4 inline-flex w-fit rounded-sm bg-brand/10 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-brand">
+              {evidence.basis}
+            </span>
+            <blockquote className="mt-4 border-l-2 border-brand pl-4 text-[1.02rem] leading-relaxed text-foreground/85">
+              “{evidence.quote}”
+            </blockquote>
+            <a
+              href={sourceUrl(division.path)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 break-all text-sm text-brand hover:underline"
+            >
+              {sourceUrl(division.path).replace("https://", "")}
+              <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          </>
+        ) : null}
+        <div className="mt-6 flex flex-wrap gap-3 border-t border-border pt-5">
+          <ButtonLink to={division.path} variant="ghost" className="min-h-10 px-4 text-xs">
+            View division
+          </ButtonLink>
+          <ButtonLink to={market.path} variant="ghost" className="min-h-10 px-4 text-xs">
+            View market
+          </ButtonLink>
+        </div>
+      </div>
+
+      {/* Mobile: per-market source lists */}
+      <ul className="grid gap-4 md:hidden">
+        {markets.map((item) => (
+          <li key={item.path} className="rounded-sm border border-on-dark/12 bg-on-dark/[0.04] p-5">
+            <Link to={item.path} className="flex items-center justify-between font-display text-lg font-semibold uppercase text-on-dark">
+              {item.title}
+              <ArrowRight className="size-4 text-mist" aria-hidden="true" />
+            </Link>
+            <ul className="mt-3 divide-y divide-on-dark/10">
+              {item.divisions.map((path) => {
+                const div = divisions.find((entry) => entry.path === path)!;
+                const proof = item.evidence[path];
+                return (
+                  <li key={path} className="py-3">
+                    <p className="flex items-center gap-2.5 font-display text-[0.92rem] font-semibold uppercase text-on-dark">
+                      <img src={div.icon.light} alt="" width={36} height={50} className="h-5 w-auto" />
+                      {div.title}
+                    </p>
+                    {proof ? (
+                      <p className="mt-1.5 text-sm leading-snug text-on-dark/70">
+                        <span className="font-semibold text-mist">{proof.basis}:</span> “{proof.quote}”
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+      </ul>
+
+      <p className="text-sm leading-relaxed text-on-dark/60 xl:col-span-2">
+        <span className="font-semibold text-on-dark/80">Methodology.</span> Markets are RAS’s four market groupings. A division
+        is mapped to a market only where its published page names that client sector, describes services in that scope, or
+        cites the governing regulations—{links} sourced links in total. Quotes are verbatim from rightanglesolutionsinc.com.
+      </p>
+    </div>
   );
 }

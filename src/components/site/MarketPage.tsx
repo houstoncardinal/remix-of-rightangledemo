@@ -1,11 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  ArrowUpRight,
   Award,
   BadgeCheck,
   Car,
-  CircleDollarSign,
   Clock3,
   Droplets,
   EvCharger,
@@ -44,7 +42,7 @@ import {
   type BandStat,
 } from "./Landing";
 import { pillarIcons } from "./pillars";
-import { ButtonLink, CheckList, Reveal } from "./Shared";
+import { ButtonLink, CheckList, Paragraphs, Reveal } from "./Shared";
 
 const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 export const industryIcon = (name: string) => industryIcons[industries.indexOf(name)] ?? Factory;
@@ -52,14 +50,9 @@ export const industryIcon = (name: string) => industryIcons[industries.indexOf(n
 /** Figures for each market's stats band — all from the RAS capability statement. */
 const marketStats: Record<string, BandStat[]> = {
   "commercial-industrial": [
-    {
-      icon: CircleDollarSign,
-      value: "$38M+",
-      label: "PepsiCo",
-      caption: "Nationwide program revenue",
-    },
-    { icon: Award, value: "13+", label: "Years", caption: "Supporting the Disneyland Resort" },
-    { icon: EvCharger, value: "$7.2M", label: "Program", caption: "Frito-Lay EV charging" },
+    { icon: MapPinned, value: "Nationwide", caption: "Multi-site facility programs" },
+    { icon: Award, value: "13+", label: "Years", caption: "With our longest-standing client" },
+    { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging" },
     { icon: UsersRound, value: "Fortune 50", caption: "Trusted by industry leaders" },
   ],
   "federal-defense": [
@@ -69,16 +62,21 @@ const marketStats: Record<string, BandStat[]> = {
     { icon: MapPinned, value: "OCONUS", caption: "& nationwide deployment" },
   ],
   infrastructure: [
-    { icon: Droplets, value: "USMC", caption: "Camp Pendleton stormwater" },
+    {
+      icon: Droplets,
+      value: "Water",
+      label: "& Wastewater",
+      caption: "Systems built & maintained",
+    },
     { icon: Shovel, value: "Civil", label: "& Utility", caption: "Site work to underground" },
     { icon: Clock3, value: "24/7/365", caption: "Infrastructure failure response" },
     { icon: Layers, value: "3", label: "Divisions", caption: "One accountable partner" },
   ],
   sustainability: [
-    { icon: EvCharger, value: "$7.2M", label: "Program", caption: "Design-build EV charging" },
-    { icon: Droplets, value: "USMC", caption: "Stormwater infrastructure program" },
+    { icon: Droplets, value: "Water", label: "Reuse", caption: "Recycling & conservation" },
+    { icon: Factory, value: "Wastewater", caption: "Management & discharge compliance" },
+    { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging" },
     { icon: BadgeCheck, value: "EPA", label: "Registered", caption: "CAR000276337" },
-    { icon: CircleDollarSign, value: "$68M+", label: "Combined", caption: "Client program value" },
   ],
 };
 
@@ -102,7 +100,6 @@ export function MarketPage({ market }: { market: Market }) {
         text={market.metaDescription}
         image={market.image}
         imageAlt={market.imageAlt}
-        statement={market.highlights}
         actions={
           <>
             <ButtonLink href={SERVICE_REQUEST_URL} icon="external">
@@ -125,7 +122,11 @@ export function MarketPage({ market }: { market: Market }) {
           return {
             key: division.path,
             title: division.title,
-            lines: division.lines,
+            // Safety is presented as the services clients hire it for.
+            lines:
+              division.slug === "safety"
+                ? (["Rescue standby, audits,", "training & 24/7 response."] as [string, string])
+                : division.lines,
             icon: <Icon className="size-14" />,
             to: division.path,
           };
@@ -134,7 +135,7 @@ export function MarketPage({ market }: { market: Market }) {
 
       {/* Overview */}
       <section aria-labelledby="overview-title" className="border-y border-border bg-card">
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-20 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-14 lg:py-16">
           <Reveal>
             <p className="eyebrow tracking-[0.24em]">Overview</p>
             <h2
@@ -143,11 +144,7 @@ export function MarketPage({ market }: { market: Market }) {
             >
               {market.description}
             </h2>
-            <div className="mt-6 space-y-5 text-[1.05rem] leading-relaxed text-muted-foreground lg:text-lg">
-              {market.intro.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            <Paragraphs items={market.intro} visible={1} />
           </Reveal>
           <Reveal delay={120}>
             <div className="overflow-hidden rounded-sm border border-border bg-background">
@@ -172,7 +169,7 @@ export function MarketPage({ market }: { market: Market }) {
         id="proven-results"
         eyebrow="Proven results"
         title={`Trusted in ${market.title.toLowerCase()}.`}
-        lead="Past performance from the RAS capability statement."
+        lead="Long-term programs RAS crews deliver in this market."
         label="Past performance"
         panels={proof.map((item) => ({
           key: item.id,
@@ -189,12 +186,12 @@ export function MarketPage({ market }: { market: Market }) {
 
       {/* Evidence */}
       <section aria-labelledby="evidence-title" className="bg-background">
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="evidence-title"
             eyebrow="The evidence"
             title="Why each division fits."
-            lead="Every division we connect to this market is backed by a line from our capability statement."
+            lead="What each division delivers here—backed by past performance and the safety services we provide your team."
           />
           <ul
             className={cn(
@@ -233,33 +230,29 @@ export function MarketPage({ market }: { market: Market }) {
                         {division.title}
                       </Link>
                       {evidence ? (
-                        <span className="rounded-full bg-mist-soft px-3 py-1 font-display text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-brand">
+                        <span className="rounded-full bg-mist-soft px-3 py-1 font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-brand">
                           {evidence.basis}
                         </span>
                       ) : null}
                     </div>
-                    {evidence ? (
+                    {evidence?.services ? (
                       <>
-                        <p className="mt-4 flex-1 border-l-2 border-brand/30 pl-4 text-[1rem] italic leading-relaxed text-foreground/80">
-                          “{evidence.quote}”
+                        <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-foreground">
+                          Safety services we provide for {market.title.toLowerCase()} clients:
                         </p>
-                        <p className="mt-4 text-xs text-muted-foreground">
-                          Source:{" "}
-                          {evidence.source.url ? (
-                            <a
-                              href={evidence.source.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
-                            >
-                              {evidence.source.label}
-                              <ArrowUpRight className="size-3" aria-hidden="true" />
-                            </a>
-                          ) : (
-                            <span className="font-semibold text-brand-ink">
-                              {evidence.source.label}
-                            </span>
-                          )}
+                        <CheckList items={evidence.services} className="mt-1 flex-1" />
+                        <Link
+                          to={division.path}
+                          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+                        >
+                          Explore Safety services
+                          <ArrowRight className="size-3" aria-hidden="true" />
+                        </Link>
+                      </>
+                    ) : evidence ? (
+                      <>
+                        <p className="mt-4 border-l-2 border-brand/30 pl-4 text-[1rem] italic leading-relaxed text-foreground/80">
+                          “{evidence.quote}”
                         </p>
                       </>
                     ) : null}
@@ -326,7 +319,7 @@ export function MarketPage({ market }: { market: Market }) {
           className="surface-dark relative isolate overflow-hidden bg-navy"
         >
           <div className="diagonal-lines absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
-          <Reveal className="site-container max-w-4xl py-14 text-center lg:py-20">
+          <Reveal className="site-container max-w-4xl py-11 sm:py-12 text-center lg:py-16">
             <Quote className="mx-auto size-12 text-mist" aria-hidden="true" />
             <blockquote className="mt-6 font-display text-[1.6rem] font-medium leading-snug text-on-dark sm:text-[2.1rem]">
               “{market.testimonial.quote}”
@@ -346,7 +339,7 @@ export function MarketPage({ market }: { market: Market }) {
 
       {/* Other markets */}
       <section aria-labelledby="more-markets-title" className="border-t border-border bg-card">
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="more-markets-title"
             eyebrow="Other markets"

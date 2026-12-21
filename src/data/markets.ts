@@ -6,7 +6,6 @@
  * Capability Statement (or the landing page) and why it applies, shown in the
  * coverage matrix on /markets.
  */
-import { CAPABILITY_STATEMENT_URL } from "./company";
 import { testimonials } from "./content";
 import type { DivisionPath, MarketPath } from "./site";
 
@@ -17,10 +16,15 @@ export type Evidence = {
     | "Federal registration"
     | "Operating environment"
     | "Client base"
-    | "Brand positioning";
+    | "Brand positioning"
+    | "Safety services";
   quote: string;
   source: { label: string; url?: string };
+  /** Client-facing services, listed instead of a quote (used for Safety). */
+  services?: string[];
 };
+
+export type MarketImage = { src: string; alt: string };
 
 export type Market = {
   slug: string;
@@ -29,6 +33,8 @@ export type Market = {
   tagline: string;
   /** One-line summary used on cards. */
   description: string;
+  /** Homepage market card: one-line summary and two photos split on a diagonal. */
+  card: { summary: string; images: [MarketImage, MarketImage] };
   image: string;
   imageAlt: string;
   metaTitle: string;
@@ -48,16 +54,20 @@ export type Market = {
   showRegistrations?: boolean;
 };
 
-const CAPABILITY: Evidence["source"] = {
-  label: "RAS Capability Statement",
-  url: CAPABILITY_STATEMENT_URL,
-};
+const CAPABILITY: Evidence["source"] = { label: "RAS Capability Statement" };
 const LANDING: Evidence["source"] = { label: "RAS landing page" };
 
 const byName = (name: string) => testimonials.find((testimonial) => testimonial.name === name);
 
-const ACTIVE_ENVIRONMENTS =
-  "Our teams routinely perform work in active manufacturing facilities, distribution centers, utility systems, government installations, and mission-critical environments where operations must continue while work is performed.";
+const SAFETY: Evidence["source"] = { label: "RAS Safety division" };
+
+/** The Safety division as the services clients hire it for, tailored per market. */
+const safetyServices = (services: string[]): Evidence => ({
+  basis: "Safety services",
+  quote: services.join(" · "),
+  source: SAFETY,
+  services,
+});
 
 export const markets: Market[] = [
   {
@@ -66,14 +76,27 @@ export const markets: Market[] = [
     title: "Commercial & Industrial",
     tagline: "Keeping operations moving.",
     description: "Integrated facility solutions for demanding, always-on operations.",
-    image: "/images/market-industrial.jpg",
-    imageAlt: "Industrial processing facility at sunset",
+    card: {
+      summary: "Manufacturing, processing and industrial facility solutions.",
+      images: [
+        {
+          src: "/images/field/forklift-charging.jpg",
+          alt: "Forklift charging stations protected by new yellow guardrails in a distribution center",
+        },
+        {
+          src: "/images/field/ras-truck-sunrise.jpg",
+          alt: "An RAS service truck at an industrial processing facility at sunrise",
+        },
+      ],
+    },
+    image: "/images/field/ras-truck-sunrise.jpg",
+    imageAlt: "An RAS service truck at an industrial processing facility at sunrise",
     metaTitle: "Commercial & Industrial Facility Services | RAS",
     metaDescription:
-      "Facility operations, maintenance, construction, and multi-site programs for manufacturing, distribution, aerospace, and venue operators—trusted by PepsiCo and Disneyland.",
+      "Facility operations, maintenance, construction and multi-site programs for manufacturing, distribution, aerospace and venues—trusted by Fortune 50 clients.",
     intro: [
       "Downtime isn’t an option for manufacturing plants, distribution centers, aerospace facilities, and live venues. RAS keeps them safe, compliant, and productive—working inside active operations where the line keeps running while the work gets done.",
-      "Our record speaks for itself: more than $38 million in nationwide facility operations, maintenance, and construction for PepsiCo; 13+ years and $22.6 million-plus at the Disneyland Resort; design-build improvements for General Dynamics Aerospace; and a $7.2 million EV charging program across Frito-Lay manufacturing sites.",
+      "Our record speaks for itself: nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer; more than 13 years of continuous support at a major theme park resort; design-build improvements for an aerospace manufacturer; and a multi-site EV charging program across manufacturing plants.",
     ],
     highlights: ["Fortune 50 clients.", "Multi-site programs.", "Active facilities."],
     sectors: [
@@ -97,32 +120,35 @@ export const markets: Market[] = [
       "/divisions/services": {
         basis: "Past performance",
         quote:
-          "PepsiCo — Nationwide Facility Operations, Maintenance, Construction Services & Multi-Site Programs",
+          "Global food & beverage manufacturer — Nationwide Facility Operations, Maintenance, Construction Services & Multi-Site Programs",
         source: CAPABILITY,
       },
       "/divisions/specialty": {
         basis: "Past performance",
         quote:
-          "General Dynamics Aerospace — Design-Build Facility Improvements, Tenant Improvements & Construction Management Services",
+          "Aerospace manufacturer — Design-Build Facility Improvements, Tenant Improvements & Construction Management Services",
         source: CAPABILITY,
       },
       "/divisions/strategic": {
         basis: "Past performance",
         quote:
-          "Frito-Lay — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
+          "National snack food manufacturer — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
         source: CAPABILITY,
       },
       "/divisions/support": {
         basis: "Client base",
         quote:
-          "RAS supports federal, military, utility, industrial, and commercial clients through a combination of self-performed services, multi-trade expertise, and disciplined project execution.",
+          "RAS supports federal, military, utility, industrial, and commercial clients through a combination of self-performed services, broad technical expertise, and disciplined project execution.",
         source: CAPABILITY,
       },
-      "/divisions/safety": {
-        basis: "Operating environment",
-        quote: ACTIVE_ENVIRONMENTS,
-        source: CAPABILITY,
-      },
+      "/divisions/safety": safetyServices([
+        "Confined space entry supervision & rescue standby",
+        "Facility safety audits & inspections",
+        "Fall protection systems, railings & platforms",
+        "Hazardous material spill response",
+        "Safety training programs for your teams",
+        "24/7/365 emergency response",
+      ]),
     },
     capabilities: [
       "Facility operations & maintenance",
@@ -132,23 +158,41 @@ export const markets: Market[] = [
       "Live-venue & attraction projects",
       "24/7/365 emergency response",
     ],
-    proof: ["pepsico", "disneyland-resort", "general-dynamics-aerospace", "frito-lay"],
+    proof: [
+      "food-beverage-programs",
+      "theme-park-resort",
+      "aerospace-design-build",
+      "ev-charging-program",
+    ],
     testimonial: byName("Rudy P."),
   },
   {
     slug: "federal-defense",
     path: "/markets/federal-defense",
-    title: "Federal & Defense",
+    title: "Government & Defense",
     tagline: "Mission-critical capability.",
     description: "Accountable execution for mission-critical public-sector facilities.",
-    image: "/images/market-federal.webp",
-    imageAlt: "The U.S. Capitol at sunrise reflected in the Capitol Reflecting Pool",
-    metaTitle: "Federal & Defense Contractor | SAM, CAGE 6BTA7 | RAS",
+    card: {
+      summary: "Supporting public infrastructure and mission-critical operations.",
+      images: [
+        {
+          src: "/images/field/secured-site-trailer.jpg",
+          alt: "An RAS field trailer beside a site-safety vehicle at a secured facility",
+        },
+        {
+          src: "/images/field/night-crew-perimeter.jpg",
+          alt: "An RAS crew reviewing work at night along a secured perimeter fence",
+        },
+      ],
+    },
+    image: "/images/field/secured-site-trailer.jpg",
+    imageAlt: "An RAS field trailer beside a site-safety vehicle at a secured facility",
+    metaTitle: "Government & Defense Contractor | SAM, CAGE 6BTA7 | RAS",
     metaDescription:
-      "Facility support, construction, emergency response, and OCONUS support for federal agencies and military installations. Active SAM, CAGE 6BTA7, CMMC Level 1, MBE.",
+      "Facility support, construction, emergency response and OCONUS support for government and military clients. Active SAM, CAGE 6BTA7, CMMC Level 1, MBE.",
     intro: [
-      "Federal agencies and military installations need a contractor that understands the mission. RAS supports federal, military, and defense clients with facility support, construction, emergency response, and expeditionary and OCONUS capability—delivered through a single point of accountability.",
-      "We are contract-ready: active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), PIEE and SPRS registered, CMMC Level 1 with NIST 800-171 compliance planning, and an NMSDC-certified Minority Business Enterprise. Our past performance includes the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton.",
+      "Federal, state, and local agencies and military installations need a contractor that understands the mission. RAS supports government, military, and defense clients with facility support, construction, emergency response, and expeditionary and OCONUS capability—delivered through a single point of accountability.",
+      "We are contract-ready: active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), PIEE and SPRS registered, CMMC Level 1 with NIST 800-171 compliance planning, and an NMSDC-certified Minority Business Enterprise. Our past performance includes a stormwater infrastructure program for a federal military installation.",
     ],
     highlights: ["SAM active.", "CAGE 6BTA7.", "CMMC Level 1.", "NMSDC MBE."],
     sectors: ["Local, State and Federal Government", "Aerospace & Defense"],
@@ -166,12 +210,14 @@ export const markets: Market[] = [
           "Facility Support Services — O&M, repairs, renovations, sustainment & facility operations support",
         source: CAPABILITY,
       },
-      "/divisions/safety": {
-        basis: "Federal registration",
-        quote:
-          "OSHA 10 & 30 · HAZWOPER 40 · Confined Space · TWIC Credential Holders · CPR / First Aid AED · FEMA Incident Mgmt Training",
-        source: CAPABILITY,
-      },
+      "/divisions/safety": safetyServices([
+        "Credentialed safety personnel for secure sites (TWIC holders)",
+        "Confined space entry supervision & rescue standby",
+        "Safety audits & regulatory compliance support",
+        "Emergency response & disaster recovery",
+        "FEMA incident management–trained leadership",
+        "Safety training programs for your workforce",
+      ]),
       "/divisions/strategic": {
         basis: "Federal registration",
         quote:
@@ -187,7 +233,7 @@ export const markets: Market[] = [
       "/divisions/sustainables": {
         basis: "Past performance",
         quote:
-          "United States Marine Corps — Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design — Camp Pendleton",
+          "Federal military installation — Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design",
         source: CAPABILITY,
       },
     },
@@ -199,7 +245,7 @@ export const markets: Market[] = [
       "Stormwater infrastructure & master planning",
       "Program & project management",
     ],
-    proof: ["usmc-camp-pendleton", "general-dynamics-aerospace"],
+    proof: ["federal-stormwater", "aerospace-design-build"],
     testimonial: byName("Tom J."),
     showRegistrations: true,
   },
@@ -209,16 +255,29 @@ export const markets: Market[] = [
     title: "Infrastructure",
     tagline: "Building stronger communities.",
     description: "Resilient water systems, civil work, and rapid field response.",
-    image: "/images/market-infrastructure.jpg",
-    imageAlt: "Aerial view of a hydroelectric dam releasing water through its spillway",
+    card: {
+      summary: "Building and maintaining the essential systems that power our communities.",
+      images: [
+        {
+          src: "/images/ras/coast-to-coast.jpg",
+          alt: "RAS trucks and traffic control set up for roadside utility work at sunrise",
+        },
+        {
+          src: "/images/field/grader-sitework.jpg",
+          alt: "A motor grader preparing a site for paving",
+        },
+      ],
+    },
+    image: "/images/ras/coast-to-coast.jpg",
+    imageAlt: "RAS trucks and traffic control set up for roadside utility work at sunrise",
     metaTitle: "Civil, Utility & Water Infrastructure | Right Angle Solutions",
     metaDescription:
-      "Civil and utility infrastructure, stormwater and water systems, pump stations, pipelines, and infrastructure failure response—from site work to emergency repair.",
+      "Civil and utility infrastructure, water and wastewater systems, stormwater, pump stations, pipelines and infrastructure failure response—site work to repair.",
     intro: [
-      "Stormwater networks, water and sewer lines, pump stations, and underground utilities are the backbone of every community and installation. RAS builds, inspects, maintains, and restores them—from site work and grading to CCTV pipeline inspection and repair.",
+      "Water and wastewater systems, stormwater networks, water and sewer lines, pump stations, and underground utilities are the backbone of every community and installation. RAS builds, inspects, maintains, and restores them—from site work and grading to CCTV pipeline inspection and repair.",
       "When infrastructure fails, our 24/7/365 emergency response team mobilizes for infrastructure failure response and disaster recovery, with confined space–qualified crews for vaults, lift stations, and stormwater systems.",
     ],
-    highlights: ["Civil & utility.", "Stormwater.", "Pipelines.", "Rapid response."],
+    highlights: ["Civil & utility.", "Water & wastewater.", "Pipelines.", "Rapid response."],
     sectors: [
       "Local, State and Federal Government",
       "Commercial & Industrial",
@@ -238,22 +297,24 @@ export const markets: Market[] = [
           "Civil & Utility Infrastructure — Site work, utility systems, underground utilities, earthwork, grading",
         source: CAPABILITY,
       },
-      "/divisions/safety": {
-        basis: "Core capability",
-        quote:
-          "Emergency Response — 24/7/365 response, disaster recovery, infrastructure failure response",
-        source: CAPABILITY,
-      },
+      "/divisions/safety": safetyServices([
+        "Confined space entry & rescue for vaults, lift stations & stormwater systems",
+        "Non-entry, high-angle & technical rescue",
+        "Infrastructure failure & disaster response",
+        "Flood response & water / mold mitigation",
+        "Site safety audits & fall protection",
+      ]),
     },
     capabilities: [
       "Site work, earthwork & grading",
       "Underground utilities & utility systems",
+      "Water & wastewater systems",
       "Drainage, stormwater & pump stations",
       "CCTV pipeline inspection & repair",
       "Confined space entry & rescue",
       "Infrastructure failure response",
     ],
-    proof: ["usmc-camp-pendleton", "disneyland-resort"],
+    proof: ["federal-stormwater", "theme-park-resort"],
     testimonial: byName("Glenn R."),
   },
   {
@@ -261,17 +322,30 @@ export const markets: Market[] = [
     path: "/markets/sustainability",
     title: "Sustainability",
     tagline: "Resilient solutions for the future.",
-    description: "Cleaner energy, protected water, and compliance that lasts.",
-    image: "/images/market-sustainability.jpg",
-    imageAlt: "Rows of solar panels across a utility-scale photovoltaic array",
-    metaTitle: "EV Charging, Water & Environmental Services | RAS",
+    description: "Water reuse, wastewater management, cleaner energy, and compliance that lasts.",
+    card: {
+      summary: "Water, energy and resource solutions for a more resilient future.",
+      images: [
+        {
+          src: "/images/field/tank-catwalk.jpg",
+          alt: "An RAS technician on the catwalk of a treatment tank",
+        },
+        {
+          src: "/images/field/crew-sunrise-equipment.jpg",
+          alt: "RAS crew members reviewing pump equipment at a treatment plant at sunrise",
+        },
+      ],
+    },
+    image: "/images/field/tank-catwalk.jpg",
+    imageAlt: "An RAS technician on the catwalk of a treatment tank",
+    metaTitle: "Water Reuse, Wastewater & EV Charging Services | RAS",
     metaDescription:
-      "Design-build EV charging programs, stormwater and water conservation, remediation, and environmental compliance that build resilient, sustainable operations.",
+      "Wastewater management, water reuse and conservation, stormwater, design-build EV charging, remediation and environmental compliance for resilient operations.",
     intro: [
-      "Resilience starts with protecting critical resources. RAS helps organizations electrify, conserve, and comply—from a $7.2 million design-build EV charging infrastructure program across multiple Frito-Lay manufacturing sites to stormwater programs and water systems that protect watersheds.",
+      "Resilience starts with protecting critical resources—and water comes first. RAS helps organizations manage wastewater, put water reuse to work, and conserve what they draw, alongside stormwater programs that protect watersheds and a design-build EV charging program delivered across multiple manufacturing sites.",
       "Paired with program management and lifecycle planning, we help clients reduce waste, extend asset life, and build operations ready for what’s next.",
     ],
-    highlights: ["EV charging.", "Water stewardship.", "Remediation.", "Compliance."],
+    highlights: ["Water reuse.", "Wastewater.", "EV charging.", "Compliance."],
     sectors: [
       "Commercial & Industrial",
       "Automotive Manufacturing",
@@ -283,7 +357,7 @@ export const markets: Market[] = [
       "/divisions/sustainables": {
         basis: "Past performance",
         quote:
-          "Frito-Lay — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
+          "National snack food manufacturer — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
         source: CAPABILITY,
       },
       "/divisions/strategic": {
@@ -293,14 +367,14 @@ export const markets: Market[] = [
       },
     },
     capabilities: [
+      "Wastewater management & discharge compliance",
+      "Water reuse, recycling & conservation",
       "Design-build EV charging programs",
-      "Water use, reuse & conservation",
       "Clean Water Act / NPDES compliance",
       "Remediation & waste management",
       "Lifecycle & capital planning",
-      "Multi-site program management",
     ],
-    proof: ["frito-lay", "usmc-camp-pendleton"],
+    proof: ["ev-charging-program", "federal-stormwater"],
   },
 ];
 

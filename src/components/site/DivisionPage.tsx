@@ -1,12 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, FileText, Phone, Send } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowRight, MessageSquareText, Phone, Send } from "lucide-react";
 
-import {
-  CAPABILITY_STATEMENT_URL,
-  capabilityStatement,
-  naicsFor,
-  pastPerformanceFor,
-} from "@/data/company";
+import { capabilityStatement, naicsFor, pastPerformanceFor } from "@/data/company";
 import { capabilitiesFor } from "@/data/capabilities";
 import { divisionFaqs } from "@/data/faqs";
 import { marketsForDivision } from "@/data/markets";
@@ -31,7 +27,7 @@ import {
   StepBadge,
 } from "./Landing";
 import { pillarIcons } from "./pillars";
-import { ButtonLink, CheckList, Reveal } from "./Shared";
+import { ButtonLink, CheckList, Paragraphs, Reveal } from "./Shared";
 
 /** Promises shown beside the partner band on division, market and capability pages. */
 export const actionPromises = [
@@ -46,14 +42,235 @@ export const actionPromises = [
     title: "24/7 emergency",
     text: `Call ${EMERGENCY_PHONE}, any hour.`,
     href: EMERGENCY_TEL,
+    tone: "emergency" as const,
   },
   {
-    icon: <FileText className="size-8" strokeWidth={1.6} />,
-    title: "Capability statement",
-    text: "Download the RAS capability statement (PDF).",
-    href: CAPABILITY_STATEMENT_URL,
+    icon: <MessageSquareText className="size-8" strokeWidth={1.6} />,
+    title: "Talk to our team",
+    text: "The right division answers—usually within one business day.",
+    to: "/contact" as const,
   },
 ];
+
+/**
+ * The division's service lines as tabs: a compact selector (2-up on phones,
+ * a vertical list on desktop) beside one detail panel. Deep links such as
+ * /divisions/sustainables#stormwater-water open the matching tab.
+ */
+function ServiceExplorer({ division, number }: { division: Division; number: number }) {
+  const items = division.capabilities;
+  const [active, setActive] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    const open = () => {
+      const index = items.findIndex((item) => `#${item.id}` === window.location.hash);
+      if (index < 0) return;
+      setActive(index);
+      requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "start" }));
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [items]);
+
+  const select = (index: number, focus = false) => {
+    const next = (index + items.length) % items.length;
+    setActive(next);
+    if (focus) tabRefs.current[next]?.focus();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const keys: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowDown: 1,
+      ArrowLeft: -1,
+      ArrowUp: -1,
+    };
+    if (event.key in keys) {
+      event.preventDefault();
+      select(index + keys[event.key]!, true);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      select(0, true);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      select(items.length - 1, true);
+    }
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      id="capabilities"
+      aria-labelledby="capabilities-title"
+      className="scroll-mt-28 bg-background"
+    >
+      <div className="site-container py-12 lg:py-16">
+        <BandHeading
+          id="capabilities-title"
+          eyebrow={`Division ${String(number).padStart(2, "0")} · ${division.title} services`}
+          title={`${items.length} service lines. One accountable team.`}
+          lead={division.overview}
+        />
+        <div className="mt-8 grid gap-4 lg:mt-10 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-6">
+          <div
+            role="tablist"
+            aria-label={`${division.title} service lines`}
+            aria-orientation="vertical"
+            className="grid grid-cols-2 gap-2 lg:grid-cols-1 lg:content-start"
+          >
+            {items.map((item, index) => {
+              const selected = index === active;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  ref={(node) => {
+                    tabRefs.current[index] = node;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`tab-${item.id}`}
+                  aria-selected={selected}
+                  aria-controls={`panel-${item.id}`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => select(index)}
+                  onKeyDown={(event) => onKeyDown(event, index)}
+                  className={cn(
+                    "relative flex min-h-14 items-center gap-3 rounded-sm border px-3 py-2.5 text-left transition-colors lg:px-4 lg:py-3.5",
+                    selected
+                      ? "border-navy-deep bg-navy-deep text-white"
+                      : "border-border bg-card text-brand-ink hover:border-brand/50",
+                    items.length % 2 === 1 &&
+                      index === items.length - 1 &&
+                      "col-span-2 lg:col-span-1",
+                  )}
+                >
+                  {selected ? (
+                    <span className="absolute inset-y-0 left-0 w-1 bg-mist" aria-hidden="true" />
+                  ) : null}
+                  <Icon
+                    className={cn(
+                      "size-5 shrink-0 lg:size-6",
+                      selected ? "text-mist" : "text-brand",
+                    )}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-[0.92rem] font-semibold uppercase leading-tight tracking-[0.03em] lg:text-[1.05rem]">
+                      {item.title}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-0.5 hidden text-[0.82rem] leading-snug lg:block",
+                        selected ? "text-on-dark-muted" : "text-muted-foreground",
+                      )}
+                    >
+                      {item.lines.join(" ")}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      "hidden font-display text-xs font-semibold tabular-nums lg:block",
+                      selected ? "text-mist" : "text-brand/40",
+                    )}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {items.map((item, index) => (
+            <article
+              key={item.id}
+              role="tabpanel"
+              id={`panel-${item.id}`}
+              aria-labelledby={`tab-${item.id}`}
+              hidden={index !== active}
+              className="overflow-hidden rounded-sm border border-border bg-card animate-in fade-in duration-300"
+            >
+              <div className="grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-navy md:aspect-auto md:min-h-full">
+                  <img
+                    src={item.image}
+                    alt={`${item.title} — Right Angle Solutions`}
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                  <PhotoCredit src={item.image} className="bottom-2 right-2" />
+                  <span className="absolute left-0 top-0 bg-brand px-3 py-1.5 font-display text-sm font-bold text-primary-foreground">
+                    {String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="p-6 sm:p-8">
+                  <h3 className="display-title text-[1.8rem] text-brand-ink sm:text-[2.2rem]">
+                    {item.title}
+                  </h3>
+                  <div className="mt-3 h-1 w-12 bg-brand" aria-hidden="true" />
+                  <div className="mt-4 space-y-3 text-[1rem] leading-relaxed text-muted-foreground">
+                    {item.paragraphs.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </div>
+                  <CheckList items={item.items} columns={2} className="mt-4" />
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
+                    <ButtonLink
+                      href={SERVICE_REQUEST_URL}
+                      icon="external"
+                      className="min-h-11 px-5 text-[0.8rem]"
+                    >
+                      Request this service
+                    </ButtonLink>
+                    {index < items.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => select(index + 1)}
+                        className="inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand"
+                      >
+                        Next: {items[index + 1]!.title}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** FAQ sidebar: a direct line to the team instead of more reading. */
+export function QuestionsAside() {
+  return (
+    <div className="rounded-sm border border-border bg-card p-6">
+      <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand-ink">
+        Still have questions?
+      </p>
+      <p className="mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">
+        Talk with the division that does the work—planned project, ongoing program or emergency.
+      </p>
+      <div className="mt-5 grid gap-2.5">
+        <ButtonLink to="/contact" className="w-full">
+          Contact our team
+        </ButtonLink>
+        <a
+          href={EMERGENCY_TEL}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-sm border border-safety-red/40 px-4 font-display text-sm font-semibold uppercase tracking-[0.12em] text-safety-red transition-colors hover:bg-safety-red hover:text-white"
+        >
+          <Phone className="size-4" aria-hidden="true" /> 24/7: {EMERGENCY_PHONE}
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export function DivisionPage({ division }: { division: Division }) {
   const others = divisions.filter((item) => item.path !== division.path);
@@ -74,7 +291,6 @@ export function DivisionPage({ division }: { division: Division }) {
         text={division.heroText}
         image={division.images.hero}
         imageAlt={`${division.title} division — Right Angle Solutions crews at work`}
-        statement={division.statement}
         actions={
           <>
             <ButtonLink href={SERVICE_REQUEST_URL} icon="external">
@@ -87,25 +303,12 @@ export function DivisionPage({ division }: { division: Division }) {
         }
       />
 
-      {/* Capabilities — the division's pillars */}
-      <PillarBand
-        id="capabilities"
-        eyebrow={`Division ${String(number).padStart(2, "0")} · ${division.title} services`}
-        title={`${division.capabilities.length} service lines. One accountable team.`}
-        lead={division.overview}
-        items={division.capabilities.map((capability) => ({
-          key: capability.id,
-          title: capability.title,
-          lines: capability.lines,
-          icon: <BandIcon icon={capability.icon} className="size-14" />,
-          href: `#${capability.id}`,
-          cta: "Details",
-        }))}
-      />
+      {/* Service lines — one explorer instead of a long stack of rows */}
+      <ServiceExplorer division={division} number={number} />
 
       {/* Experience & expertise */}
       <section aria-labelledby="expertise-title" className="border-y border-border bg-card">
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:py-16">
           <Reveal>
             <p className="eyebrow tracking-[0.24em]">Experience you can verify</p>
             <h2
@@ -114,11 +317,7 @@ export function DivisionPage({ division }: { division: Division }) {
             >
               {division.intro.title}
             </h2>
-            <div className="mt-6 space-y-5 text-[1.05rem] leading-relaxed text-muted-foreground lg:text-lg">
-              {division.intro.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            <Paragraphs items={division.intro.paragraphs} visible={1} />
             {naics.length ? (
               <div className="mt-8">
                 <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -178,61 +377,6 @@ export function DivisionPage({ division }: { division: Division }) {
         </div>
       </section>
 
-      {/* Capability detail rows */}
-      <section aria-label={`${division.title} capabilities in detail`} className="bg-background">
-        <div className="site-container py-14 lg:py-20">
-          <BandHeading
-            eyebrow="In detail"
-            title="What each service line covers."
-            lead="Every service is available on a planned or emergency basis—scoped, staffed and delivered by one accountable team."
-          />
-          <div className="mt-12 space-y-6">
-            {division.capabilities.map((capability, index) => (
-              <Reveal
-                as="article"
-                key={capability.id}
-                className="scroll-mt-32 overflow-hidden rounded-sm border border-border bg-card"
-              >
-                <div
-                  id={capability.id}
-                  className={cn(
-                    "grid scroll-mt-32 lg:grid-cols-2",
-                    index % 2 === 1 && "lg:[&>*:first-child]:order-2",
-                  )}
-                >
-                  <div className="relative min-h-64 overflow-hidden bg-navy lg:min-h-full">
-                    <img
-                      src={capability.image}
-                      alt={`${capability.title} — Right Angle Solutions`}
-                      loading="lazy"
-                      className="absolute inset-0 size-full object-cover"
-                    />
-                    <PhotoCredit src={capability.image} className="bottom-2 right-2" />
-                    <span className="absolute left-0 top-0 bg-brand px-4 py-2 font-display text-lg font-bold text-primary-foreground">
-                      {String(index + 1).padStart(2, "0")} /{" "}
-                      {String(division.capabilities.length).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <div className="p-7 sm:p-10">
-                    <BandIcon icon={capability.icon} className="size-11" />
-                    <h3 className="display-title mt-4 text-[2rem] text-brand-ink sm:text-[2.4rem]">
-                      {capability.title}
-                    </h3>
-                    <div className="mt-3 h-1 w-12 bg-brand" aria-hidden="true" />
-                    <div className="mt-5 space-y-4 text-[1.05rem] leading-relaxed text-muted-foreground">
-                      {capability.paragraphs.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                    </div>
-                    <CheckList items={capability.items} columns={2} className="mt-5" />
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Core capabilities this division leads or supports */}
       <PillarBand
         id="core-capabilities"
@@ -242,8 +386,7 @@ export function DivisionPage({ division }: { division: Division }) {
         title={`Where ${division.title} fits.`}
         lead={
           <>
-            The capabilities from our capability statement that the {division.title} division leads
-            or supports.{" "}
+            The core capabilities the {division.title} division leads or supports.{" "}
             <Link to="/capabilities" className="font-semibold text-brand hover:underline">
               All capabilities
             </Link>
@@ -269,7 +412,7 @@ export function DivisionPage({ division }: { division: Division }) {
           id="proven-results"
           eyebrow="Proven results"
           title="Trusted where it matters most."
-          lead={`Engagements where our ${division.title} capabilities delivered—from the RAS capability statement.`}
+          lead={`Engagements where our ${division.title} capabilities delivered.`}
           panels={proof.map((item) => ({
             key: item.id,
             title: item.client,
@@ -319,7 +462,7 @@ export function DivisionPage({ division }: { division: Division }) {
       {/* Markets served (when the strip above showed past performance) */}
       {proof.length >= 2 && served.length ? (
         <section aria-labelledby="served-title" className="border-t border-border bg-card">
-          <div className="site-container py-14 lg:py-20">
+          <div className="site-container py-11 sm:py-12 lg:py-16">
             <BandHeading
               id="served-title"
               eyebrow="Markets served"
@@ -328,7 +471,7 @@ export function DivisionPage({ division }: { division: Division }) {
             />
             <ul
               className={cn(
-                "mt-10 grid gap-4 sm:grid-cols-2",
+                "mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4",
                 served.length >= 4 ? "lg:grid-cols-4" : served.length === 3 && "lg:grid-cols-3",
               )}
             >
@@ -338,27 +481,27 @@ export function DivisionPage({ division }: { division: Division }) {
                   <Reveal as="li" key={market.path} delay={index * 80} className="h-full">
                     <Link
                       to={market.path}
-                      className="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-background transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-card"
+                      className="group flex h-full overflow-hidden rounded-sm border border-border bg-background transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-card sm:flex-col"
                     >
-                      <span className="relative block aspect-[16/9] overflow-hidden">
+                      <span className="relative block w-28 shrink-0 overflow-hidden sm:aspect-[16/9] sm:w-auto">
                         <img
                           src={market.image}
                           alt=""
                           loading="lazy"
-                          className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105 sm:static"
                         />
                       </span>
-                      <span className="flex flex-1 flex-col p-5">
+                      <span className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
                         <span className="font-display text-xl font-semibold uppercase leading-tight text-brand-ink group-hover:text-brand">
                           {market.title}
                         </span>
                         <span className="mt-1 text-sm text-muted-foreground">{market.tagline}</span>
                         {evidence ? (
-                          <span className="mt-4 border-l-2 border-brand/30 pl-3 text-sm italic leading-snug text-foreground/75">
+                          <span className="mt-4 hidden border-l-2 border-brand/30 pl-3 text-sm italic leading-snug text-foreground/75 sm:block">
                             “{evidence.quote}”
                           </span>
                         ) : null}
-                        <span className="mt-auto flex items-center justify-between pt-5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+                        <span className="mt-auto flex items-center justify-between pt-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-brand sm:pt-5">
                           Explore market
                           <ArrowRight
                             className="size-4 transition-transform group-hover:translate-x-1"
@@ -378,26 +521,7 @@ export function DivisionPage({ division }: { division: Division }) {
       <FaqBand
         faqs={faqs}
         lead={`Answers to common questions about the RAS ${division.title} division.`}
-        aside={
-          <div className="rounded-sm border border-border bg-card p-6">
-            <p className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand-ink">
-              <BadgeCheck className="size-4 text-brand" aria-hidden="true" />
-              Facts from our capability statement
-            </p>
-            <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">
-              Figures, registrations and past performance on this page come from the official RAS
-              capability statement.
-            </p>
-            <ButtonLink
-              href={CAPABILITY_STATEMENT_URL}
-              variant="ghost"
-              icon="external"
-              className="mt-5 w-full"
-            >
-              Download PDF
-            </ButtonLink>
-          </div>
-        }
+        aside={<QuestionsAside />}
       />
 
       <PillarBand

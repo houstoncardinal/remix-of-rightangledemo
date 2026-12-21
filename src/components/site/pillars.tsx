@@ -1,4 +1,4 @@
-import { ChessKnight, Hammer, HardHat, Leaf, Plus, Shield, UsersRound, Wrench } from "lucide-react";
+import { ChessKnight, Hammer, HardHat, Leaf, Shield, UsersRound, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { divisions, type DivisionPath } from "@/data/site";
@@ -21,12 +21,33 @@ const two = {
   "aria-hidden": true,
 } as const;
 
+/** Shield with a bold, solid red cross — the Safety division mark. */
 function SafetyIcon({ className }: { className?: string }) {
   return (
     <span className={cn("relative inline-grid place-items-center", className)}>
       <Shield className="size-full text-brand" {...two} />
-      <Plus className="absolute size-[46%] text-safety-red" strokeWidth={3.2} aria-hidden />
+      <svg
+        viewBox="0 0 24 24"
+        className="absolute inset-0 size-full text-safety-red"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <rect x="10.35" y="7.6" width="3.3" height="9.8" rx="0.55" />
+        <rect x="7.1" y="10.85" width="9.8" height="3.3" rx="0.55" />
+      </svg>
     </span>
+  );
+}
+
+/** Green leaf — the Sustainables division mark. */
+function LeafIcon({ className }: { className?: string }) {
+  return (
+    <Leaf
+      className={cn("text-leaf", className)}
+      strokeWidth={1.6}
+      fill="var(--leaf-soft)"
+      aria-hidden
+    />
   );
 }
 
@@ -45,7 +66,7 @@ export const pillarIcons: Record<string, Pillar["icon"]> = {
   specialty: ({ className }) => <HardHat className={cn("text-brand", className)} {...two} />,
   strategic: ({ className }) => <ChessKnight className={cn("text-brand", className)} {...two} />,
   support: ({ className }) => <UsersRound className={cn("text-brand", className)} {...two} />,
-  sustainables: ({ className }) => <Leaf className={cn("text-brand", className)} {...two} />,
+  sustainables: LeafIcon,
 };
 
 export const pillars: Pillar[] = divisions.map((division) => ({

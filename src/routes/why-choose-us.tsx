@@ -14,14 +14,14 @@ export const Route = createFileRoute("/why-choose-us")({
       title,
       description,
       path: "/why-choose-us",
-      image: "/images/ras/why-hero.jpg",
+      image: "/images/field/crew-sunrise-equipment.jpg",
       schema: [
         ...webPage({
           path: "/why-choose-us",
           name: title,
           description,
           type: "WebPage",
-          image: "/images/ras/why-hero.jpg",
+          image: "/images/field/crew-sunrise-equipment.jpg",
           trail: [{ name: "Why Choose Us", path: "/why-choose-us" }],
         }),
       ],

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Award,
-  CircleDollarSign,
+  CalendarDays,
   Clock3,
   Earth,
   Factory,
@@ -41,9 +41,9 @@ const reasonDetail: Record<(typeof federalReasons)[number], { icon: typeof Targe
       icon: Truck,
       text: "People, equipment and resources on site—fast.",
     },
-    "Multi-Trade Self Performance & Coordination": {
+    "Self-Performed Work & Single-Team Coordination": {
       icon: HardHat,
-      text: "Our own crews across the trades, under one plan.",
+      text: "Our own crews and equipment, under one plan.",
     },
     "Active Facility & High-Consequence Environment Expertise": {
       icon: Factory,
@@ -70,7 +70,7 @@ const reasonDetail: Record<(typeof federalReasons)[number], { icon: typeof Targe
 const shortReason = (reason: string) =>
   reason
     .replace("Rapid Mobilization of Labor, Equipment & Resources", "Rapid Mobilization")
-    .replace("Multi-Trade Self Performance & Coordination", "Multi-Trade Self-Performance")
+    .replace("Self-Performed Work & Single-Team Coordination", "Self-Performed Work")
     .replace(
       "Active Facility & High-Consequence Environment Expertise",
       "Active-Facility Expertise",
@@ -87,8 +87,7 @@ export function WhyChoosePage() {
         title="One accountable partner."
         text={why.text}
         image={why.images.hero}
-        imageAlt="Aerial view of a community at sunset"
-        statement={["Understand", "the mission.", "Remove obstacles.", "Deliver results."]}
+        imageAlt="RAS crew members reviewing pump equipment on site at sunrise"
         actions={
           <>
             <ButtonLink to="/contact">{why.label}</ButtonLink>
@@ -121,7 +120,7 @@ export function WhyChoosePage() {
         aria-labelledby="safety-title"
         className="border-y border-border bg-card"
       >
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
           <Reveal>
             <p className="eyebrow tracking-[0.24em]">{why.safety.eyebrow}</p>
             <h2
@@ -144,7 +143,7 @@ export function WhyChoosePage() {
                   <span className="font-display text-base font-bold uppercase leading-none text-brand">
                     {credential.short}
                   </span>
-                  <span className="mt-1 font-display text-[0.62rem] font-semibold uppercase leading-tight tracking-[0.1em] text-brand-ink">
+                  <span className="mt-1 font-display text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.1em] text-brand-ink">
                     {credential.title}
                   </span>
                 </li>
@@ -164,7 +163,7 @@ export function WhyChoosePage() {
                   <span className="block font-display text-2xl font-bold leading-none text-brand">
                     {registration.label}
                   </span>
-                  <span className="mt-2 block break-all font-display text-[0.78rem] font-semibold tracking-[0.04em] text-brand-ink sm:text-sm">
+                  <span className="mt-2 block [overflow-wrap:break-word] font-display text-[0.78rem] font-semibold tracking-[0.04em] text-brand-ink sm:text-sm">
                     {registration.value}
                   </span>
                 </li>
@@ -198,7 +197,7 @@ export function WhyChoosePage() {
         id="proven-results"
         eyebrow="Proven results"
         title="Trusted by industry leaders."
-        lead="Past performance from the RAS capability statement."
+        lead="Long-term programs for some of the most demanding organizations in the country."
         label="Past performance"
         panels={pastPerformance.map((item) => ({
           key: item.id,
@@ -218,19 +217,14 @@ export function WhyChoosePage() {
             icon: Award,
             value: "13+",
             label: "Years",
-            caption: "Supporting the Disneyland Resort",
+            caption: "With our longest-standing client",
           },
-          {
-            icon: CircleDollarSign,
-            value: "$68M+",
-            label: "Combined",
-            caption: "Client program value",
-          },
+          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
           {
             icon: MapPinned,
             value: String(offices.length - 1),
-            label: "Regions",
-            caption: "Licensed regional offices",
+            label: "Field offices",
+            caption: "Plus our California corporate office",
           },
           { icon: Clock3, value: "24/7/365", caption: "Emergency response & support" },
         ]}
@@ -238,7 +232,7 @@ export function WhyChoosePage() {
 
       {/* Coverage */}
       <section id="coverage" aria-labelledby="coast-title" className="bg-background">
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
           <Reveal className="relative overflow-hidden rounded-sm bg-navy-deep p-6 shadow-card sm:p-10">
             <div className="diagonal-lines absolute inset-0 opacity-40" aria-hidden="true" />
             <img
@@ -266,10 +260,10 @@ export function WhyChoosePage() {
                     className="flex h-full flex-col rounded-sm border border-border bg-card px-4 py-3 transition-colors hover:border-brand"
                   >
                     <span className="font-display text-sm font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink">
-                      {office.name.replace(" Regional Office", "").replace("Corporate ", "")}
+                      {office.city}, {office.state}
                     </span>
                     <span className="mt-1 text-xs tracking-wide text-muted-foreground">
-                      {office.states.length ? office.states.join(" · ") : "Anaheim, CA"}
+                      {office.region}
                     </span>
                   </Link>
                 </li>
@@ -285,7 +279,7 @@ export function WhyChoosePage() {
         aria-labelledby="testimonials-title"
         className="border-y border-border bg-card"
       >
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="testimonials-title"
             eyebrow={why.testimonials.eyebrow}
@@ -349,7 +343,7 @@ export function WhyChoosePage() {
         aria-labelledby="suppliers-title"
         className="border-t border-border bg-card"
       >
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="suppliers-title"
             eyebrow="Trusted partners & suppliers"

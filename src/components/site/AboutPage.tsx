@@ -2,7 +2,7 @@ import {
   Award,
   BadgeCheck,
   CalendarDays,
-  CircleDollarSign,
+  Clock3,
   Handshake,
   Mail,
   Phone,
@@ -23,7 +23,7 @@ import {
   PillarBand,
   StatBand,
 } from "./Landing";
-import { ButtonLink, LogoWall, Reveal } from "./Shared";
+import { ButtonLink, Email, LogoWall, Reveal } from "./Shared";
 
 const valueIcons = [Repeat2, Scale, ShieldCheck, Handshake];
 
@@ -44,13 +44,6 @@ export function AboutPage() {
         text={about.mission}
         image={about.images.hero}
         imageAlt="RAS service trucks and crew on the road at sunrise"
-        statement={[
-          "Mission-focused.",
-          "Self-performing.",
-          "Accountable.",
-          "Built for",
-          "what’s next.",
-        ]}
         actions={
           <>
             <ButtonLink to="/contact">Partner with RAS</ButtonLink>
@@ -81,7 +74,7 @@ export function AboutPage() {
         aria-labelledby="legacy-title"
         className="border-y border-border bg-card"
       >
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
           <Reveal className="relative">
             <div
               className="absolute -inset-3 -z-10 rounded-sm bg-mist-soft sm:-inset-4"
@@ -94,7 +87,7 @@ export function AboutPage() {
               className="aspect-[4/3] w-full rounded-sm object-cover object-[70%_center] shadow-card"
             />
             <div className="surface-dark absolute -bottom-6 right-6 rounded-sm bg-brand px-6 py-5 shadow-card sm:right-8">
-              <p className="font-display text-5xl font-bold leading-none text-on-dark">20+</p>
+              <p className="font-display text-5xl font-bold leading-none text-on-dark">17+</p>
               <p className="mt-1 font-display text-sm font-semibold uppercase tracking-[0.18em] text-on-dark/85">
                 Years of proven performance
               </p>
@@ -143,19 +136,14 @@ export function AboutPage() {
       <StatBand
         label="RAS by the numbers"
         stats={[
-          { icon: CalendarDays, value: "20+", label: "Years", caption: "Proven performance" },
+          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
           {
             icon: Award,
             value: "13+",
             label: "Years",
-            caption: "Supporting the Disneyland Resort",
+            caption: "With our longest-standing client",
           },
-          {
-            icon: CircleDollarSign,
-            value: "$68M+",
-            label: "Combined",
-            caption: "Client program value",
-          },
+          { icon: Clock3, value: "24/7/365", caption: "Emergency response & support" },
           {
             icon: BadgeCheck,
             value: "MBE",
@@ -167,7 +155,7 @@ export function AboutPage() {
 
       {/* Leadership */}
       <section id="leadership" aria-labelledby="leadership-title" className="bg-background">
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
           <Reveal className="order-2 lg:order-1">
             <p className="eyebrow tracking-[0.24em]">Our leadership</p>
             <h2
@@ -177,7 +165,7 @@ export function AboutPage() {
               {about.leader.name}
             </h2>
             <p className="mt-3 font-display text-lg font-semibold uppercase tracking-[0.2em] text-brand">
-              Founder &amp; CEO · {poc.title}
+              Founder &amp; CEO
             </p>
             <p className="mt-6 border-l-2 border-brand/40 pl-6 text-lg leading-relaxed text-muted-foreground">
               {about.leader.bio}
@@ -185,7 +173,8 @@ export function AboutPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href={`mailto:${poc.email}`} variant="ghost" icon="none">
                 <span className="inline-flex items-center gap-2">
-                  <Mail className="size-4" aria-hidden="true" /> {poc.email}
+                  <Mail className="size-4 shrink-0" aria-hidden="true" />{" "}
+                  <Email address={poc.email} />
                 </span>
               </ButtonLink>
               <ButtonLink href={poc.tel} variant="ghost" icon="none">
@@ -227,7 +216,7 @@ export function AboutPage() {
         aria-labelledby="community-title"
         className="border-t border-border bg-card"
       >
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="community-title"
             eyebrow={about.community.eyebrow}

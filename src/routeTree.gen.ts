@@ -11,11 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutUsRouteImport } from './routes/about-us'
+import { Route as AccessibilityRouteImport } from './routes/accessibility'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as SiteMapRouteImport } from './routes/site-map'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as WhyChooseUsRouteImport } from './routes/why-choose-us'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminRequestsRouteImport } from './routes/admin.requests'
+import { Route as AdminResourcesRouteImport } from './routes/admin.resources'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
+import { Route as AdminWebsiteRouteImport } from './routes/admin.website'
 import { Route as CapabilitiesIndexRouteImport } from './routes/capabilities.index'
 import { Route as CapabilitiesCivilUtilityInfrastructureRouteImport } from './routes/capabilities.civil-utility-infrastructure'
 import { Route as CapabilitiesConstructionRenovationRouteImport } from './routes/capabilities.construction-renovation'
@@ -54,6 +62,16 @@ const AboutUsRoute = AboutUsRouteImport.update({
   path: '/about-us',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccessibilityRoute = AccessibilityRouteImport.update({
+  id: '/accessibility',
+  path: '/accessibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -78,6 +96,36 @@ const WhyChooseUsRoute = WhyChooseUsRouteImport.update({
   id: '/why-choose-us',
   path: '/why-choose-us',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRequestsRoute = AdminRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminResourcesRoute = AdminResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWebsiteRoute = AdminWebsiteRouteImport.update({
+  id: '/website',
+  path: '/website',
+  getParentRoute: () => AdminRoute,
 } as any)
 const CapabilitiesIndexRoute = CapabilitiesIndexRouteImport.update({
   id: '/capabilities/',
@@ -232,11 +280,18 @@ const MarketsSustainabilityRoute = MarketsSustainabilityRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
+  '/accessibility': typeof AccessibilityRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/requests': typeof AdminRequestsRoute
+  '/admin/resources': typeof AdminResourcesRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/admin/website': typeof AdminWebsiteRoute
   '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
   '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
   '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
@@ -261,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/markets/federal-defense': typeof MarketsFederalDefenseRoute
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
+  '/admin/': typeof AdminIndexRoute
   '/capabilities/': typeof CapabilitiesIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
@@ -268,11 +324,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
+  '/accessibility': typeof AccessibilityRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/requests': typeof AdminRequestsRoute
+  '/admin/resources': typeof AdminResourcesRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/admin/website': typeof AdminWebsiteRoute
   '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
   '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
   '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
@@ -297,6 +359,7 @@ export interface FileRoutesByTo {
   '/markets/federal-defense': typeof MarketsFederalDefenseRoute
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
+  '/admin': typeof AdminIndexRoute
   '/capabilities': typeof CapabilitiesIndexRoute
   '/divisions': typeof DivisionsIndexRoute
   '/markets': typeof MarketsIndexRoute
@@ -305,11 +368,18 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
+  '/accessibility': typeof AccessibilityRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/requests': typeof AdminRequestsRoute
+  '/admin/resources': typeof AdminResourcesRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/admin/website': typeof AdminWebsiteRoute
   '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
   '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
   '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
@@ -334,6 +404,7 @@ export interface FileRoutesById {
   '/markets/federal-defense': typeof MarketsFederalDefenseRoute
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
+  '/admin/': typeof AdminIndexRoute
   '/capabilities/': typeof CapabilitiesIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
@@ -343,11 +414,18 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about-us'
+    | '/accessibility'
+    | '/admin'
     | '/contact'
     | '/privacy-policy'
     | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/admin/analytics'
+    | '/admin/requests'
+    | '/admin/resources'
+    | '/admin/support'
+    | '/admin/website'
     | '/capabilities/civil-utility-infrastructure'
     | '/capabilities/construction-renovation'
     | '/capabilities/emergency-response'
@@ -372,6 +450,7 @@ export interface FileRouteTypes {
     | '/markets/federal-defense'
     | '/markets/infrastructure'
     | '/markets/sustainability'
+    | '/admin/'
     | '/capabilities/'
     | '/divisions/'
     | '/markets/'
@@ -379,11 +458,17 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about-us'
+    | '/accessibility'
     | '/contact'
     | '/privacy-policy'
     | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/admin/analytics'
+    | '/admin/requests'
+    | '/admin/resources'
+    | '/admin/support'
+    | '/admin/website'
     | '/capabilities/civil-utility-infrastructure'
     | '/capabilities/construction-renovation'
     | '/capabilities/emergency-response'
@@ -408,6 +493,7 @@ export interface FileRouteTypes {
     | '/markets/federal-defense'
     | '/markets/infrastructure'
     | '/markets/sustainability'
+    | '/admin'
     | '/capabilities'
     | '/divisions'
     | '/markets'
@@ -415,11 +501,18 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about-us'
+    | '/accessibility'
+    | '/admin'
     | '/contact'
     | '/privacy-policy'
     | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/admin/analytics'
+    | '/admin/requests'
+    | '/admin/resources'
+    | '/admin/support'
+    | '/admin/website'
     | '/capabilities/civil-utility-infrastructure'
     | '/capabilities/construction-renovation'
     | '/capabilities/emergency-response'
@@ -444,6 +537,7 @@ export interface FileRouteTypes {
     | '/markets/federal-defense'
     | '/markets/infrastructure'
     | '/markets/sustainability'
+    | '/admin/'
     | '/capabilities/'
     | '/divisions/'
     | '/markets/'
@@ -452,6 +546,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutUsRoute: typeof AboutUsRoute
+  AccessibilityRoute: typeof AccessibilityRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SiteMapRoute: typeof SiteMapRoute
@@ -502,6 +598,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutUsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accessibility': {
+      id: '/accessibility'
+      path: '/accessibility'
+      fullPath: '/accessibility'
+      preLoaderRoute: typeof AccessibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -536,6 +646,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/why-choose-us'
       preLoaderRoute: typeof WhyChooseUsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/requests': {
+      id: '/admin/requests'
+      path: '/requests'
+      fullPath: '/admin/requests'
+      preLoaderRoute: typeof AdminRequestsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/resources': {
+      id: '/admin/resources'
+      path: '/resources'
+      fullPath: '/admin/resources'
+      preLoaderRoute: typeof AdminResourcesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/website': {
+      id: '/admin/website'
+      path: '/website'
+      fullPath: '/admin/website'
+      preLoaderRoute: typeof AdminWebsiteRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/capabilities/': {
       id: '/capabilities/'
@@ -729,9 +881,31 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminRequestsRoute: typeof AdminRequestsRoute
+  AdminResourcesRoute: typeof AdminResourcesRoute
+  AdminSupportRoute: typeof AdminSupportRoute
+  AdminWebsiteRoute: typeof AdminWebsiteRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminRequestsRoute: AdminRequestsRoute,
+  AdminResourcesRoute: AdminResourcesRoute,
+  AdminSupportRoute: AdminSupportRoute,
+  AdminWebsiteRoute: AdminWebsiteRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutUsRoute: AboutUsRoute,
+  AccessibilityRoute: AccessibilityRoute,
+  AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   SiteMapRoute: SiteMapRoute,

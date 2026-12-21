@@ -398,7 +398,7 @@ export function ResponseBand({
         <div className="grid gap-3 sm:grid-cols-2 lg:w-[30rem]">
           <a
             href={EMERGENCY_TEL}
-            className="group flex min-h-16 items-center justify-center gap-3 rounded-sm bg-on-dark px-6 font-display text-xl font-bold tracking-[0.04em] text-navy-deep transition-colors hover:bg-mist sm:col-span-2"
+            className="group flex min-h-16 items-center justify-center gap-3 rounded-sm bg-safety-red px-6 font-display text-xl font-bold tracking-[0.04em] text-white transition-colors hover:bg-safety-red-hover sm:col-span-2"
           >
             <Phone className="size-5" aria-hidden="true" /> {EMERGENCY_PHONE}
           </a>

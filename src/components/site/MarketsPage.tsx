@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  ArrowUpRight,
+  CalendarDays,
   Check,
-  CircleDollarSign,
   Factory,
   Landmark,
   Layers,
@@ -29,7 +28,7 @@ import {
   StatBand,
 } from "./Landing";
 import { industryIcon } from "./MarketPage";
-import { ButtonLink, Reveal } from "./Shared";
+import { ButtonLink, CheckList, Reveal } from "./Shared";
 
 export function MarketsPage() {
   return (
@@ -40,9 +39,8 @@ export function MarketsPage() {
         title="Solutions for a more resilient tomorrow."
         titleClassName="lg:text-[4.3rem]"
         text="From mission-critical government facilities to complex industrial environments, we deliver the people, expertise, and execution to keep our customers moving forward."
-        image="/images/market-industrial.jpg"
-        imageAlt="Industrial processing facility at sunset"
-        statement={["Commercial.", "Federal.", "Infrastructure.", "Sustainability."]}
+        image="/images/field/ras-truck-sunrise.jpg"
+        imageAlt="An RAS service truck at an industrial processing facility at sunrise"
         actions={
           <>
             <ButtonLink href="#markets">Explore markets</ButtonLink>
@@ -77,13 +75,13 @@ export function MarketsPage() {
         className="surface-dark relative isolate scroll-mt-28 overflow-hidden bg-navy-deep"
       >
         <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             dark
             id="coverage-title"
             eyebrow="Coverage matrix"
             title="Which divisions serve which markets."
-            lead="Every check is sourced: select one to see the exact line from the RAS capability statement behind it."
+            lead="Select any check to see what that division delivers for the market."
           />
           <Reveal className="mt-12">
             <CoverageMatrix />
@@ -113,7 +111,7 @@ export function MarketsPage() {
         id="proven-results"
         eyebrow="Proven results"
         title="Trusted across every market."
-        lead="Past performance from the RAS capability statement."
+        lead="Long-term programs RAS crews deliver across every market."
         label="Past performance"
         panels={pastPerformance.map((item) => ({
           key: item.id,
@@ -131,12 +129,7 @@ export function MarketsPage() {
         stats={[
           { icon: Layers, value: "4", label: "Markets", caption: "One accountable partner" },
           { icon: Factory, value: "9", label: "Industries", caption: "Served nationwide" },
-          {
-            icon: CircleDollarSign,
-            value: "$68M+",
-            label: "Combined",
-            caption: "Client program value",
-          },
+          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
           { icon: MapPinned, value: "Nationwide", caption: "& OCONUS deployment" },
         ]}
       />
@@ -163,7 +156,6 @@ function CoverageMatrix() {
   const market = markets[cell.market]!;
   const division = divisions[cell.division]!;
   const evidence = market.evidence[division.path];
-  const links = markets.reduce((total, item) => total + Object.keys(item.evidence).length, 0);
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
@@ -281,23 +273,15 @@ function CoverageMatrix() {
             <span className="mt-4 inline-flex w-fit rounded-sm bg-brand/10 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-brand">
               {evidence.basis}
             </span>
-            <blockquote className="mt-4 border-l-2 border-brand pl-4 text-[1.02rem] leading-relaxed text-foreground/85">
-              “{evidence.quote}”
-            </blockquote>
-            <p className="mt-4 text-sm text-muted-foreground">
-              <span className="font-semibold text-brand-ink">Source:</span> {evidence.source.label}
-            </p>
-            {evidence.source.url ? (
-              <a
-                href={evidence.source.url}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 inline-flex items-center gap-1.5 break-all text-sm text-brand hover:underline"
-              >
-                Open the capability statement (PDF)
-                <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-              </a>
-            ) : null}
+            {evidence.services ? (
+              <CheckList items={evidence.services} className="mt-3" />
+            ) : (
+              <>
+                <blockquote className="mt-4 border-l-2 border-brand pl-4 text-[1.02rem] leading-relaxed text-foreground/85">
+                  “{evidence.quote}”
+                </blockquote>
+              </>
+            )}
           </>
         ) : null}
         <div className="mt-6 flex flex-wrap gap-3 border-t border-border pt-5">
@@ -339,11 +323,8 @@ function CoverageMatrix() {
                     </p>
                     {proof ? (
                       <p className="mt-1.5 text-sm leading-snug text-on-dark/70">
-                        <span className="font-semibold text-mist">{proof.basis}:</span> “
-                        {proof.quote}”
-                        <span className="mt-1 block text-xs text-on-dark/50">
-                          Source: {proof.source.label}
-                        </span>
+                        <span className="font-semibold text-mist">{proof.basis}:</span>{" "}
+                        {proof.services ? proof.quote : `“${proof.quote}”`}
                       </p>
                     ) : null}
                   </li>
@@ -353,14 +334,6 @@ function CoverageMatrix() {
           </li>
         ))}
       </ul>
-
-      <p className="text-sm leading-relaxed text-on-dark/60 xl:col-span-2">
-        <span className="font-semibold text-on-dark/80">Methodology.</span> Markets and divisions
-        follow the RAS landing page. A division is mapped to a market only where the RAS capability
-        statement documents past performance, a core capability, a federal registration or the
-        operating environment for that market—{links} sourced links in total. Quotes are verbatim
-        from the RAS capability statement or the RAS landing page.
-      </p>
     </div>
   );
 }

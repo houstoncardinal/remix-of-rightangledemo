@@ -13,13 +13,14 @@ import {
   governmentRegistrations,
   naicsCodes,
 } from "@/data/company";
-import { about, offices } from "@/data/content";
+import { about, fieldOffices, licensedStates } from "@/data/content";
 import type { Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
 import type { Market } from "@/data/markets";
 import {
   CAREERS_URL,
   CONTACT_EMAIL,
+  INFO_EMAIL,
   MAP_URL,
   SERVICE_REQUEST_URL,
   SITE_URL,
@@ -127,7 +128,7 @@ function offerCatalog(): Node {
 /* ------------------------------------------------------------ Site-wide -- */
 
 export function siteGraph(): Node[] {
-  const allStates = [...new Set(offices.flatMap((office) => office.states))];
+  const allStates = licensedStates;
   return [
     {
       "@type": "ImageObject",
@@ -168,8 +169,8 @@ export function siteGraph(): Node[] {
         {
           "@type": "ContactPoint",
           contactType: "government contracting",
-          name: `${companyInfo.pointOfContact.title}: ${companyInfo.pointOfContact.name}`,
-          telephone: "+1-951-532-8607",
+          name: `${companyInfo.pointOfContact.title} — ${companyInfo.pointOfContact.label}`,
+          telephone: "+1-951-934-3081",
           email: companyInfo.pointOfContact.email,
           areaServed: "US",
           availableLanguage: "English",
@@ -179,6 +180,14 @@ export function siteGraph(): Node[] {
           contactType: "customer service",
           telephone: "+1-951-934-3081",
           email: CONTACT_EMAIL,
+          areaServed: "US",
+          availableLanguage: "English",
+        },
+        {
+          "@type": "ContactPoint",
+          contactType: "general inquiries",
+          telephone: "+1-951-934-3081",
+          email: INFO_EMAIL,
           areaServed: "US",
           availableLanguage: "English",
         },
@@ -240,8 +249,6 @@ export function siteGraph(): Node[] {
       "@id": ids.ceo,
       name: about.leader.name,
       jobTitle: "Founder & CEO",
-      email: companyInfo.pointOfContact.email,
-      telephone: "+1-951-532-8607",
       worksFor: ref(ids.organization),
       description: about.leader.bio,
       knowsAbout: [
@@ -438,15 +445,20 @@ export function itemList(
   };
 }
 
-/** Regional offices as sub-organizations with the states they are licensed to serve. */
+/** Field offices as sub-organizations, each with its city and state. */
 export function regionalOffices(): Node[] {
-  return offices.slice(1).map((office) => ({
+  return fieldOffices.map((office) => ({
     "@type": "Organization",
-    "@id": `${SITE_URL}/#${office.name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
-    name: `${SITE_NAME} — ${office.name}`,
+    "@id": `${SITE_URL}/#${`${office.city}-${office.state}-office`.toLowerCase().replace(/[^a-z]+/g, "-")}`,
+    name: `${SITE_NAME} — ${office.city}, ${office.state} ${office.region}`,
     parentOrganization: ref(ids.organization),
     telephone: "+1-951-934-3081",
-    areaServed: office.states.map(state),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: office.city,
+      addressRegion: office.state,
+      addressCountry: "US",
+    },
     url: canonicalUrl("/contact"),
   }));
 }

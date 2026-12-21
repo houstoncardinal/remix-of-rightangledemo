@@ -100,8 +100,9 @@ export type Capability = {
   related: string[];
 };
 
-const ras = (name: string, alt: string): CapabilityImage => ({
-  src: `/images/ras/${name}.jpg`,
+/** RAS field photography (public/images/field). */
+const field = (name: string, alt: string): CapabilityImage => ({
+  src: `/images/field/${name}.jpg`,
   alt,
 });
 
@@ -123,18 +124,15 @@ export const capabilities: Capability[] = [
     metaDescription:
       "Facility operations support, repairs, renovations and sustainment for commercial, industrial and federal facilities. NAICS 561210. Self-performed, 24/7/365.",
     images: {
-      hero: ras(
-        "safety-hero",
-        "RAS team member in high-visibility gear directing an equipment lift at an active facility",
+      hero: field(
+        "aerial-lift-ceiling",
+        "Two RAS technicians in RAS safety vests working overhead from an aerial lift",
       ),
       gallery: [
-        ras(
-          "div-facility-card",
-          "RAS technician in an RAS-branded vest setting concrete beside fire-protection equipment",
-        ),
-        ras(
-          "facility-maintenance-8",
-          "Telehandler positioning equipment in a facility parking area",
+        field("dock-door", "A new loading dock door and seal installed at a distribution facility"),
+        field(
+          "guardrails-charging",
+          "Yellow guardrails protecting forklift charging stations in a warehouse",
         ),
       ],
     },
@@ -142,7 +140,7 @@ export const capabilities: Capability[] = [
       title: "The team that keeps your facility mission-ready.",
       paragraphs: [
         "Facility support is the everyday work that decides whether an operation runs or stalls: keeping building systems online, repairing what breaks, renovating spaces as needs change, and sustaining assets over their full life. RAS delivers that work as a single, accountable partner—self-performing across the trades and coordinating everything else under one contract.",
-        "Our teams support facilities where the operation cannot stop. For more than 13 years RAS has supported facility operations, infrastructure management, and special projects at the Disneyland Resort, and our nationwide facility operations, maintenance, and construction programs for PepsiCo have generated more than $38 million in work.",
+        "Our teams support facilities where the operation cannot stop. For more than 13 years RAS has supported facility operations, infrastructure management, and special projects at one of the country’s best-known theme park resorts, and we run nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer.",
         "Every engagement is built around your mission. We learn how the facility operates, what it cannot afford to lose, and where it underperforms—then plan support that protects operations, people, and budgets.",
       ],
     },
@@ -191,22 +189,17 @@ export const capabilities: Capability[] = [
       "Theme parks & live venues",
       "Corporate & institutional campuses",
     ],
-    proof: ["disneyland-resort", "pepsico", "general-dynamics-aerospace"],
+    proof: ["theme-park-resort", "food-beverage-programs", "aerospace-design-build"],
     naics: ["561210"],
     credentials: ["OSHA 10 & 30", "Confined Space", "CPR / First Aid AED"],
     markets: ["/markets/commercial-industrial", "/markets/federal-defense"],
     stats: [
-      {
-        icon: CircleDollarSign,
-        value: "$38M+",
-        label: "PepsiCo",
-        caption: "Nationwide facility programs",
-      },
+      { icon: Network, value: "Nationwide", caption: "Multi-site facility programs" },
       {
         icon: CalendarDays,
         value: "13+",
         label: "Years",
-        caption: "Supporting the Disneyland Resort",
+        caption: "With our longest-standing client",
       },
       { icon: Layers, value: "561210", label: "NAICS", caption: "Facility Support Services" },
       { icon: Clock3, value: "24/7/365", caption: "Planned or emergency service" },
@@ -220,7 +213,7 @@ export const capabilities: Capability[] = [
       {
         question: "Can RAS support facilities across multiple locations?",
         answer:
-          "Yes. RAS runs nationwide, multi-site facility programs—including facility operations, maintenance, and construction programs for PepsiCo that have generated more than $38 million in work.",
+          "Yes. RAS runs nationwide, multi-site facility programs—including nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer.",
       },
       {
         question: "Which NAICS code covers RAS facility support work?",
@@ -253,20 +246,20 @@ export const capabilities: Capability[] = [
     metaDescription:
       "Commercial and institutional construction, design-build facility improvements, tenant improvements and construction management. NAICS 236220.",
     images: {
-      hero: ras(
-        "warehouse-construction",
-        "Interior of a newly constructed warehouse with loading docks",
+      hero: field(
+        "new-building-formwork",
+        "Formwork set beside a new pre-engineered building at sunset",
       ),
       gallery: [
-        ras("facility-specialty", "Newly completed metal building and concrete pad at sunset"),
-        ras("facility-maintenance-7", "Concrete formwork set beside a building under construction"),
+        field("loading-ramp", "A new concrete loading ramp with yellow safety rails"),
+        field("warehouse-striping", "A finished warehouse interior with new floor striping"),
       ],
     },
     overview: {
       title: "Construction that respects the operation around it.",
       paragraphs: [
         "Most construction happens on empty sites. Much of ours happens inside facilities that have to keep producing, shipping, and serving people while we build. RAS plans every project around that reality—sequencing work, protecting occupants, and coordinating trades so the operation never becomes collateral damage.",
-        "We deliver commercial and institutional construction, design-build projects, and tenant improvements from entitlement, engineering, and permitting through construction and closeout. Our past performance includes design-build facility improvements, tenant improvements, and construction management services for General Dynamics Aerospace, and nationwide construction services within our PepsiCo programs.",
+        "We deliver commercial and institutional construction, design-build projects, and tenant improvements from entitlement, engineering, and permitting through construction and closeout. Our past performance includes design-build facility improvements, tenant improvements, and construction management services for an aerospace manufacturer, and nationwide construction services within our multi-site manufacturing programs.",
         "Design-build puts design and construction under one contract, so decisions are made faster and accountability is never split. When a project needs specialty scopes—civil work, certified welding, structural erection—our other divisions are already on the team.",
       ],
     },
@@ -315,31 +308,26 @@ export const capabilities: Capability[] = [
       "Institutional & government buildings",
       "Retail & commercial properties",
     ],
-    proof: ["general-dynamics-aerospace", "pepsico", "frito-lay"],
+    proof: ["aerospace-design-build", "food-beverage-programs", "ev-charging-program"],
     naics: ["236220"],
     credentials: ["OSHA 10 & 30", "NMSDC MBE Certified"],
     markets: ["/markets/commercial-industrial", "/markets/federal-defense"],
     stats: [
       { icon: DraftingCompass, value: "Design-Build", caption: "Single-source delivery" },
       { icon: Layers, value: "236220", label: "NAICS", caption: "Commercial & institutional" },
-      {
-        icon: CircleDollarSign,
-        value: "$38M+",
-        label: "PepsiCo",
-        caption: "Programs incl. construction",
-      },
+      { icon: Network, value: "Nationwide", caption: "Programs incl. construction" },
       {
         icon: BadgeCheck,
         value: "Trusted",
         label: "Partner",
-        caption: "General Dynamics Aerospace",
+        caption: "Aerospace & manufacturing clients",
       },
     ],
     faqs: [
       {
         question: "Does RAS deliver design-build projects?",
         answer:
-          "Yes. RAS delivers design-build projects, including design-build facility improvements for General Dynamics Aerospace and a design-build EV charging infrastructure program across multiple Frito-Lay manufacturing sites.",
+          "Yes. RAS delivers design-build projects, including design-build facility improvements for an aerospace manufacturer and a design-build EV charging infrastructure program across multiple manufacturing sites.",
       },
       {
         question: "Can RAS build inside an operating facility?",
@@ -377,13 +365,10 @@ export const capabilities: Capability[] = [
     metaDescription:
       "Site work, earthwork and grading, utility systems and underground utilities for facilities and installations. NAICS 237990 and 237310. Self-performed crews.",
     images: {
-      hero: ras(
-        "facility-maintenance-6",
-        "RAS work truck with an excavator and loader on an active civil site",
-      ),
+      hero: field("grader-sitework", "A motor grader preparing a site for paving"),
       gallery: [
-        ras("facility-maintenance-7", "Excavated and formed foundation work beside a new building"),
-        ras("coast-to-coast", "Roadside work zone with traffic control at sunrise"),
+        field("new-parking-lot", "A newly paved and striped parking area with concrete curbs"),
+        field("storm-drain-inlet", "A new storm drain inlet set in rock landscaping"),
       ],
     },
     overview: {
@@ -439,7 +424,7 @@ export const capabilities: Capability[] = [
       "Commercial campuses & parking areas",
       "Streets & roadways",
     ],
-    proof: ["usmc-camp-pendleton", "frito-lay", "disneyland-resort"],
+    proof: ["federal-stormwater", "ev-charging-program", "theme-park-resort"],
     naics: ["237990", "237310", "238990"],
     credentials: ["OSHA 10 & 30", "Confined Space", "HAZWOPER 40"],
     markets: [
@@ -450,7 +435,7 @@ export const capabilities: Capability[] = [
     stats: [
       { icon: Shovel, value: "237990", label: "NAICS", caption: "Heavy & civil construction" },
       { icon: Route, value: "237310", label: "NAICS", caption: "Highway, street & bridge" },
-      { icon: Droplets, value: "USMC", caption: "Camp Pendleton stormwater program" },
+      { icon: Droplets, value: "Federal", caption: "Stormwater infrastructure program" },
       { icon: HardHat, value: "Self-performed", caption: "RAS crews & equipment" },
     ],
     faqs: [
@@ -482,48 +467,54 @@ export const capabilities: Capability[] = [
   {
     id: "stormwater-water-systems",
     path: "/capabilities/stormwater-water-systems",
-    title: "Stormwater & Water Systems",
-    summary: "Drainage, stormwater management, pump stations, pipelines",
+    title: "Water, Wastewater & Stormwater",
+    summary: "Water & wastewater systems, water reuse, stormwater, pump stations, pipelines",
     icon: Droplets,
     division: "/divisions/sustainables",
     supporting: ["/divisions/specialty", "/divisions/safety"],
-    kicker: ["Core capability 04", "Water that keeps moving."],
+    kicker: ["Core capability 04", "Water, managed end to end."],
     heroText:
-      "Drainage, stormwater management, pump stations, and pipelines—inspected, cleaned, repaired, and kept compliant by the team behind the U.S. Marine Corps stormwater program at Camp Pendleton.",
-    statement: ["Inspect.", "Clean.", "Repair.", "Comply."],
-    metaTitle: "Stormwater, Pump Station & Pipeline Services | RAS",
+      "Stormwater, water and wastewater systems, water reuse, pump stations, and pipelines—inspected, cleaned, repaired, and kept compliant by the team behind a federal military installation’s stormwater infrastructure program.",
+    statement: ["Inspect.", "Clean.", "Repair.", "Reuse.", "Comply."],
+    metaTitle: "Stormwater, Wastewater & Water Reuse Services | RAS",
     metaDescription:
-      "Drainage, stormwater management, pump stations and pipelines: CCTV inspection, hydro-jetting, pipe repair, CIPP lining and NPDES compliance. NAICS 237110.",
+      "Stormwater, wastewater and water reuse systems, pump stations and pipelines: CCTV inspection, hydro-jetting, CIPP lining and NPDES compliance. NAICS 237110.",
     images: {
-      hero: ras(
-        "environmental-hero",
-        "RAS technician inspecting the interior of a large stormwater pipe",
+      hero: field(
+        "wastewater-plant-crane",
+        "RAS crews and a crane at a wastewater treatment plant during a membrane replacement",
       ),
       gallery: [
-        ras("water-stormwater", "Labeled stormwater line in a facility utility space"),
-        ras(
-          "environmental-specialty",
-          "RAS-branded vacuum tanker truck used for pipeline cleaning and hydro-jetting",
+        field(
+          "membrane-module-lift",
+          "RAS crew guiding a used membrane module out of a treatment basin from an aerial lift",
         ),
+        field("pump-containment", "Two process pumps installed on a yellow spill-containment pad"),
       ],
     },
     overview: {
       title: "Stormwater and water systems that perform when it rains.",
       paragraphs: [
         "Drainage, stormwater networks, pump stations, and pipelines are invisible until they fail—then they flood buildings, shut down operations, and trigger regulatory exposure. RAS keeps them working, from routine inspection and cleaning to repair, rehabilitation, and compliance.",
-        "We delivered the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton, including asset inventory, master planning, and design, and we support water systems at the Disneyland Resort. Our crews use CCTV pipeline inspection and hydro-jetting to find and resolve problems before they escalate, and repair PVC, ABS, steel, stainless steel, transite, and cast-iron pipe with pipe fitting, welding, epoxy coatings, and slip lining (CIPP).",
-        "Compliance is part of the work, not an afterthought. RAS helps facilities meet Clean Water Act and NPDES stormwater requirements (SWPPP), fats, oil and grease (FOG) programs, and local permits—as an EPA-registered contractor (EPA ID CAR000276337).",
+        "We delivered a stormwater infrastructure program for a federal military installation, including asset inventory, master planning, and design, and we support water systems at a major theme park resort. Our crews use CCTV pipeline inspection and hydro-jetting to find and resolve problems before they escalate, and repair PVC, ABS, steel, stainless steel, transite, and cast-iron pipe with pipe fitting, welding, epoxy coatings, and slip lining (CIPP).",
+        "Wastewater and water reuse get the same attention. RAS builds, maintains, and repairs water and sewer lines, lift stations, and treatment-plant structures, helps facilities manage industrial wastewater discharge, and puts water reuse, recycling, and conservation to work—so less water is drawn, and less is wasted.",
+        "Compliance is part of the work, not an afterthought. RAS helps facilities meet Clean Water Act and NPDES stormwater requirements (SWPPP), fats, oil and grease (FOG) programs, industrial discharge limits, and local permits—as an EPA-registered contractor (EPA ID CAR000276337).",
       ],
     },
     scope: [
       {
-        title: "Drainage",
-        text: "Storm drains, culverts, catch basins and drainage systems.",
+        title: "Drainage & stormwater",
+        text: "Storm drains, culverts and catch basins, with Clean Water Act / NPDES compliance.",
         icon: Waves,
       },
       {
-        title: "Stormwater management",
-        text: "Programs, maintenance and Clean Water Act / NPDES compliance.",
+        title: "Wastewater management",
+        text: "Sewer lines, treatment-plant structures and industrial discharge / FOG compliance.",
+        icon: Factory,
+      },
+      {
+        title: "Water reuse & conservation",
+        text: "Water reuse and recycling systems and water-use optimization.",
         icon: Droplets,
       },
       {
@@ -537,14 +528,9 @@ export const capabilities: Capability[] = [
         icon: Network,
       },
       {
-        title: "CCTV & hydro-jetting",
-        text: "Camera inspection and high-pressure cleaning.",
+        title: "Inspection & rehabilitation",
+        text: "CCTV inspection, hydro-jetting, CIPP slip lining and epoxy coatings.",
         icon: ScanSearch,
-      },
-      {
-        title: "Lining & coatings",
-        text: "Cured-in-place slip lining (CIPP) and epoxy coatings.",
-        icon: ShieldCheck,
       },
     ],
     approach: [
@@ -560,12 +546,12 @@ export const capabilities: Capability[] = [
       "Municipal & utility systems",
       "Commercial campuses",
     ],
-    proof: ["usmc-camp-pendleton", "disneyland-resort"],
+    proof: ["federal-stormwater", "theme-park-resort"],
     naics: ["237110", "562998"],
     credentials: ["Confined Space", "HAZWOPER 40", "OSHA 10 & 30"],
     markets: ["/markets/infrastructure", "/markets/sustainability", "/markets/federal-defense"],
     stats: [
-      { icon: Droplets, value: "USMC", caption: "Camp Pendleton stormwater program" },
+      { icon: Droplets, value: "Federal", caption: "Stormwater infrastructure program" },
       { icon: Layers, value: "237110", label: "NAICS", caption: "Water & sewer line" },
       { icon: BadgeCheck, value: "EPA", label: "Registered", caption: "CAR000276337" },
       { icon: ScanSearch, value: "CCTV", caption: "Pipeline inspection & hydro-jetting" },
@@ -577,9 +563,14 @@ export const capabilities: Capability[] = [
           "RAS provides drainage, stormwater management, pump and lift station service, and pipeline repair and rehabilitation—including CCTV inspection, hydro-jetting, epoxy coatings and slip lining (CIPP).",
       },
       {
+        question: "Does RAS handle wastewater management and water reuse?",
+        answer:
+          "Yes. RAS builds, maintains and repairs water and sewer lines, lift stations and treatment-plant structures, supports industrial wastewater discharge and FOG compliance, and implements water reuse, recycling and conservation measures.",
+      },
+      {
         question: "Has RAS delivered stormwater work for the federal government?",
         answer:
-          "Yes. RAS delivered the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton, including asset inventory, master planning and design.",
+          "Yes. RAS delivered a stormwater infrastructure program for a federal military installation, including asset inventory, master planning and design.",
       },
       {
         question: "Can RAS help with NPDES and Clean Water Act compliance?",
@@ -612,18 +603,15 @@ export const capabilities: Capability[] = [
     metaDescription:
       "24/7/365 emergency response, disaster recovery and infrastructure failure response. HAZWOPER 40 and FEMA incident management–trained crews. Call (855) 218-0440.",
     images: {
-      hero: ras(
-        "environment-crew",
-        "RAS vacuum truck and crew responding at night behind traffic barricades",
+      hero: field(
+        "bypass-pump-night",
+        "A trailer-mounted bypass pump running at night during an emergency response",
       ),
       gallery: [
-        ras(
-          "safety-environmental-team",
-          "RAS supervisor in an RAS vest coordinating crew members in protective suits",
-        ),
-        ras(
-          "safety-rescue",
-          "Rescue technicians preparing a stretcher for a confined space rescue",
+        field("hazmat-suits", "Crew members in protective suits cleaning up a damaged site"),
+        field(
+          "hazmat-entry-team",
+          "A protective-suited crew working inside a confined underground vault",
         ),
       ],
     },
@@ -680,7 +668,7 @@ export const capabilities: Capability[] = [
       "Utility & stormwater systems",
       "Commercial & retail properties",
     ],
-    proof: ["disneyland-resort"],
+    proof: ["theme-park-resort"],
     naics: ["562910"],
     credentials: [
       "HAZWOPER 40",
@@ -741,10 +729,16 @@ export const capabilities: Capability[] = [
     metaDescription:
       "Preventive and reactive maintenance and facility reliability for plumbing, electrical, HVAC, pumps and life-safety systems. Planned or 24/7/365 service.",
     images: {
-      hero: ras("water-pipe", "Technician servicing pumps and controls in a mechanical room"),
+      hero: field(
+        "pump-skid-crew",
+        "RAS crew servicing large pump assemblies at a treatment facility",
+      ),
       gallery: [
-        ras("water-specialty", "Technician maintaining vertical pumps in a pump room"),
-        ras("water-environment", "Technician inspecting piping in a facility crawl space"),
+        field(
+          "membrane-cassette",
+          "A technician on a yellow catwalk beside a membrane cassette at a treatment tank",
+        ),
+        field("safety-guardrails", "New yellow guardrails installed inside a warehouse"),
       ],
     },
     overview: {
@@ -752,7 +746,7 @@ export const capabilities: Capability[] = [
       paragraphs: [
         "The cheapest failure is the one that never happens. RAS operations and maintenance programs combine preventive maintenance—scheduled, documented, and tied to the equipment that matters most—with reactive maintenance crews who restore service fast when something does break.",
         "Our technicians maintain the systems facilities run on: plumbing, electrical, mechanical (HVAC), pumps, fire and life-safety systems, roofing, doors, and dock equipment. We build each program around your site, your budget, and your operational requirements, and work to manufacturer and industry standards.",
-        "O&M is where long relationships are earned. Our maintenance work spans more than 13 years at the Disneyland Resort and nationwide maintenance programs for PepsiCo—and the maintenance data we collect feeds lifecycle and capital planning that keeps budgets ahead of failures.",
+        "O&M is where long relationships are earned. Our maintenance work spans more than 13 years at a major theme park resort and nationwide maintenance programs for a global food and beverage manufacturer—and the maintenance data we collect feeds lifecycle and capital planning that keeps budgets ahead of failures.",
       ],
     },
     scope: [
@@ -800,7 +794,7 @@ export const capabilities: Capability[] = [
       "Government facilities",
       "Corporate campuses",
     ],
-    proof: ["pepsico", "disneyland-resort"],
+    proof: ["food-beverage-programs", "theme-park-resort"],
     naics: ["561210"],
     credentials: ["OSHA 10 & 30", "Confined Space", "CPR / First Aid AED"],
     markets: ["/markets/commercial-industrial", "/markets/federal-defense"],
@@ -809,14 +803,9 @@ export const capabilities: Capability[] = [
         icon: CalendarDays,
         value: "13+",
         label: "Years",
-        caption: "Supporting the Disneyland Resort",
+        caption: "With our longest-standing client",
       },
-      {
-        icon: CircleDollarSign,
-        value: "$38M+",
-        label: "PepsiCo",
-        caption: "Facility operations & maintenance",
-      },
+      { icon: Network, value: "Nationwide", caption: "Facility operations & maintenance" },
       { icon: Clock3, value: "24/7/365", caption: "Reactive response" },
       { icon: Layers, value: "561210", label: "NAICS", caption: "Facility Support Services" },
     ],
@@ -862,16 +851,13 @@ export const capabilities: Capability[] = [
     metaDescription:
       "Remote, contingency, expeditionary and international (OCONUS) support: rapid mobilization of labor, equipment and resources. Active SAM, CAGE 6BTA7.",
     images: {
-      hero: ras(
-        "about-environment",
-        "RAS service truck and vacuum tanker mobilizing to a remote site",
+      hero: field(
+        "crane-mobilization",
+        "A mobile crane and support equipment mobilized at an active facility",
       ),
       gallery: [
-        ras("coast-to-coast", "RAS equipment staged along a roadway at sunrise"),
-        ras(
-          "safety-environmental-team",
-          "RAS supervisor in an RAS vest briefing crew members in protective equipment",
-        ),
+        field("telehandler-operator", "An RAS operator at the controls of a telehandler"),
+        field("ras-truck-sunrise", "An RAS service truck on site at sunrise"),
       ],
     },
     overview: {
@@ -977,25 +963,22 @@ export const capabilities: Capability[] = [
     statement: ["Plan.", "Coordinate.", "Control.", "Deliver."],
     metaTitle: "Program & Project Management | Right Angle Solutions",
     metaDescription:
-      "Multi-site program management, stakeholder coordination and schedule and budget control—$68M+ in combined client program value, including PepsiCo and USMC.",
+      "Multi-site program management, stakeholder coordination and schedule and budget control—for national manufacturers and federal installations.",
     images: {
-      hero: {
-        src: "/images/hero-site-lead.jpg",
-        alt: "RAS site lead in an RAS safety vest overseeing an active construction site",
-      },
+      hero: field("site-plan-review", "RAS project leads reviewing plans on site"),
       gallery: [
-        ras(
-          "facility-specialty",
-          "Completed facility delivered at the end of a construction program",
+        field("crew-huddle", "An RAS crew lead briefing the team beside staged equipment"),
+        field(
+          "wastewater-plant-wide",
+          "A large equipment-replacement project staged at a treatment plant",
         ),
-        ras("warehouse-construction", "Newly delivered warehouse interior ready for operations"),
       ],
     },
     overview: {
       title: "Large programs fail in the gaps. We close them.",
       paragraphs: [
         "Multi-site programs break down between sites, between stakeholders, and between the budget and the field. RAS program and project management closes those gaps: one team that plans the program, coordinates every stakeholder, and controls schedule and budget from kickoff through closeout.",
-        "Our record includes nationwide multi-site programs for PepsiCo, a $7.2 million design-build EV charging infrastructure program across multiple Frito-Lay manufacturing sites, the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton, and construction management for General Dynamics Aerospace. Together, RAS client programs total more than $68 million.",
+        "Our record includes nationwide multi-site programs for a global food and beverage manufacturer, a design-build EV charging infrastructure program across multiple manufacturing sites, a stormwater infrastructure program for a federal military installation, and construction management for an aerospace manufacturer.",
         "Because RAS also executes the work, our plans are grounded in what it really takes in the field. Leadership gets clear, executive-level reporting; site teams get a plan they can build.",
       ],
     },
@@ -1044,7 +1027,12 @@ export const capabilities: Capability[] = [
       "Aerospace facilities",
       "Corporate & institutional campuses",
     ],
-    proof: ["pepsico", "frito-lay", "usmc-camp-pendleton", "general-dynamics-aerospace"],
+    proof: [
+      "food-beverage-programs",
+      "ev-charging-program",
+      "federal-stormwater",
+      "aerospace-design-build",
+    ],
     naics: ["541990"],
     credentials: ["NIST 800-171 Compliance Planning", "CMMC Level 1", "NMSDC MBE Certified"],
     markets: [
@@ -1053,14 +1041,9 @@ export const capabilities: Capability[] = [
       "/markets/sustainability",
     ],
     stats: [
-      {
-        icon: CircleDollarSign,
-        value: "$68M+",
-        label: "Combined",
-        caption: "Client program value",
-      },
-      { icon: EvCharger, value: "$7.2M", label: "Program", caption: "Frito-Lay EV charging" },
       { icon: Network, value: "Multi-site", caption: "Nationwide programs" },
+      { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging program" },
+      { icon: Landmark, value: "Federal", caption: "Stormwater master planning" },
       { icon: FileCheck2, value: "541990", label: "NAICS", caption: "Professional & technical" },
     ],
     faqs: [
@@ -1072,7 +1055,7 @@ export const capabilities: Capability[] = [
       {
         question: "What programs has RAS managed?",
         answer:
-          "RAS has managed nationwide multi-site programs for PepsiCo, a $7.2 million design-build EV charging program across multiple Frito-Lay manufacturing sites, and the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton.",
+          "RAS has managed nationwide multi-site programs for a global food and beverage manufacturer, a design-build EV charging program across multiple manufacturing sites, and a stormwater infrastructure program for a federal military installation.",
       },
       {
         question: "Does RAS also perform the work it manages?",

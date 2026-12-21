@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  CircleDollarSign,
+  CalendarDays,
   Clock3,
   Handshake,
   HardHat,
@@ -40,11 +40,10 @@ export function DivisionsPage() {
             One accountable partner.
           </>
         }
-        text="Self-performed services, multi-trade expertise, and disciplined execution—organized into six divisions that work as one team for commercial, industrial, and government organizations."
+        text="Self-performed services, broad technical expertise, and disciplined execution—organized into six divisions that work as one team for commercial, industrial, and government organizations."
         image="/images/ras/safety-environmental-team.jpg"
         imageAlt="RAS team members in safety vests and protective equipment on an active site"
         imagePosition="center 30%"
-        statement={["People.", "Expertise.", "Execution.", "One accountable", "partner."]}
         actions={
           <>
             <ButtonLink href="#division-detail">Explore divisions</ButtonLink>
@@ -78,14 +77,14 @@ export function DivisionsPage() {
         aria-labelledby="division-detail-title"
         className="scroll-mt-28 border-t border-border bg-card"
       >
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="division-detail-title"
             eyebrow="Inside each division"
             title="What every division delivers."
             lead="Each division leads its own capabilities—and draws on the other five whenever the work demands it."
           />
-          <div className="mt-12 space-y-6">
+          <div className="mt-8 space-y-4 sm:space-y-6 lg:mt-10">
             {divisions.map((division, index) => (
               <Reveal
                 as="article"
@@ -101,7 +100,7 @@ export function DivisionsPage() {
                 >
                   <Link
                     to={division.path}
-                    className="group relative block min-h-64 overflow-hidden bg-navy lg:min-h-full"
+                    className="group relative block min-h-44 overflow-hidden bg-navy sm:min-h-64 lg:min-h-full"
                     aria-label={`${division.title} division`}
                   >
                     <img
@@ -114,7 +113,7 @@ export function DivisionsPage() {
                       className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_oklab,var(--navy-deep)_85%,transparent))]"
                       aria-hidden="true"
                     />
-                    <span className="absolute bottom-0 left-0 flex items-center gap-4 p-6">
+                    <span className="absolute bottom-0 left-0 flex items-center gap-3 p-4 sm:gap-4 sm:p-6">
                       <img
                         src={division.icon.light}
                         alt=""
@@ -127,25 +126,28 @@ export function DivisionsPage() {
                       </span>
                     </span>
                   </Link>
-                  <div className="p-7 sm:p-10">
+                  <div className="p-5 sm:p-10">
                     <p className="eyebrow tracking-[0.22em]">{division.tagline}</p>
-                    <h3 className="display-title mt-2 text-[2.6rem] text-brand-ink sm:text-[3.2rem]">
+                    <h3 className="display-title mt-1.5 text-[2.1rem] text-brand-ink sm:mt-2 sm:text-[3.2rem]">
                       {division.title}
                     </h3>
                     <div className="mt-3 h-1 w-12 bg-brand" aria-hidden="true" />
-                    <p className="mt-5 text-[1.05rem] leading-relaxed text-muted-foreground">
+                    <p className="mt-4 text-[1rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-[1.05rem]">
                       {division.heroText}
                     </p>
-                    <ul className="mt-6 grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2">
+                    <ul className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border sm:mt-6">
                       {division.capabilities.map((capability) => (
                         <li key={capability.id} className="bg-card">
                           <Link
                             to={division.path}
                             hash={capability.id}
-                            className="group flex h-full items-center gap-3 px-4 py-3.5 transition-colors hover:bg-mist-soft/40"
+                            className="group flex h-full items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-mist-soft/40 sm:gap-3 sm:px-4 sm:py-3.5"
                           >
-                            <BandIcon icon={capability.icon} className="size-6 shrink-0" />
-                            <span className="font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink group-hover:text-brand">
+                            <BandIcon
+                              icon={capability.icon}
+                              className="size-5 shrink-0 sm:size-6"
+                            />
+                            <span className="font-display text-[0.8rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink group-hover:text-brand sm:text-[0.95rem]">
                               {capability.title}
                             </span>
                           </Link>
@@ -154,7 +156,7 @@ export function DivisionsPage() {
                     </ul>
                     <Link
                       to={division.path}
-                      className="group mt-7 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
+                      className="group mt-5 inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand sm:mt-6"
                     >
                       Explore {division.title}
                       <ArrowRight
@@ -197,14 +199,9 @@ export function DivisionsPage() {
             icon: Wrench,
             value: String(coreCapabilities.length),
             label: "Capabilities",
-            caption: "From our capability statement",
+            caption: "One accountable partner",
           },
-          {
-            icon: CircleDollarSign,
-            value: "$68M+",
-            label: "Combined",
-            caption: "Client program value",
-          },
+          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
           { icon: Clock3, value: "24/7/365", caption: "Response capability" },
         ]}
       />
@@ -223,8 +220,8 @@ export function DivisionsPage() {
           },
           {
             key: "self-perform",
-            title: "Multi-trade self-performance",
-            text: "Our own crews across the trades, coordinated under one plan.",
+            title: "Self-performed work",
+            text: "Our own crews and equipment, coordinated under one plan.",
             icon: <BandIcon icon={HardHat} className="size-14" />,
           },
           {

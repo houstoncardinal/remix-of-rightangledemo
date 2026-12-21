@@ -114,7 +114,7 @@ export const why = {
   label: "Partner with RAS",
   coast: {
     title: "Nationwide reach. Rapid response.",
-    text: "A skilled, agile team with regional offices licensed across the country—known for rapid response and unwavering reliability wherever our partners need us.",
+    text: "A skilled, agile team with field offices across the country—known for rapid response and unwavering reliability wherever our partners need us.",
   },
   safety: {
     eyebrow: "Safety first",
@@ -133,7 +133,7 @@ export const why = {
     text: "We act with integrity, honesty, and transparency—and our partners notice. Here’s what they say.",
   },
   images: {
-    hero: img("why-hero"),
+    hero: "/images/field/crew-sunrise-equipment.jpg",
     map: "/images/ras/ras-coverage-map.png",
     safety: img("safety-priority"),
     industries: img("warehouse-construction"),
@@ -232,50 +232,107 @@ export const contact = {
     label: "Apply Now",
   },
   images: {
-    hero: img("contact-hero"),
+    hero: "/images/field/ras-fleet.jpg",
     map: "/images/ras/ras-coverage-map.png",
     emergency: img("environment-crew"),
-    careers: img("safety-environmental-team"),
+    careers: "/images/field/crew-briefing-sunrise.jpg",
   },
 };
 
-export const offices = [
+export type Office = {
+  name: string;
+  /** "Corporate office", "Southeast field office", … */
+  region: string;
+  city: string;
+  state: string;
+  stateName: string;
+  lines: string[];
+  href: string;
+  /** Marker position on the coverage map (percent of the map image). */
+  map: { x: number; y: number };
+};
+
+const mapsSearch = (query: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+/** RAS offices: the California corporate office and the field offices, in client-supplied order. */
+export const offices: Office[] = [
   {
-    name: "Corporate Headquarters",
+    name: "Corporate Office",
+    region: "Corporate office",
+    city: "Anaheim",
+    state: "CA",
+    stateName: "California",
     lines: ["3818 E Coronado Street", "Ste 100", "Anaheim CA, 92807"],
     href: "https://www.google.com/maps/place/3818+E+Coronado+StreetSte+100+Anaheim+CA%2C+92807",
-    states: [] as string[],
+    map: { x: 10.5, y: 64.3 },
   },
   {
-    name: "Southeast Regional Office",
-    lines: ["Licensed to Serve: GA, FL, SC, TN, KY, VA, AR, LA"],
-    href: "https://www.google.com/maps/place/Licensed+to+Serve%3A+GA%2C+FL%2C+SC%2C+TN%2C+KY%2C+VA%2C+AR%2C+LA",
-    states: ["GA", "FL", "SC", "TN", "KY", "VA", "AR", "LA"],
+    name: "Twin Falls, ID",
+    region: "Field office",
+    city: "Twin Falls",
+    state: "ID",
+    stateName: "Idaho",
+    lines: ["Twin Falls, Idaho"],
+    href: mapsSearch("Twin Falls, ID"),
+    map: { x: 19.1, y: 30.4 },
   },
   {
-    name: "West Regional Office",
-    lines: ["Licensed to Serve: WA, OR, CA, NV, UT, ID, MT"],
-    href: "https://www.google.com/maps/place/Licensed+to+Serve%3A+WA%2C+OR%2C+CA%2C+NV%2C+UT%2C+ID%2C+MT",
-    states: ["WA", "OR", "CA", "NV", "UT", "ID", "MT"],
+    name: "Gainesville, GA",
+    region: "Southeast field office",
+    city: "Gainesville",
+    state: "GA",
+    stateName: "Georgia",
+    lines: ["Gainesville, Georgia"],
+    href: mapsSearch("Gainesville, GA"),
+    map: { x: 76.8, y: 64.5 },
   },
   {
-    name: "Southwest Regional Office",
-    lines: ["Licensed to Serve: NM, TX"],
-    href: "https://www.google.com/maps/place/Licensed+to+Serve%3A+NM%2C+TX",
-    states: ["NM", "TX"],
+    name: "Winter Haven, FL",
+    region: "Southeast field office",
+    city: "Winter Haven",
+    state: "FL",
+    stateName: "Florida",
+    lines: ["Winter Haven, Florida"],
+    href: mapsSearch("Winter Haven, FL"),
+    map: { x: 83.3, y: 86.3 },
   },
   {
-    name: "Midwest Regional Office",
-    lines: ["Licensed to Serve: NE"],
-    href: "https://www.google.com/maps/place/Licensed+to+Serve%3A+NE",
-    states: ["NE"],
+    name: "Dallas, TX",
+    region: "Southern field office",
+    city: "Dallas",
+    state: "TX",
+    stateName: "Texas",
+    lines: ["Dallas, Texas"],
+    href: mapsSearch("Dallas, TX"),
+    map: { x: 51.2, y: 71.2 },
   },
-  {
-    name: "Northeast Regional Office",
-    lines: ["Licensed to Serve: MD, PA"],
-    href: "https://www.google.com/maps/place/Licensed+to+Serve%3A+MD%2C+PA",
-    states: ["MD", "PA"],
-  },
+];
+
+export const fieldOffices = offices.slice(1);
+
+/** States RAS is licensed to serve (company-wide). */
+export const licensedStates = [
+  "AR",
+  "CA",
+  "FL",
+  "GA",
+  "ID",
+  "KY",
+  "LA",
+  "MD",
+  "MT",
+  "NE",
+  "NM",
+  "NV",
+  "OR",
+  "PA",
+  "SC",
+  "TN",
+  "TX",
+  "UT",
+  "VA",
+  "WA",
 ];
 
 /** Contact form fields, as on the original Gravity Form. */
@@ -621,6 +678,86 @@ export const termsConditions: LegalDocument = {
       blocks: [
         { type: "p", text: "If you have any questions about these Terms, please contact us at:" },
         ...legalContact,
+      ],
+    },
+  ],
+};
+
+export const accessibilityStatement: LegalDocument = {
+  eyebrow: "Right Angle Solutions, Inc.®",
+  title: "Accessibility",
+  effectiveDate: "December 21, 2026",
+  sections: [
+    {
+      title: "Our commitment",
+      blocks: [
+        {
+          type: "p",
+          text: "Right Angle Solutions is committed to making this website usable by everyone, including people with visual, hearing, motor, cognitive, and neurological disabilities. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA, and we review the site as it grows.",
+        },
+      ],
+    },
+    {
+      title: "Accessibility options",
+      blocks: [
+        {
+          type: "p",
+          text: "Select “Accessibility” in the red bar at the top of any page—or press Alt + A—to adjust the site to your needs. Your choices are saved on your device and apply on every page.",
+        },
+        {
+          type: "ul",
+          items: [
+            "Text size up to 160%, a highly legible typeface (Atkinson Hyperlegible) and roomier text spacing",
+            "High contrast, grayscale, highlighted links and a text-only (hide images) view",
+            "Stop all animation and motion, a large cursor, strong keyboard focus outlines and a reading guide",
+            "One-tap profiles for low vision, dyslexia, motion sensitivity, focus and keyboard navigation",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Built-in features",
+      blocks: [
+        {
+          type: "ul",
+          items: [
+            "A “Skip to content” link and full keyboard navigation, including menus and dialogs",
+            "Semantic headings, landmarks and labels for screen readers such as JAWS, NVDA, VoiceOver and TalkBack",
+            "Text alternatives for meaningful images",
+            "Color contrast designed to meet WCAG AA, and layouts that reflow on phones and at 400% zoom",
+            "Respect for your device’s “reduce motion” setting",
+            "Phone, email and online request options, so you can reach us the way that works for you",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Known limitations",
+      blocks: [
+        {
+          type: "p",
+          text: "Third-party services we link to—our online service-request hub and job listings—are provided by other platforms and may not fully meet the same standards. If you need any of this content in another format, we’ll provide it.",
+        },
+      ],
+    },
+    {
+      title: "Get help or give feedback",
+      blocks: [
+        {
+          type: "p",
+          text: "If anything on this site is difficult to use, please tell us. We’ll help you get the information or service you need and work to fix the problem.",
+        },
+        {
+          type: "p",
+          text: "Email: info@rightanglesolutionsinc.com",
+          href: "mailto:info@rightanglesolutionsinc.com",
+        },
+        { type: "p", text: "Phone: (951)-934-3081", href: "tel:9519343081" },
+        {
+          type: "p",
+          text: "24/7 emergency line: (855) 218-0440",
+          href: "tel:8552180440",
+        },
       ],
     },
   ],

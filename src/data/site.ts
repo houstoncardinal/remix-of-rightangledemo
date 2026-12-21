@@ -12,7 +12,6 @@ import {
   Building2,
   CalendarDays,
   ChartLine,
-  CircleDollarSign,
   ClipboardList,
   Clock3,
   Cog,
@@ -36,6 +35,7 @@ import {
   Siren,
   Truck,
   UsersRound,
+  Waves,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -52,6 +52,8 @@ export const SERVICE_REQUEST_URL =
 export const CAREERS_URL = "https://www.indeed.com/cmp/Right-Angle-Solutions,-Inc";
 export const REVIEW_URL = "https://www.google.com/search?q=Right+Angle+Solutions,+Inc+Reviews";
 export const CONTACT_EMAIL = "service@rightanglesolutionsinc.com";
+/** Secondary, general-inquiries address. */
+export const INFO_EMAIL = "info@rightanglesolutionsinc.com";
 
 export const EMERGENCY_PHONE = "(855) 218-0440";
 export const EMERGENCY_TEL = "tel:8552180440";
@@ -105,6 +107,7 @@ export type SitePath =
   | "/contact"
   | "/privacy-policy"
   | "/terms-conditions"
+  | "/accessibility"
   | "/site-map"
   | "/markets"
   | MarketPath
@@ -166,6 +169,8 @@ export type Division = {
 };
 
 const img = (name: string) => `/images/ras/${name}.jpg`;
+/** RAS field photography (public/images/field). */
+const field = (name: string) => `/images/field/${name}.jpg`;
 
 export const divisions: Division[] = [
   /* ------------------------------------------------------------ Safety -- */
@@ -208,7 +213,7 @@ export const divisions: Division[] = [
           "Tanks, silos, vaults & lift stations",
           "Stormwater & underground systems",
         ],
-        image: img("div-safety-card"),
+        image: field("hazmat-entry-team"),
         icon: LifeBuoy,
       },
       {
@@ -226,7 +231,7 @@ export const divisions: Division[] = [
           "Hazardous material spill response",
           "FEMA incident management–trained staff",
         ],
-        image: img("environment-crew"),
+        image: field("bypass-pump-night"),
         icon: Siren,
       },
       {
@@ -242,25 +247,25 @@ export const divisions: Division[] = [
           "Safety railings, barriers & platforms",
           "Regulatory compliance support",
         ],
-        image: img("safety-specialty"),
+        image: field("safety-guardrails"),
         icon: ListChecks,
       },
       {
         id: "training",
-        title: "Training & Credentials",
-        lines: ["Qualified people.", "On every site."],
+        title: "Safety Training & Site Safety Staffing",
+        lines: ["Train your teams.", "Staff your site."],
         paragraphs: [
-          "Credentials matter on secure and high-consequence sites. RAS maintains a trained, credentialed workforce and delivers general safety training programs that build a culture where everyone goes home healthy and safe.",
+          "We deliver general safety training programs for your workforce and put credentialed safety personnel on your site—so secure and high-consequence work starts with qualified people, and everyone goes home healthy and safe.",
         ],
         items: [
-          "OSHA 10 & OSHA 30",
-          "HAZWOPER 40",
-          "Confined space qualified",
-          "CPR / First Aid / AED",
-          "FEMA incident management training",
-          "TWIC credential holders",
+          "General safety training programs for your teams",
+          "Credentialed safety personnel on your site",
+          "OSHA 10 & 30–trained crews",
+          "HAZWOPER 40–certified personnel",
+          "CPR / First Aid / AED–certified staff",
+          "TWIC credential holders for secure & port facilities",
         ],
-        image: img("safety-rescue"),
+        image: field("crew-briefing-sunrise"),
         icon: GraduationCap,
       },
     ],
@@ -300,14 +305,14 @@ export const divisions: Division[] = [
     },
     images: {
       hero: img("safety-environmental-team"),
-      feature: img("safety-hero"),
+      feature: field("hazmat-suits"),
       card: img("div-safety-card"),
     },
     icon: { light: "/images/pillars/safety-light.svg", dark: "/images/pillars/safety-dark.svg" },
     highlights: [
       "Confined space entry & rescue",
+      "Safety audits, training & staffing",
       "24/7/365 emergency response",
-      "OSHA · HAZWOPER · FEMA",
     ],
   },
 
@@ -319,18 +324,18 @@ export const divisions: Division[] = [
     shortTitle: "Services",
     tagline: "Building. Maintaining. Executing.",
     lines: ["Building. Maintaining.", "Executing."],
-    statement: ["Self-performed.", "Multi-trade.", "One team.", "One point of", "accountability."],
+    statement: ["Self-performed.", "One team.", "One point of", "accountability."],
     metaTitle: "Facility Support, O&M & Construction | Right Angle Solutions",
     metaDescription:
-      "Facility support services, operations and maintenance, and commercial construction and renovation—self-performed by multi-trade crews for Fortune 50 and federal clients.",
+      "Facility support, operations and maintenance, and commercial construction and renovation—self-performed by RAS crews for Fortune 50 and federal clients.",
     heroText:
-      "Facility support, operations and maintenance, and construction and renovation—self-performed by multi-trade crews and delivered through a single point of accountability.",
+      "Facility support, operations and maintenance, and construction and renovation—self-performed by RAS crews and delivered through a single point of accountability.",
     overview:
-      "Facility support services, operations and maintenance, and construction and renovation—self-performed by multi-trade crews.",
+      "Facility support services, operations and maintenance, and construction and renovation—self-performed by RAS crews.",
     intro: {
       title: "Facilities that perform—because one team owns the outcome.",
       paragraphs: [
-        "For more than a decade RAS has supported facility operations at the Disneyland Resort, and our nationwide facility operations, maintenance, and construction programs for PepsiCo have generated more than $38 million in work. Clients like these stay because our crews keep critical facilities running while the business around them never stops.",
+        "For more than a decade RAS has supported facility operations at one of the country’s best-known theme park resorts, and we run nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer. Clients like these stay because our crews keep critical facilities running while the business around them never stops.",
         "We self-perform across the major building trades—plumbing, electrical, mechanical (HVAC), roofing, concrete, paving, doors, and dock equipment—and coordinate every specialty under one contract. That means fewer handoffs, faster response, and a single point of accountability for quality, schedule, and safety.",
         "From preventive and reactive maintenance to design-build improvements and tenant improvements, every service is available on a planned or emergency basis, backed by 24/7/365 response.",
       ],
@@ -351,7 +356,7 @@ export const divisions: Division[] = [
           "On-call facility staff",
           "Planned or emergency service",
         ],
-        image: img("div-facility-card"),
+        image: field("dock-door"),
         icon: Building2,
       },
       {
@@ -369,7 +374,7 @@ export const divisions: Division[] = [
           "Mechanical (HVAC) & plumbing",
           "Fire / life safety systems",
         ],
-        image: img("water-pipe"),
+        image: field("pump-skid-crew"),
         icon: Cog,
       },
       {
@@ -387,12 +392,12 @@ export const divisions: Division[] = [
           "Engineering coordination (structural, MEP, civil)",
           "Work in occupied, active facilities",
         ],
-        image: img("warehouse-construction"),
+        image: field("new-building-formwork"),
         icon: Construction,
       },
       {
-        id: "multi-trade",
-        title: "Multi-Trade Self-Performance",
+        id: "self-performance",
+        title: "Self-Performed Facility Trades",
         lines: ["Every major trade.", "One contract."],
         paragraphs: [
           "Self-performing crews across the trades your facilities depend on—coordinated by one team, so scope gaps and finger-pointing disappear.",
@@ -405,7 +410,7 @@ export const divisions: Division[] = [
           "Drywall, paint, fencing & gates",
           "Civil: earthwork, grading & excavation",
         ],
-        image: img("facility-maintenance-8"),
+        image: field("warehouse-striping"),
         icon: Wrench,
       },
     ],
@@ -416,16 +421,11 @@ export const divisions: Division[] = [
       "Reliable facilities, transparent reporting, and work done right the first time.",
     ],
     stats: [
-      {
-        value: "$38M+",
-        label: "PepsiCo",
-        caption: "Nationwide program revenue",
-        icon: CircleDollarSign,
-      },
+      { value: "Nationwide", label: "", caption: "Multi-site facility programs", icon: MapPinned },
       {
         value: "13+",
         label: "Years",
-        caption: "Supporting the Disneyland Resort",
+        caption: "With our longest-standing client",
         icon: CalendarDays,
       },
       { value: "Fortune 50", label: "", caption: "Trusted by industry leaders", icon: UsersRound },
@@ -440,12 +440,12 @@ export const divisions: Division[] = [
       {
         question: "Does RAS deliver design-build and tenant improvement projects?",
         answer:
-          "Yes. RAS delivers commercial and institutional construction, design-build facility improvements, tenant improvements, and construction management—including for General Dynamics Aerospace.",
+          "Yes. RAS delivers commercial and institutional construction, design-build facility improvements, tenant improvements, and construction management—including for aerospace manufacturing clients.",
       },
       {
         question: "Can RAS support facilities across multiple sites?",
         answer:
-          "Yes. RAS runs nationwide multi-site facility operations, maintenance, and construction programs, including programs for PepsiCo that have generated more than $38 million in work.",
+          "Yes. RAS runs nationwide multi-site facility operations, maintenance, and construction programs, including programs for a global food and beverage manufacturer.",
       },
     ],
     cta: {
@@ -454,7 +454,7 @@ export const divisions: Division[] = [
       label: "Schedule a Consultation",
     },
     images: {
-      hero: img("facility-hero"),
+      hero: field("aerial-lift-ceiling"),
       feature: img("facility-maintenance-6"),
       card: img("div-facility-card"),
     },
@@ -465,7 +465,7 @@ export const divisions: Division[] = [
     highlights: [
       "Facility support & O&M",
       "Construction & renovation",
-      "Multi-trade self-performance",
+      "Self-performed facility trades",
     ],
   },
 
@@ -488,8 +488,8 @@ export const divisions: Division[] = [
     intro: {
       title: "Built for the projects others pass on.",
       paragraphs: [
-        "Some work happens where timelines are compressed, information is incomplete, and the operation can’t stop. For more than 13 years RAS has delivered infrastructure management, water systems, and special projects at the Disneyland Resort—a program valued at more than $22.6 million—where every task is planned around millions of guests.",
-        "We bring the same discipline to civil and utility infrastructure, design-build facility improvements for aerospace clients like General Dynamics, and certified welding and fabrication. Certified (AWS, ASME, API) welding, AWS CWI inspection, and in-house and mobile fabrication let us solve problems in place.",
+        "Some work happens where timelines are compressed, information is incomplete, and the operation can’t stop. For more than 13 years RAS has delivered infrastructure management, water systems, and special projects at a major theme park resort, where every task is planned around millions of guests.",
+        "We bring the same discipline to civil and utility infrastructure, design-build facility improvements for aerospace clients, and certified welding and fabrication. Certified (AWS, ASME, API) welding, AWS CWI inspection, and in-house and mobile fabrication let us solve problems in place.",
         "Every specialty project is assessed from a mission perspective: operational impact, stakeholders, safety, schedule, regulatory obligations, and long-term consequences—before the first shovel goes in the ground.",
       ],
     },
@@ -509,7 +509,7 @@ export const divisions: Division[] = [
           "Paving, streets & parking",
           "Heavy & civil construction",
         ],
-        image: img("facility-maintenance-7"),
+        image: field("grader-sitework"),
         icon: Shovel,
       },
       {
@@ -526,7 +526,7 @@ export const divisions: Division[] = [
           "Phased work around live operations",
           "Aerospace & industrial environments",
         ],
-        image: img("facility-specialty"),
+        image: field("loading-ramp"),
         icon: DraftingCompass,
       },
       {
@@ -543,7 +543,7 @@ export const divisions: Division[] = [
           "Emergency response for live venues",
           "Work scheduled around guests",
         ],
-        image: "/images/projects/disneyland-resort.jpg",
+        image: "/images/field/venue-night-washdown.jpg",
         icon: FerrisWheel,
       },
       {
@@ -561,7 +561,7 @@ export const divisions: Division[] = [
           "Underwater welding & repairs",
           "In-house & mobile capability",
         ],
-        image: img("fabrication-specialty"),
+        image: field("welding-steel"),
         icon: Flame,
       },
     ],
@@ -572,8 +572,8 @@ export const divisions: Division[] = [
       "Durable, lasting solutions—not temporary fixes.",
     ],
     stats: [
-      { value: "$22.6M+", label: "Program", caption: "Disneyland Resort", icon: CircleDollarSign },
       { value: "13+", label: "Years", caption: "Of live-venue support", icon: CalendarDays },
+      { value: "24/7/365", label: "", caption: "Live-venue emergency response", icon: Clock3 },
       { value: "AWS · ASME", label: "· API", caption: "Certified welding", icon: Flame },
       {
         value: "Design-Build",
@@ -605,7 +605,7 @@ export const divisions: Division[] = [
       label: "Discuss Your Project",
     },
     images: {
-      hero: img("fabrication-hero"),
+      hero: field("welding-fabrication"),
       feature: img("facility-maintenance-6"),
       card: img("div-fabrication-card"),
     },
@@ -640,7 +640,7 @@ export const divisions: Division[] = [
       title: "Resilience is planned—not improvised.",
       paragraphs: [
         "Large programs fail in the gaps: between sites, between stakeholders, between the budget and the field. RAS closes those gaps with program and project management built on multi-site experience—coordinating stakeholders and controlling schedule and budget from planning through closeout.",
-        "Our record includes the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton (asset inventory, master planning, and design), a $7.2 million design-build EV charging program across multiple Frito-Lay manufacturing sites, and nationwide multi-site programs for PepsiCo. Together our client programs total more than $68 million.",
+        "Our record includes a stormwater infrastructure program for a federal military installation (asset inventory, master planning, and design), a design-build EV charging program across multiple manufacturing sites, and nationwide multi-site programs for a global food and beverage manufacturer.",
         "Because we also execute the work, our plans are grounded in what it really takes in the field—lifecycle and predictive failure analysis, capital investment strategy, and clear, executive-level reporting that keeps leadership informed.",
       ],
     },
@@ -659,7 +659,7 @@ export const divisions: Division[] = [
           "Construction management",
           "Executive-level reporting",
         ],
-        image: img("facility-specialty"),
+        image: field("site-plan-review"),
         icon: ClipboardList,
       },
       {
@@ -711,7 +711,7 @@ export const divisions: Division[] = [
           "UEI TZGZZKMX8T44 · CAGE 6BTA7",
           "NMSDC certified MBE",
         ],
-        image: "/images/market-federal.webp",
+        image: "/images/field/secured-site-trailer.jpg",
         icon: Landmark,
       },
     ],
@@ -722,13 +722,13 @@ export const divisions: Division[] = [
       "Programs delivered on schedule and on budget—with the data to prove it.",
     ],
     stats: [
+      { value: "Federal", label: "", caption: "Stormwater master planning", icon: Landmark },
       {
-        value: "$68M+",
-        label: "Combined",
-        caption: "Client program value",
-        icon: CircleDollarSign,
+        value: "Design-Build",
+        label: "",
+        caption: "Multi-site EV charging program",
+        icon: ChartLine,
       },
-      { value: "$7.2M", label: "Program", caption: "Frito-Lay EV charging", icon: ChartLine },
       { value: "Multi-site", label: "", caption: "Nationwide programs", icon: MapPinned },
       { value: "CMMC", label: "Level 1", caption: "NIST 800-171 planning", icon: ShieldCheck },
     ],
@@ -741,7 +741,7 @@ export const divisions: Division[] = [
       {
         question: "Has RAS supported federal planning programs?",
         answer:
-          "Yes. RAS delivered the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton, including asset inventory, master planning, and design.",
+          "Yes. RAS delivered a stormwater infrastructure program for a federal military installation, including asset inventory, master planning, and design.",
       },
       {
         question: "Is RAS registered for federal contracting?",
@@ -755,8 +755,8 @@ export const divisions: Division[] = [
       label: "Schedule a Planning Session",
     },
     images: {
-      hero: img("why-hero"),
-      feature: "/images/hero-site-lead.jpg",
+      hero: "/images/field/crew-sunrise-equipment.jpg",
+      feature: field("site-plan-review"),
       card: img("facility-specialty"),
     },
     icon: {
@@ -790,7 +790,7 @@ export const divisions: Division[] = [
       title: "The right people make everything possible.",
       paragraphs: [
         "RAS is structured to rapidly assess complex challenges, mobilize resources, and execute in active operational environments. When a client needs labor, equipment, and expertise on site—across the country or outside the continental United States—we deploy a team that arrives ready to work.",
-        "Our people are uniformed, trained, and credentialed: multi-trade technicians, certified welders and inspectors, confined space specialists, and TWIC credential holders, backed by OSHA 10/30 and HAZWOPER 40 training. That’s how we’ve supported the Disneyland Resort for more than 13 years and nationwide programs for PepsiCo.",
+        "Our people are uniformed, trained, and credentialed: skilled facility technicians, certified welders and inspectors, confined space specialists, and TWIC credential holders, backed by OSHA 10/30 and HAZWOPER 40 training. That’s how we’ve supported our longest-standing client for more than 13 years and run nationwide multi-site programs.",
         "Remote, contingency, and expeditionary requirements are part of our capability, too—with a single point of accountability from mobilization to demobilization.",
       ],
     },
@@ -809,7 +809,7 @@ export const divisions: Division[] = [
           "24/7/365 availability",
           "Single point of accountability",
         ],
-        image: img("environment-crew"),
+        image: field("crane-mobilization"),
         icon: Truck,
       },
       {
@@ -837,13 +837,13 @@ export const divisions: Division[] = [
           "Professional, uniformed, trained team members across the trades and specialties your operation depends on—with the credentials secure and high-consequence sites require.",
         ],
         items: [
-          "Multi-trade technicians",
+          "Skilled facility technicians",
           "Certified welders & CWI inspectors",
           "Confined space entry supervisors",
           "TWIC credential holders",
           "OSHA 10/30 & HAZWOPER 40 trained",
         ],
-        image: img("safety-environmental-team"),
+        image: field("telehandler-operator"),
         icon: HardHat,
       },
       {
@@ -859,7 +859,7 @@ export const divisions: Division[] = [
           "Facility support services",
           "Emergency response crews",
         ],
-        image: img("water-environment"),
+        image: field("ras-truck-crew"),
         icon: UsersRound,
       },
     ],
@@ -889,7 +889,7 @@ export const divisions: Division[] = [
       {
         question: "What kinds of personnel does RAS deploy?",
         answer:
-          "RAS deploys multi-trade technicians, certified welders and CWI inspectors, confined space entry supervisors and rescue teams, TWIC credential holders, and on-call facility staff—trained in OSHA 10/30 and HAZWOPER 40.",
+          "RAS deploys skilled facility technicians, certified welders and CWI inspectors, confined space entry supervisors and rescue teams, TWIC credential holders, and on-call facility staff—trained in OSHA 10/30 and HAZWOPER 40.",
       },
     ],
     cta: {
@@ -898,8 +898,8 @@ export const divisions: Division[] = [
       label: "Request Personnel",
     },
     images: {
-      hero: img("about-environment"),
-      feature: img("coast-to-coast"),
+      hero: field("crew-huddle"),
+      feature: field("crane-mobilization"),
       card: img("safety-environmental-team"),
     },
     icon: { light: "/images/pillars/support-light.svg", dark: "/images/pillars/support-dark.svg" },
@@ -915,22 +915,40 @@ export const divisions: Division[] = [
     tagline: "Critical resources. Resilient infrastructure.",
     lines: ["Critical resources.", "Resilient infrastructure."],
     statement: ["Protect resources.", "Strengthen", "infrastructure.", "Build what lasts."],
-    metaTitle: "Stormwater & Environmental Services | Right Angle Solutions",
+    metaTitle: "Water, Wastewater & Water Reuse Services | Right Angle Solutions",
     metaDescription:
-      "Stormwater and water systems, EV charging infrastructure, remediation and waste management, and environmental compliance from an EPA-registered contractor.",
+      "Water and wastewater management, water reuse, stormwater systems, EV charging, remediation and environmental compliance from an EPA-registered contractor.",
     heroText:
-      "Stormwater and water systems, EV charging infrastructure, remediation, and environmental compliance that protect critical resources and build resilient infrastructure.",
+      "Water and wastewater management, water reuse, stormwater systems, EV charging infrastructure, and environmental compliance that protect critical resources and build resilient infrastructure.",
     overview:
-      "Stormwater and water systems, EV charging infrastructure, remediation and waste management, and environmental compliance.",
+      "Water and wastewater management, water reuse, stormwater systems, EV charging infrastructure, remediation, and environmental compliance.",
     intro: {
       title: "Protecting the resources every operation depends on.",
       paragraphs: [
-        "Water, energy, and environmental systems are the quiet backbone of every facility. RAS designs, builds, maintains, and restores them—from the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton to water systems at the Disneyland Resort and a $7.2 million design-build EV charging program across multiple Frito-Lay manufacturing sites.",
+        "Water, energy, and environmental systems are the quiet backbone of every facility. RAS designs, builds, maintains, and restores them—from a federal military installation’s stormwater infrastructure program to water systems at a major theme park resort and a design-build EV charging program across multiple manufacturing sites.",
         "Our teams handle drainage, stormwater management, pump stations, and pipelines, using CCTV pipeline inspection and hydro-jetting to find problems before they become failures. As an EPA-registered contractor (EPA ID CAR000276337) with 40-hour HAZWOPER-certified personnel, we also deliver remediation and waste management services.",
-        "We help facilities stay compliant with the Clean Water Act, NPDES, and local permits while advancing water conservation, reuse, and cleaner energy—resilient infrastructure built to last.",
+        "Water is where we start. We help facilities manage wastewater, meet discharge requirements, and put water reuse and conservation to work—while staying compliant with the Clean Water Act, NPDES, and local permits and advancing cleaner energy. Resilient infrastructure, built to last.",
       ],
     },
     capabilities: [
+      {
+        id: "water-wastewater-reuse",
+        title: "Water, Wastewater & Water Reuse",
+        lines: ["Manage every gallon.", "Treat it. Reuse it."],
+        paragraphs: [
+          "Water and wastewater systems keep facilities and communities running. RAS builds, maintains, and restores the infrastructure behind them—water and sewer lines, lift and pump stations, and treatment-plant structures—and helps facilities manage wastewater discharge and put water reuse to work.",
+        ],
+        items: [
+          "Wastewater management & treatment-plant support",
+          "Water & sewer line construction and repair",
+          "Lift & pump station maintenance",
+          "Industrial wastewater discharge & FOG compliance",
+          "Water reuse & recycling systems",
+          "Water use optimization & conservation",
+        ],
+        image: field("membrane-module-lift"),
+        icon: Droplets,
+      },
       {
         id: "stormwater-water",
         title: "Stormwater & Water Systems",
@@ -944,10 +962,10 @@ export const divisions: Division[] = [
           "Pipelines: inspection & repair",
           "CCTV pipeline inspection & hydro-jetting",
           "Epoxy coatings & slip lining (CIPP)",
-          "Water & sewer line construction",
+          "SWPPP & NPDES stormwater compliance",
         ],
-        image: img("water-stormwater"),
-        icon: Droplets,
+        image: field("storm-drain-inlet"),
+        icon: Waves,
       },
       {
         id: "ev-energy",
@@ -962,7 +980,7 @@ export const divisions: Division[] = [
           "Site, civil & electrical work",
           "Program & schedule management",
         ],
-        image: "/images/projects/ev-charging.jpg",
+        image: "/images/field/forklift-charging.jpg",
         icon: EvCharger,
       },
       {
@@ -996,7 +1014,7 @@ export const divisions: Division[] = [
           "Water use, reuse & conservation",
           "Air compliance programs",
         ],
-        image: img("water-specialty"),
+        image: field("pump-containment"),
         icon: Leaf,
       },
     ],
@@ -1007,21 +1025,31 @@ export const divisions: Division[] = [
       "Compliant, resilient systems—and resources protected for the long term.",
     ],
     stats: [
-      { value: "$7.2M", label: "Program", caption: "Frito-Lay EV charging", icon: EvCharger },
-      { value: "USMC", label: "", caption: "Camp Pendleton stormwater", icon: Droplets },
+      {
+        value: "Water",
+        label: "& Wastewater",
+        caption: "Treatment, reuse & conservation",
+        icon: Droplets,
+      },
+      { value: "Design-Build", label: "", caption: "Multi-site EV charging", icon: EvCharger },
       { value: "EPA", label: "Registered", caption: "CAR000276337", icon: Leaf },
       { value: "40-Hour", label: "HAZWOPER", caption: "Certified personnel", icon: Biohazard },
     ],
     faqs: [
       {
+        question: "Does RAS provide wastewater management and water reuse services?",
+        answer:
+          "Yes. RAS builds, maintains, and repairs water and wastewater infrastructure—water and sewer lines, lift and pump stations, and treatment-plant structures—and helps facilities manage industrial wastewater discharge and FOG compliance, implement water reuse and recycling, and conserve water. RAS is registered under NAICS 237110 (Water & Sewer Line and Related Structures).",
+      },
+      {
         question: "What stormwater and water system work does RAS perform?",
         answer:
-          "RAS handles drainage, stormwater management, pump and lift stations, and pipelines—including CCTV pipeline inspection, hydro-jetting, and pipe repair with epoxy coatings and slip lining (CIPP). RAS delivered the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton.",
+          "RAS handles drainage, stormwater management, pump and lift stations, and pipelines—including CCTV pipeline inspection, hydro-jetting, and pipe repair with epoxy coatings and slip lining (CIPP). RAS delivered a stormwater infrastructure program for a federal military installation.",
       },
       {
         question: "Does RAS build EV charging infrastructure?",
         answer:
-          "Yes. RAS delivered a $7.2 million design-build EV charging infrastructure program across multiple Frito-Lay manufacturing sites.",
+          "Yes. RAS delivered a design-build EV charging infrastructure program across multiple manufacturing sites.",
       },
       {
         question: "Is RAS registered for environmental work?",
@@ -1035,8 +1063,8 @@ export const divisions: Division[] = [
       label: "Schedule a Call",
     },
     images: {
-      hero: img("water-hero"),
-      feature: img("environmental-specialty"),
+      hero: field("wastewater-plant-crane"),
+      feature: field("membrane-cassette"),
       card: img("div-water-card"),
     },
     icon: {
@@ -1044,8 +1072,8 @@ export const divisions: Division[] = [
       dark: "/images/pillars/sustainables-dark.svg",
     },
     highlights: [
-      "Stormwater & water systems",
-      "EV charging infrastructure",
+      "Water, wastewater & water reuse",
+      "Stormwater & EV charging",
       "Remediation & compliance",
     ],
   },
@@ -1099,7 +1127,7 @@ export const searchItems: { title: string; description: string; path: SitePath }
   {
     title: "Capabilities",
     description:
-      "Core capabilities, past performance, NAICS codes, certifications, UEI and CAGE code — the RAS capability statement.",
+      "Core capabilities, past performance, NAICS codes, certifications, UEI and CAGE code.",
     path: "/capabilities",
   },
   ...capabilities.map((capability) => ({
@@ -1109,7 +1137,8 @@ export const searchItems: { title: string; description: string; path: SitePath }
   })),
   {
     title: "Markets",
-    description: "Commercial & industrial, federal & defense, infrastructure, and sustainability.",
+    description:
+      "Commercial & industrial, government & defense, infrastructure, and sustainability.",
     path: "/markets",
   },
   ...markets.map((market) => ({
@@ -1119,8 +1148,7 @@ export const searchItems: { title: string; description: string; path: SitePath }
   })),
   {
     title: "Contact",
-    description:
-      "Corporate headquarters, regional offices, 24-hour emergency service, and careers.",
+    description: "Corporate office, field offices, 24-hour emergency service, and careers.",
     path: "/contact",
   },
   {
@@ -1132,6 +1160,11 @@ export const searchItems: { title: string; description: string; path: SitePath }
     title: "Terms & Conditions",
     description: "Terms governing use of this website.",
     path: "/terms-conditions",
+  },
+  {
+    title: "Accessibility",
+    description: "Our accessibility commitment and on-site accessibility options.",
+    path: "/accessibility",
   },
   {
     title: "Site Map",

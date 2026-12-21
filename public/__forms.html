@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Form definitions</title>
+  </head>
+  <body>
+    <!--
+      Netlify Forms reads these definitions at deploy time so the site can send
+      email notifications (Netlify › Forms › Form notifications). The real forms
+      live in the app; they post here in the background.
+    -->
+    <form name="support-ticket" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="ticket" />
+      <input name="subject" />
+      <input name="category" />
+      <input name="priority" />
+      <input name="page" />
+      <input name="name" />
+      <input name="email" />
+      <textarea name="description"></textarea>
+      <input name="dashboard" />
+    </form>
+    <form name="website-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="firstName" />
+      <input name="lastName" />
+      <input name="email" />
+      <input name="phone" />
+      <input name="business" />
+      <input name="interest" />
+      <textarea name="message"></textarea>
+    </form>
+  </body>
+</html>

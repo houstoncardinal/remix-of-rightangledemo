@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,10 +18,11 @@ import {
   Landmark,
 } from "lucide-react";
 
-import { contact, contactForm, offices } from "@/data/content";
+import { contact, contactForm, fieldOffices, licensedStates, offices } from "@/data/content";
 import {
   CAREERS_URL,
   CONTACT_EMAIL,
+  INFO_EMAIL,
   EMERGENCY_PHONE,
   EMERGENCY_TEL,
   OFFICE_PHONE,
@@ -31,10 +32,12 @@ import {
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { companyInfo } from "@/data/company";
+import { submitContactForm } from "@/lib/admin-api";
+import { notifyByEmail } from "@/lib/notify";
 import { actionPromises } from "./DivisionPage";
 import { Anchor, HeaderRow, SectionNav } from "./Enterprise";
 import { BandIcon, LandingHero, PartnerBand, PillarBand, StatBand } from "./Landing";
-import { ButtonLink, Reveal } from "./Shared";
+import { ButtonLink, Email, Reveal } from "./Shared";
 
 const labels = contactForm.fields;
 const interestOptions = [
@@ -68,48 +71,65 @@ const STATE_NAMES: Record<string, string> = {
 
 export function ContactPage() {
   const poc = companyInfo.pointOfContact;
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<false | "saved" | "mailto">(false);
+  const [sending, setSending] = useState(false);
   const [interest, setInterest] = useState("");
   const [officeIndex, setOfficeIndex] = useState(0);
-  const [state, setState] = useState<string | null>(null);
-
-  const regional = offices.slice(1);
-  const allStates = useMemo(
-    () => [...new Set(regional.flatMap((office) => office.states))].sort(),
-    [regional],
-  );
   const office = offices[officeIndex] ?? offices[0]!;
 
-  const chooseState = (code: string) => {
-    setState(code);
-    const index = offices.findIndex((item, i) => i > 0 && item.states.includes(code));
-    if (index > 0) setOfficeIndex(index);
-  };
-  const chooseOffice = (index: number) => {
-    setOfficeIndex(index);
-    if (state && !offices[index]?.states.includes(state)) setState(null);
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
     const data = new FormData(form);
     const value = (key: string) => String(data.get(key) ?? "").trim();
-    const subject = `Website enquiry — ${value("business")} (${value("interest")})`;
-    const body = [
-      `${labels.firstName}: ${value("firstName")}`,
-      `${labels.lastName}: ${value("lastName")}`,
-      `${labels.business}: ${value("business")}`,
-      `${labels.email}: ${value("email")}`,
-      `${labels.phone}: ${value("phone")}`,
-      `${labels.interest} ${value("interest")}`,
-      "",
-      `${labels.message}:`,
-      value("message") || "—",
-    ].join("\n");
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    setSending(true);
+    try {
+      // Saved to the RAS Command Center (/admin) and turned into a lead.
+      await submitContactForm({
+        data: {
+          firstName: value("firstName"),
+          lastName: value("lastName"),
+          email: value("email"),
+          phone: value("phone"),
+          business: value("business"),
+          interest: value("interest"),
+          message: value("message"),
+          page: window.location.pathname,
+          website: value("website"),
+        },
+      });
+      setSent("saved");
+      // Email the RAS team (Netlify Forms notification); the dashboard already has it.
+      if (!value("website"))
+        void notifyByEmail("website-request", {
+          firstName: value("firstName"),
+          lastName: value("lastName"),
+          email: value("email"),
+          phone: value("phone"),
+          business: value("business"),
+          interest: value("interest"),
+          message: value("message"),
+        });
+    } catch {
+      // If the server can't be reached, fall back to the visitor's email app.
+      const subject = `Website enquiry — ${value("business")} (${value("interest")})`;
+      const body = [
+        `${labels.firstName}: ${value("firstName")}`,
+        `${labels.lastName}: ${value("lastName")}`,
+        `${labels.business}: ${value("business")}`,
+        `${labels.email}: ${value("email")}`,
+        `${labels.phone}: ${value("phone")}`,
+        `${labels.interest} ${value("interest")}`,
+        "",
+        `${labels.message}:`,
+        value("message") || "—",
+      ].join("\n");
+      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setSent("mailto");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -120,8 +140,7 @@ export function ContactPage() {
         title="Let’s build what’s next."
         text="Whether it’s a planned project, an ongoing program, or an emergency right now, our team is ready to help—nationwide, 24/7/365."
         image={contact.images.hero}
-        imageAlt="City skyline at golden hour"
-        statement={["Call.", "Request.", "Message.", "We’ll be there."]}
+        imageAlt="The RAS service fleet ready to mobilize"
         actions={
           <>
             <ButtonLink href="#enquiry">Send a message</ButtonLink>
@@ -135,27 +154,44 @@ export function ContactPage() {
           {[
             { label: "24/7 Emergency", value: EMERGENCY_PHONE, href: EMERGENCY_TEL },
             { label: "Office", value: OFFICE_PHONE, href: OFFICE_TEL },
-          ].map((item) => (
-            <div key={item.label} className="bg-navy-deep/70 backdrop-blur-md">
-              <dt className="sr-only">{item.label}</dt>
-              <dd>
-                <a
-                  href={item.href}
-                  className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-on-dark/10"
-                >
-                  <span>
-                    <span className="block font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mist">
-                      {item.label}
+          ].map((item, index) => {
+            const emergency = index === 0;
+            return (
+              <div
+                key={item.label}
+                className={emergency ? "bg-safety-red" : "bg-navy-deep/70 backdrop-blur-md"}
+              >
+                <dt className="sr-only">{item.label}</dt>
+                <dd>
+                  <a
+                    href={item.href}
+                    className={cn(
+                      "flex items-center justify-between gap-3 px-5 py-3.5 transition-colors",
+                      emergency ? "hover:bg-safety-red-hover" : "hover:bg-on-dark/10",
+                    )}
+                  >
+                    <span>
+                      <span
+                        className={cn(
+                          "block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em]",
+                          emergency ? "text-white/85" : "text-mist",
+                        )}
+                      >
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block font-display text-lg font-bold tracking-[0.03em] text-white">
+                        {item.value}
+                      </span>
                     </span>
-                    <span className="mt-0.5 block font-display text-lg font-bold tracking-[0.03em] text-on-dark">
-                      {item.value}
-                    </span>
-                  </span>
-                  <Phone className="size-4 text-mist" aria-hidden="true" />
-                </a>
-              </dd>
-            </div>
-          ))}
+                    <Phone
+                      className={cn("size-4", emergency ? "text-white" : "text-mist")}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </dd>
+              </div>
+            );
+          })}
         </dl>
       </LandingHero>
 
@@ -163,13 +199,13 @@ export function ContactPage() {
         items={[
           { id: "connect", label: "Ways to connect" },
           { id: "enquiry", label: "Send a message" },
-          { id: "offices", label: "Regional offices" },
+          { id: "offices", label: "Offices" },
           { id: "careers", label: "Careers" },
         ]}
         cta={
           <a
             href={EMERGENCY_TEL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
+            className="inline-flex items-center gap-2 rounded-sm bg-safety-red px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-safety-red-hover"
           >
             <Phone className="size-3.5" aria-hidden="true" /> 24/7: {EMERGENCY_PHONE}
           </a>
@@ -186,10 +222,16 @@ export function ContactPage() {
           {
             key: "emergency",
             title: "Emergency service",
-            text: `Immediate response from our 24-hour team at ${EMERGENCY_PHONE}.`,
-            icon: <BandIcon icon={Siren} className="size-14" />,
+            text: (
+              <>
+                Immediate response from our 24-hour team at{" "}
+                <span className="whitespace-nowrap">{EMERGENCY_PHONE}</span>.
+              </>
+            ),
+            icon: <BandIcon icon={Siren} className="size-14 text-safety-red" />,
             href: EMERGENCY_TEL,
-            cta: "Call now",
+            cta: `Call ${EMERGENCY_PHONE}`,
+            tone: "emergency",
           },
           {
             key: "request",
@@ -210,7 +252,11 @@ export function ContactPage() {
           {
             key: "government",
             title: "Government contracting",
-            text: `${poc.title}: ${poc.name} · ${poc.phone}`,
+            text: (
+              <>
+                {poc.label}: <span className="whitespace-nowrap">{poc.phone}</span>
+              </>
+            ),
             icon: <BandIcon icon={Landmark} className="size-14" />,
             href: `mailto:${poc.email}`,
             cta: "Email our POC",
@@ -218,7 +264,12 @@ export function ContactPage() {
           {
             key: "office",
             title: "Call the office",
-            text: `Every RAS office is reached at ${OFFICE_PHONE}.`,
+            text: (
+              <>
+                Every RAS office is reached at{" "}
+                <span className="whitespace-nowrap">{OFFICE_PHONE}</span>.
+              </>
+            ),
             icon: <BandIcon icon={Building2} className="size-14" />,
             href: OFFICE_TEL,
             cta: "Call now",
@@ -236,7 +287,7 @@ export function ContactPage() {
 
       {/* Enquiry */}
       <Anchor id="enquiry" label="Send a message" className="border-y border-border bg-card">
-        <div className="site-container grid grid-cols-[minmax(0,1fr)] gap-10 py-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
+        <div className="site-container grid grid-cols-[minmax(0,1fr)] gap-8 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16 lg:py-16">
           <Reveal className="min-w-0">
             <p className="eyebrow flex items-center gap-3">
               <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
@@ -248,19 +299,27 @@ export function ContactPage() {
             {sent ? (
               <div className="mt-8 rounded-sm border border-brand/30 bg-brand/5 p-6" role="status">
                 <p className="flex items-center gap-3 font-display text-xl font-semibold uppercase text-brand">
-                  <CheckCircle2 className="size-6" aria-hidden="true" /> Your message is ready to
-                  send
+                  <CheckCircle2 className="size-6" aria-hidden="true" />{" "}
+                  {sent === "saved" ? "Thank you — we’ve got it" : "Your message is ready to send"}
                 </p>
                 <p className="mt-3 text-muted-foreground">
-                  We opened your email app with your details filled in—just press send. If nothing
-                  opened, email{" "}
+                  {sent === "saved"
+                    ? `Your request is with our team and we’ll respond within one business day. Need help right now? Call our 24/7 line at ${EMERGENCY_PHONE}. You can also email `
+                    : "We opened your email app with your details filled in—just press send. If nothing opened, email "}
                   <a
                     className="font-semibold text-brand hover:underline"
                     href={`mailto:${CONTACT_EMAIL}`}
                   >
-                    {CONTACT_EMAIL}
+                    <Email address={CONTACT_EMAIL} />
                   </a>{" "}
-                  or call {OFFICE_PHONE}.
+                  or{" "}
+                  <a
+                    className="font-semibold text-brand hover:underline"
+                    href={`mailto:${INFO_EMAIL}`}
+                  >
+                    <Email address={INFO_EMAIL} />
+                  </a>
+                  , or call {OFFICE_PHONE}.
                 </p>
                 <button
                   type="button"
@@ -273,7 +332,7 @@ export function ContactPage() {
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2"
+                className="relative mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2"
               >
                 <Field
                   name="firstName"
@@ -373,19 +432,30 @@ export function ContactPage() {
                     placeholder="Tell us about your facility, project, or timeline."
                   />
                 </label>
+                {/* Honeypot: hidden from people, filled in by spam bots. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+                  <label>
+                    Website
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
                 <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm text-muted-foreground">
                     <span className="text-brand">*</span> Required. Need help now? Call{" "}
-                    <a href={EMERGENCY_TEL} className="font-semibold text-brand hover:underline">
+                    <a
+                      href={EMERGENCY_TEL}
+                      className="font-semibold text-safety-red hover:underline"
+                    >
                       {EMERGENCY_PHONE}
                     </a>
                     .
                   </p>
                   <button
                     type="submit"
-                    className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-brand px-8 font-display font-semibold uppercase tracking-[0.1em] text-primary-foreground transition-colors hover:bg-primary-hover"
+                    disabled={sending}
+                    className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-brand px-8 font-display font-semibold uppercase tracking-[0.1em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
                   >
-                    Submit{" "}
+                    {sending ? "Sending…" : "Submit"}{" "}
                     <Send
                       className="size-4 transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
@@ -445,58 +515,35 @@ export function ContactPage() {
               <ContactTile icon={Phone} label="Office" value={OFFICE_PHONE} href={OFFICE_TEL} />
               <ContactTile
                 icon={Mail}
-                label="Email"
+                label="Service requests"
                 value={CONTACT_EMAIL}
                 href={`mailto:${CONTACT_EMAIL}`}
+              />
+              <ContactTile
+                icon={Mail}
+                label="General inquiries"
+                value={INFO_EMAIL}
+                href={`mailto:${INFO_EMAIL}`}
               />
             </div>
           </Reveal>
         </div>
       </Anchor>
 
-      {/* Regional offices */}
-      <Anchor id="offices" label="Regional offices" className="bg-background">
-        <div className="site-container py-16 lg:py-24">
+      {/* Offices */}
+      <Anchor id="offices" label="Offices" className="bg-background">
+        <div className="site-container py-12 lg:py-18">
           <HeaderRow
-            eyebrow="Regional presence"
+            eyebrow="Our offices"
             title="Coast to coast. One number."
-            description={`Corporate headquarters in Anaheim, California, with regional offices licensed to serve ${allStates.length} states. Every office is reached at ${OFFICE_PHONE}.`}
+            description={`Our corporate office is in Anaheim, California, with field offices in ${fieldOffices
+              .map((item) => `${item.city}, ${item.state}`)
+              .join(" · ")}. Every office is reached at ${OFFICE_PHONE}.`}
           />
 
           <div className="mt-10 grid gap-6 lg:grid-cols-12">
-            {/* Finder */}
+            {/* Office list */}
             <Reveal className="flex min-w-0 flex-col gap-6 lg:col-span-5">
-              <div className="rounded-sm border border-border bg-card p-6">
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-brand-ink">
-                  Find your office by state
-                </p>
-                <ul className="mt-4 grid grid-cols-5 gap-1.5" aria-label="States served">
-                  {allStates.map((code) => {
-                    const active = state === code;
-                    const inOffice = office.states.includes(code);
-                    return (
-                      <li key={code}>
-                        <button
-                          type="button"
-                          title={STATE_NAMES[code] ?? code}
-                          aria-pressed={active}
-                          onClick={() => chooseState(code)}
-                          className={cn(
-                            "w-full rounded-sm border py-2 font-display text-sm font-semibold tracking-[0.08em] transition-colors",
-                            active
-                              ? "border-brand bg-brand text-primary-foreground"
-                              : inOffice
-                                ? "border-brand/40 bg-brand/10 text-brand"
-                                : "border-border bg-background text-brand-ink hover:border-brand/50",
-                          )}
-                        >
-                          {code}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
               <ul
                 role="tablist"
                 aria-label="Offices"
@@ -504,6 +551,7 @@ export function ContactPage() {
               >
                 {offices.map((item, index) => {
                   const active = index === officeIndex;
+                  const Icon = index === 0 ? Building2 : MapPin;
                   return (
                     <li key={item.name}>
                       <button
@@ -511,7 +559,7 @@ export function ContactPage() {
                         role="tab"
                         aria-selected={active}
                         aria-controls="office-detail"
-                        onClick={() => chooseOffice(index)}
+                        onClick={() => setOfficeIndex(index)}
                         className={cn(
                           "relative flex w-full items-center gap-4 px-5 py-4 text-left transition-colors",
                           active ? "bg-mist-soft/50" : "hover:bg-mist-soft/30",
@@ -524,23 +572,10 @@ export function ContactPage() {
                           )}
                           aria-hidden="true"
                         />
-                        {index === 0 ? (
-                          <Building2
-                            className={cn(
-                              "size-5 shrink-0",
-                              active ? "text-brand" : "text-brand/40",
-                            )}
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <MapPin
-                            className={cn(
-                              "size-5 shrink-0",
-                              active ? "text-brand" : "text-brand/40",
-                            )}
-                            aria-hidden="true"
-                          />
-                        )}
+                        <Icon
+                          className={cn("size-5 shrink-0", active ? "text-brand" : "text-brand/40")}
+                          aria-hidden="true"
+                        />
                         <span className="min-w-0 flex-1">
                           <span
                             className={cn(
@@ -548,12 +583,10 @@ export function ContactPage() {
                               active ? "text-brand-ink" : "text-muted-foreground",
                             )}
                           >
-                            {item.name}
+                            {item.city}, {item.stateName}
                           </span>
-                          <span className="mt-0.5 block text-xs text-muted-foreground">
-                            {item.states.length
-                              ? `${item.states.length} states · ${item.states.join(" · ")}`
-                              : "Anaheim, California"}
+                          <span className="mt-0.5 block text-xs uppercase tracking-[0.12em] text-muted-foreground">
+                            {item.region}
                           </span>
                         </span>
                         <ArrowRight
@@ -568,6 +601,22 @@ export function ContactPage() {
                   );
                 })}
               </ul>
+              <div className="rounded-sm border border-border bg-card p-6">
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-brand-ink">
+                  Licensed to serve
+                </p>
+                <ul className="mt-4 grid grid-cols-5 gap-1.5" aria-label="States served">
+                  {licensedStates.map((code) => (
+                    <li
+                      key={code}
+                      title={STATE_NAMES[code] ?? code}
+                      className="rounded-sm border border-border bg-background py-2 text-center font-display text-sm font-semibold tracking-[0.08em] text-brand-ink"
+                    >
+                      {code}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </Reveal>
 
             {/* Detail */}
@@ -577,53 +626,93 @@ export function ContactPage() {
                 role="tabpanel"
                 className="flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card shadow-card"
               >
-                <div className="surface-dark relative flex min-h-64 items-center justify-center bg-navy-deep px-6 py-8 sm:px-10">
+                <div className="surface-dark relative flex min-h-64 flex-col items-center justify-center gap-5 bg-navy-deep px-6 pb-5 pt-8 sm:px-10">
                   <div className="diagonal-lines absolute inset-0 opacity-40" aria-hidden="true" />
-                  <img
-                    src={contact.images.map}
-                    alt="Map of the United States showing Right Angle Solutions service coverage"
-                    loading="lazy"
-                    className="relative w-full max-w-xl"
-                  />
+                  <div className="relative w-full max-w-xl">
+                    <img
+                      src={contact.images.map}
+                      alt="Map of the United States showing the states Right Angle Solutions is licensed to serve and its five offices"
+                      loading="lazy"
+                      className="w-full"
+                    />
+                    {offices.map((item, index) => {
+                      const active = index === officeIndex;
+                      return (
+                        <button
+                          key={item.name}
+                          type="button"
+                          onClick={() => setOfficeIndex(index)}
+                          aria-label={`${item.city}, ${item.stateName} — ${item.region}`}
+                          aria-pressed={active}
+                          className="group absolute -translate-x-1/2 -translate-y-1/2 p-2.5"
+                          style={{ left: `${item.map.x}%`, top: `${item.map.y}%` }}
+                        >
+                          {active ? (
+                            <span
+                              className="absolute inset-0 m-auto size-7 animate-ping rounded-full bg-safety-red/50 motion-reduce:hidden"
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                          <span
+                            className={cn(
+                              "relative block rounded-full border-2 border-white bg-safety-red shadow-[0_3px_10px_rgb(0_0_0/0.45)] transition-transform group-hover:scale-125",
+                              index === 0 ? "size-4" : "size-3.5",
+                              active && "scale-125",
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={cn(
+                              "pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-sm bg-white px-2 py-1 font-display text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-navy-deep shadow-card transition-opacity",
+                              active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+                            )}
+                            aria-hidden="true"
+                          >
+                            {item.city}, {item.state}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="relative flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-on-dark-muted">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="size-3 rounded-full border-2 border-white bg-safety-red"
+                        aria-hidden="true"
+                      />
+                      RAS offices
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <MapPin className="size-3.5 text-[#0ea5e9]" aria-hidden="true" />
+                      States we’re licensed to serve
+                    </span>
+                  </p>
                 </div>
                 <div
                   key={office.name}
                   className="flex flex-1 flex-col p-7 animate-in fade-in duration-300 sm:p-8"
                 >
                   <span className="inline-flex w-fit rounded-sm bg-brand/10 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand">
-                    {officeIndex === 0 ? "Corporate headquarters" : "Regional office"}
+                    {office.region}
                   </span>
                   <h3 className="mt-3 font-display text-3xl font-semibold uppercase leading-tight text-brand-ink">
-                    {office.name}
+                    {officeIndex === 0 ? "Corporate Office" : `${office.city}, ${office.state}`}
                   </h3>
-                  {office.states.length ? (
-                    <>
-                      <p className="mt-3 text-muted-foreground">Licensed to serve:</p>
-                      <ul className="mt-2 flex flex-wrap gap-2">
-                        {office.states.map((code) => (
-                          <li
-                            key={code}
-                            className={cn(
-                              "rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors",
-                              code === state
-                                ? "border-brand bg-brand text-primary-foreground"
-                                : "border-border bg-background text-brand-ink",
-                            )}
-                          >
-                            {STATE_NAMES[code] ?? code}
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <address className="mt-3 not-italic text-lg leading-relaxed text-muted-foreground">
-                      {office.lines.map((line) => (
-                        <span key={line} className="block">
-                          {line}
-                        </span>
-                      ))}
-                    </address>
-                  )}
+                  <address className="mt-3 not-italic text-lg leading-relaxed text-muted-foreground">
+                    {office.lines.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </address>
+                  <a
+                    href={office.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex w-fit items-center gap-1.5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand hover:underline"
+                  >
+                    View on map <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
                   <div className="mt-auto grid gap-3 pt-7 sm:grid-cols-2">
                     <a
                       href={OFFICE_TEL}
@@ -649,7 +738,7 @@ export function ContactPage() {
 
       {/* Careers */}
       <Anchor id="careers" label="Careers" className="border-t border-border bg-card">
-        <div className="site-container py-16 lg:py-20">
+        <div className="site-container py-12 lg:py-16">
           <Reveal className="surface-dark relative isolate grid overflow-hidden rounded-sm bg-navy-deep lg:grid-cols-2">
             <div className="flex flex-col justify-center p-8 sm:p-12">
               <p className="eyebrow">Careers</p>
@@ -666,7 +755,7 @@ export function ContactPage() {
             </div>
             <img
               src={contact.images.careers}
-              alt="Right Angle Solutions team members on a job site"
+              alt="RAS crew members in RAS safety vests reviewing equipment on site at sunrise"
               loading="lazy"
               className="h-full min-h-64 w-full object-cover"
             />
@@ -681,13 +770,13 @@ export function ContactPage() {
             icon: Building2,
             value: String(offices.length),
             label: "Locations",
-            caption: "Headquarters & regional offices",
+            caption: "Corporate & field offices",
           },
           {
             icon: MapPin,
-            value: String(allStates.length),
+            value: String(licensedStates.length),
             label: "States",
-            caption: "Licensed regional coverage",
+            caption: "Licensed coverage",
           },
           { icon: Earth, value: "OCONUS", caption: "& nationwide deployment" },
           { icon: Siren, value: "24/7/365", caption: "Emergency response" },
@@ -774,8 +863,8 @@ function ContactTile({
         <span className="block font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           {label}
         </span>
-        <span className="mt-0.5 block truncate font-display text-xl font-semibold text-brand-ink">
-          {value}
+        <span className="mt-0.5 block font-display text-lg font-semibold leading-snug text-brand-ink sm:text-xl">
+          {value.includes("@") ? <Email address={value} /> : value}
         </span>
       </span>
       <ArrowUpRight

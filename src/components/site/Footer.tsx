@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Linkedin, Mail, MapPin, Phone, Star } from "l
 import {
   CAREERS_URL,
   CONTACT_EMAIL,
+  INFO_EMAIL,
   EMERGENCY_PHONE,
   EMERGENCY_TEL,
   HEADQUARTERS_LINES,
@@ -16,19 +17,21 @@ import {
   divisions,
   registrations,
 } from "@/data/site";
-import { CAPABILITY_STATEMENT_URL, companyInfo, coreCapabilities } from "@/data/company";
+import { companyInfo, coreCapabilities } from "@/data/company";
 
 const linkClass =
   "group inline-flex items-center gap-2 text-[0.95rem] text-muted-foreground transition-colors hover:text-brand";
 const headingClass =
   "font-display text-[0.95rem] font-semibold uppercase tracking-[0.18em] text-brand-ink";
 
+import { Email } from "./Shared";
+
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="border-t border-border bg-card text-foreground">
-      <div className="site-container grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.1fr_1.1fr_1.1fr] lg:gap-8 lg:py-16 xl:gap-10">
+      <div className="site-container grid gap-8 py-11 sm:py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.1fr_1.1fr_1.1fr] lg:gap-8 lg:py-16 xl:gap-10">
         <div>
           <Link to="/" aria-label="Right Angle Solutions home" className="inline-block">
             <img
@@ -61,14 +64,6 @@ export function Footer() {
               </li>
             ))}
           </ul>
-          <a
-            href={CAPABILITY_STATEMENT_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-4 inline-flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-[0.16em] text-brand hover:text-brand-ink"
-          >
-            Capability statement (PDF) <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
         </div>
 
         <nav aria-label="Quick links">
@@ -173,11 +168,11 @@ export function Footer() {
             <li>
               <a
                 href={EMERGENCY_TEL}
-                className="flex items-start gap-3 text-muted-foreground transition-colors hover:text-brand"
+                className="flex items-start gap-3 text-safety-red transition-colors hover:text-safety-red-hover"
               >
-                <Phone className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
+                <Phone className="mt-1 size-4 shrink-0 text-safety-red" aria-hidden="true" />
                 <span>
-                  <span className="block font-semibold text-foreground">24/7 Emergency</span>
+                  <span className="block font-semibold">24/7 Emergency</span>
                   {EMERGENCY_PHONE}
                 </span>
               </a>
@@ -197,10 +192,19 @@ export function Footer() {
             <li>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="flex items-start gap-3 break-all text-muted-foreground transition-colors hover:text-brand"
+                className="flex items-start gap-3 text-muted-foreground transition-colors hover:text-brand"
               >
                 <Mail className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
-                {CONTACT_EMAIL}
+                <Email address={CONTACT_EMAIL} />
+              </a>
+            </li>
+            <li>
+              <a
+                href={`mailto:${INFO_EMAIL}`}
+                className="flex items-start gap-3 text-muted-foreground transition-colors hover:text-brand"
+              >
+                <Mail className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
+                <Email address={INFO_EMAIL} />
               </a>
             </li>
             <li>
@@ -248,6 +252,12 @@ export function Footer() {
               </span>
               <Link to="/site-map" className="transition-colors hover:text-brand">
                 Site Map
+              </Link>
+              <span aria-hidden="true" className="text-border">
+                |
+              </span>
+              <Link to="/accessibility" className="transition-colors hover:text-brand">
+                Accessibility
               </Link>
               <span aria-hidden="true" className="text-border">
                 |

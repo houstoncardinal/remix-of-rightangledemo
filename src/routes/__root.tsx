@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,6 +15,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { useSiteAnalytics } from "@/lib/analytics";
+import { A11Y_BOOT_SCRIPT } from "@/lib/a11y";
 import { siteGraph } from "@/lib/schema";
 
 function NotFoundComponent() {
@@ -116,6 +119,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/site.webmanifest" },
     ],
     scripts: [
+      // Applies saved accessibility preferences before first paint (no flash).
+      { children: A11Y_BOOT_SCRIPT },
       {
         type: "application/ld+json",
         children: JSON.stringify({ "@context": "https://schema.org", "@graph": siteGraph() }),
@@ -130,7 +135,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // Accessibility preferences are set on <html> before React hydrates.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -144,6 +150,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useSiteAnalytics();
+
+  // The /admin dashboard has its own shell — no public header, footer or skip link.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        {/* Required: nested routes render here. */}
+        <Outlet />
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

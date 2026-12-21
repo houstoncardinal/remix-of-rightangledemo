@@ -1,0 +1,439 @@
+/**
+ * Sample data for presenting the /admin Client Portal. Companies and people are
+ * fictional (example.com emails, 555 numbers). Sample records use ids starting
+ * with "demo-" so they can be removed without touching real data; sample
+ * analytics are generated on the fly and layered on top of real traffic.
+ */
+import {
+  emptyDay,
+  pacificDate,
+  pacificHour,
+  PORTAL_OWNER,
+  type DayStats,
+  type Submission,
+  type SubmissionStatus,
+  type Ticket,
+} from "./admin";
+
+export const isDemoId = (id: string) => id.startsWith("demo-");
+
+const ago = (now: number, hours: number) => new Date(now - hours * 3_600_000).toISOString();
+
+type DemoRequest = [
+  first: string,
+  last: string,
+  business: string,
+  interest: string,
+  message: string,
+  hoursAgo: number,
+  status: SubmissionStatus,
+  read: boolean,
+  notes?: string,
+];
+
+const REQUESTS: DemoRequest[] = [
+  [
+    "Thomas",
+    "Reyes",
+    "Coastal Cold Chain",
+    "Support",
+    "We need six skilled technicians for a three-week remodel at our Fontana facility starting January 5. Mix of electrical and general trades.",
+    0.5,
+    "new",
+    false,
+  ],
+  [
+    "Marcus",
+    "Bell",
+    "Harborview Distribution Center",
+    "Services",
+    "Dock levelers on doors 14–22 keep failing. Looking for repairs plus a preventive maintenance program across our three Riverside buildings.",
+    2,
+    "new",
+    false,
+  ],
+  [
+    "Patricia",
+    "Han",
+    "Pacific Crest Medical Campus",
+    "Safety",
+    "We need confined space rescue standby for utility vault work during our January 12–16 shutdown. Two crews, day shift.",
+    5,
+    "new",
+    true,
+  ],
+  [
+    "Brian",
+    "Foster",
+    "Redline Motorsports Park",
+    "Specialty",
+    "Grandstand railings need repair and new fall protection before our season opener in March. Can you walk the site this month?",
+    20,
+    "new",
+    true,
+  ],
+  [
+    "Elena",
+    "Ruiz",
+    "Mesa Verde Cold Storage",
+    "Sustainables",
+    "The storm drain in our south lot backs up every time it rains. We need CCTV inspection and a repair quote before the wet season gets worse.",
+    26,
+    "in_progress",
+    true,
+    "Site walk scheduled Thursday 9:00 am — bring the CCTV crawler and hydro-jet truck.",
+  ],
+  [
+    "James",
+    "Whitaker",
+    "Golden State Fulfillment",
+    "Strategic",
+    "Looking for one partner to manage maintenance programs across 11 distribution sites in California, Nevada and Arizona. Can we set up a call with your program team?",
+    50,
+    "in_progress",
+    true,
+    "Intro call held 12/18. Sending capability statement and multi-site program overview.",
+  ],
+  [
+    "Robert",
+    "Chen",
+    "Summit Aerostructures",
+    "Specialty",
+    "Design-build tenant improvement for a 12,000 sq ft composites shop, including a structural steel mezzanine and certified welding.",
+    74,
+    "in_progress",
+    true,
+    "Drawings received. Estimating is working up a design-build proposal — due 12/30.",
+  ],
+  [
+    "Kevin",
+    "O’Brien",
+    "Ironwood Steel Fabricators",
+    "Becoming a Service Partner",
+    "We’re an AWS-certified fabrication shop in Ontario, CA interested in subcontracting with RAS on structural and miscellaneous metals.",
+    98,
+    "new",
+    true,
+  ],
+  [
+    "Angela",
+    "Moreno",
+    "Canyon Ridge Unified School District",
+    "Services",
+    "Summer 2027 campus refresh across four schools: interior paint, flooring, and ADA parking restriping. Please send your contractor prequalification packet.",
+    140,
+    "new",
+    true,
+  ],
+  [
+    "Michelle",
+    "Grant",
+    "Northgate Retail Partners",
+    "Other",
+    "Parking lot sealcoat and restriping for three shopping centers in Orange County, ideally completed overnight.",
+    168,
+    "in_progress",
+    true,
+    "Quote sent 12/16 — following up Monday.",
+  ],
+  [
+    "Dana",
+    "Whitfield",
+    "Lakeshore Water Authority",
+    "Sustainables",
+    "Lift station pump #2 has heavy vibration. We need an emergency evaluation and a rebuild quote.",
+    216,
+    "closed",
+    true,
+    "Crew responded same day. Pump rebuilt — invoice issued 12/14.",
+  ],
+  [
+    "Sofia",
+    "Patel",
+    "Bayline Hotels Group",
+    "Services",
+    "HVAC failures at two of our properties. We’d like a preventive maintenance agreement for all five Southern California hotels.",
+    290,
+    "closed",
+    true,
+    "Proposal accepted. PM agreement starts January 1.",
+  ],
+  [
+    "Hannah",
+    "Lee",
+    "Evergreen Biotech",
+    "Safety",
+    "We need an OSHA confined-space program audit and training for about 25 staff at our Irvine campus.",
+    480,
+    "closed",
+    true,
+    "Audit complete; training delivered 12/3.",
+  ],
+  [
+    "Search",
+    "Expert",
+    "Rank1 Marketing",
+    "Other",
+    "Guaranteed #1 ranking on Google in 30 days!!! Reply now for a free audit.",
+    60,
+    "new",
+    false,
+  ],
+];
+
+export function demoSubmissions(now = Date.now()): Submission[] {
+  return REQUESTS.map(
+    ([first, last, business, interest, message, hours, status, read, notes], index) => ({
+      id: `demo-s${String(index + 1).padStart(2, "0")}`,
+      createdAt: ago(now, hours),
+      form: "contact",
+      fields: {
+        firstName: first,
+        lastName: last,
+        email: `${first[0]?.toLowerCase()}${last.toLowerCase().replace(/[^a-z]/g, "")}@example.com`,
+        phone: `(714) 555-01${String(10 + index).padStart(2, "0")}`,
+        business,
+        interest,
+        message,
+      },
+      status,
+      read,
+      spam: business === "Rank1 Marketing",
+      notes: notes ?? "",
+      page: "/contact",
+    }),
+  );
+}
+
+export function demoTickets(now = Date.now()): Ticket[] {
+  const client = { ...PORTAL_OWNER };
+  const team = "Web Team";
+  const base = { ...client, replies: [] as Ticket["replies"] };
+  return [
+    {
+      ...base,
+      id: "demo-t05",
+      number: 1005,
+      subject: "Contact form messages should also email dispatch",
+      category: "Forms & email",
+      priority: "high",
+      status: "open",
+      page: "/contact",
+      description:
+        "Please have new website requests copy our dispatch inbox so the on-call supervisor sees them after hours.",
+      createdAt: ago(now, 3),
+      updatedAt: ago(now, 3),
+    },
+    {
+      ...base,
+      id: "demo-t04",
+      number: 1004,
+      subject: "Replace the hero photo on the Safety division page",
+      category: "Photos & media",
+      priority: "normal",
+      status: "in_progress",
+      page: "/divisions/safety",
+      description:
+        "We have a new photo of our confined space rescue team from the Camp Pendleton job. Please use it as the Safety page hero.",
+      createdAt: ago(now, 30),
+      updatedAt: ago(now, 6),
+      replies: [
+        {
+          id: "demo-r1",
+          at: ago(now, 26),
+          author: team,
+          text: "Great shot — we’ll swap it in. Could you send the full-resolution original (at least 2400px wide)?",
+        },
+        {
+          id: "demo-r2",
+          at: ago(now, 6),
+          author: client.name,
+          text: "Uploaded to the shared folder as safety-hero-2026.jpg.",
+        },
+      ],
+    },
+    {
+      ...base,
+      id: "demo-t03",
+      number: 1003,
+      subject: "Add a new project to past performance",
+      category: "New page or feature",
+      priority: "low",
+      status: "open",
+      page: "/capabilities",
+      description:
+        "We completed a stormwater culvert rehabilitation for a municipal client. We’d like it added to past performance once we have photos and the client’s approval.",
+      createdAt: ago(now, 75),
+      updatedAt: ago(now, 75),
+    },
+    {
+      ...base,
+      id: "demo-t02",
+      number: 1002,
+      subject: "Capability statement link not opening on iPhone",
+      category: "Bug or broken page",
+      priority: "high",
+      status: "resolved",
+      page: "/capabilities",
+      description:
+        "A contracting officer said the capability statement wouldn’t open from her iPhone.",
+      createdAt: ago(now, 170),
+      updatedAt: ago(now, 150),
+      replies: [
+        {
+          id: "demo-r3",
+          at: ago(now, 160),
+          author: team,
+          text: "Found it — Safari was blocking the download. The PDF now opens in a new tab on all devices.",
+        },
+        {
+          id: "demo-r4",
+          at: ago(now, 150),
+          author: client.name,
+          text: "Confirmed working. Thank you!",
+        },
+      ],
+    },
+    {
+      ...base,
+      id: "demo-t01",
+      number: 1001,
+      subject: "Add holiday office hours",
+      category: "Content update",
+      priority: "normal",
+      status: "resolved",
+      page: "/contact",
+      description: "Office closed Dec 24–25 and Jan 1. The 24/7 emergency line stays open.",
+      createdAt: ago(now, 320),
+      updatedAt: ago(now, 300),
+      replies: [
+        {
+          id: "demo-r5",
+          at: ago(now, 300),
+          author: team,
+          text: "Done — the hours are on the Contact page and the announcement banner is scheduled.",
+        },
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------ Analytics -- */
+
+/** Deterministic pseudo-random numbers so a given day always looks the same. */
+function rng(seed: string) {
+  let h = 1779033703 ^ seed.length;
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return () => {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+const spread = (total: number, weights: Record<string, number>, random: () => number) => {
+  const out: Record<string, number> = {};
+  for (const [key, weight] of Object.entries(weights)) {
+    const value = Math.round(total * weight * (0.8 + random() * 0.4));
+    if (value > 0) out[key] = value;
+  }
+  return out;
+};
+
+const PAGES = {
+  "/": 0.27,
+  "/capabilities": 0.09,
+  "/contact": 0.08,
+  "/divisions": 0.06,
+  "/divisions/services": 0.05,
+  "/divisions/safety": 0.04,
+  "/capabilities/emergency-response": 0.05,
+  "/capabilities/stormwater-water-systems": 0.04,
+  "/capabilities/facility-support-services": 0.035,
+  "/markets/federal-defense": 0.04,
+  "/about-us": 0.04,
+  "/why-choose-us": 0.03,
+  "/divisions/sustainables": 0.025,
+  "/divisions/specialty": 0.025,
+  "/markets": 0.02,
+  "/capabilities/construction-renovation": 0.02,
+  "/divisions/strategic": 0.015,
+  "/divisions/support": 0.015,
+};
+const SOURCES = {
+  Google: 0.44,
+  Direct: 0.27,
+  "linkedin.com": 0.07,
+  Bing: 0.06,
+  "sam.gov": 0.035,
+  "yelp.com": 0.03,
+  "indeed.com": 0.03,
+  "chatgpt.com": 0.025,
+  "facebook.com": 0.02,
+};
+const DEVICES = { Desktop: 0.58, Mobile: 0.37, Tablet: 0.05 };
+const BROWSERS = { Chrome: 0.52, Safari: 0.31, Edge: 0.11, Firefox: 0.04, Other: 0.02 };
+const COUNTRIES = { US: 0.94, CA: 0.02, MX: 0.015, GB: 0.006, Unknown: 0.02 };
+const EVENT_RATES = {
+  call_emergency: 0.012,
+  call_office: 0.02,
+  request_service: 0.026,
+  form_submit: 0.009,
+  email: 0.011,
+  careers: 0.01,
+};
+/** Weekday traffic by hour (Pacific): business hours dominate. */
+const HOUR_WEIGHTS = [
+  0.4, 0.3, 0.2, 0.2, 0.3, 0.8, 1.8, 3.2, 4.4, 5, 5.1, 4.8, 4.2, 4.7, 4.9, 4.5, 3.8, 2.8, 2.1, 1.8,
+  1.6, 1.3, 0.9, 0.6,
+];
+
+/** A day of sample traffic; `visitors` is left empty — use the returned count. */
+export function demoDay(date: string): { day: DayStats; visitorCount: number } {
+  const random = rng(date);
+  const day = emptyDay(date);
+  const at = new Date(`${date}T12:00:00`);
+  const age = Math.max(0, (Date.now() - at.getTime()) / 86_400_000);
+  const weekend = [0, 6].includes(at.getDay());
+  const trend = 1 + (90 - Math.min(age, 90)) / 150; // gentle growth toward today
+  const isToday = date === pacificDate();
+  const elapsed = isToday ? Math.max(0.08, (pacificHour() + 1) / 24) : 1;
+
+  const visitorCount = Math.max(
+    1,
+    Math.round((weekend ? 22 : 48) * trend * (0.8 + random() * 0.45) * elapsed),
+  );
+  day.views = Math.round(visitorCount * (2.2 + random() * 0.9));
+  day.pages = spread(day.views, PAGES, random);
+  day.referrers = spread(day.views, SOURCES, random);
+  day.devices = spread(day.views, DEVICES, random);
+  day.browsers = spread(day.views, BROWSERS, random);
+  day.countries = spread(day.views, COUNTRIES, random);
+  for (const [name, rate] of Object.entries(EVENT_RATES)) {
+    const expected = visitorCount * rate * 0.45;
+    const value = Math.floor(expected + random());
+    if (value > 0) day.events[name] = value;
+  }
+  const totalWeight = HOUR_WEIGHTS.reduce((sum, weight) => sum + weight, 0);
+  const lastHour = isToday ? pacificHour() : 23;
+  day.hours = HOUR_WEIGHTS.map((weight, hour) =>
+    hour > lastHour
+      ? 0
+      : Math.round(((day.views * weight) / totalWeight) * (0.75 + random() * 0.5)),
+  );
+
+  if (isToday) {
+    const paths = Object.keys(PAGES);
+    const devices = ["Desktop", "Desktop", "Mobile", "Mobile", "Tablet"];
+    day.recent = Array.from({ length: 14 }, (_, index) => ({
+      t: new Date(Date.now() - (index * 9 + Math.floor(random() * 6)) * 60_000).toISOString(),
+      path: paths[Math.floor(random() * paths.length)] ?? "/",
+      device: devices[Math.floor(random() * devices.length)] ?? "Desktop",
+      country: random() > 0.06 ? "US" : "CA",
+    }));
+  }
+  return { day, visitorCount };
+}

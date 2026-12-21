@@ -4,10 +4,10 @@ import {
   Award,
   BadgeCheck,
   Building2,
+  CalendarDays,
   Check,
-  CircleDollarSign,
+  ChevronDown,
   Clock3,
-  Download,
   Globe,
   IdCard,
   Mail,
@@ -18,10 +18,9 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
-  CAPABILITY_STATEMENT_URL,
   capabilityStatement,
   companyInfo,
   coreCapabilities,
@@ -35,16 +34,8 @@ import {
 import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { actionPromises } from "./DivisionPage";
-import {
-  BandHeading,
-  BandIcon,
-  LandingHero,
-  PanelStrip,
-  PartnerBand,
-  PillarBand,
-  StatBand,
-} from "./Landing";
-import { ButtonLink, Reveal } from "./Shared";
+import { BandHeading, BandIcon, LandingHero, PanelStrip, PartnerBand, StatBand } from "./Landing";
+import { ButtonLink, Email, Paragraphs, Reveal } from "./Shared";
 
 const totalItems = divisions.reduce(
   (total, division) =>
@@ -77,7 +68,7 @@ export function CapabilitiesPage() {
     <>
       <LandingHero
         crumbs={[{ label: "Capabilities" }]}
-        kicker={["Capability statement", "Right Angle Solutions"]}
+        kicker={["Capabilities", "Right Angle Solutions"]}
         title={<>Mission-critical facilities, infrastructure &amp; operational support.</>}
         titleClassName="text-[2.5rem] sm:text-[3.4rem] lg:text-[4rem]"
         text={
@@ -91,11 +82,10 @@ export function CapabilitiesPage() {
         image="/images/hero-site-lead.jpg"
         imageAlt="An RAS site lead in an RAS safety vest overlooking an active construction site"
         imagePosition="68% center"
-        statement={[...capabilityStatement.motto]}
         actions={
           <>
-            <ButtonLink href={CAPABILITY_STATEMENT_URL} icon="external">
-              Download statement
+            <ButtonLink href={SERVICE_REQUEST_URL} icon="external">
+              Request Service
             </ButtonLink>
             <ButtonLink href={`mailto:${poc.email}`} variant="outline" icon="none">
               Contact our POC
@@ -110,10 +100,10 @@ export function CapabilitiesPage() {
             { label: "CMMC", value: companyInfo.cmmc },
           ].map((item) => (
             <div key={item.label} className="bg-navy-deep/70 px-4 py-3 backdrop-blur-md">
-              <dt className="font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mist">
+              <dt className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
                 {item.label}
               </dt>
-              <dd className="mt-1 break-all font-display text-sm font-bold tracking-[0.06em] text-on-dark sm:text-base">
+              <dd className="mt-1 [overflow-wrap:break-word] font-display text-sm font-bold tracking-[0.06em] text-on-dark sm:text-base">
                 {item.value}
               </dd>
             </div>
@@ -121,37 +111,21 @@ export function CapabilitiesPage() {
         </dl>
       </LandingHero>
 
-      <PillarBand
-        id="core-capabilities"
-        eyebrow="Core capabilities"
-        title="Eight capabilities. One accountable partner."
-        lead="Self-performed services, multi-trade expertise, and disciplined project execution—for active operational environments."
-        items={coreCapabilities.map((capability) => ({
-          key: capability.id,
-          title: capability.title,
-          text: capability.summary,
-          meta: `Led by ${divisionTitle(capability.division)}`,
-          icon: <BandIcon icon={capability.icon} className="size-14" />,
-          to: capability.path,
-          cta: "View capability",
-        }))}
-      />
-
       {/* Capability gallery */}
       <section aria-labelledby="explore-title" className="border-t border-border bg-card">
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="explore-title"
-            eyebrow="Explore each capability"
-            title="See the work behind every capability."
-            lead="Each capability has its own page: scope, approach, credentials, NAICS codes and past performance."
+            eyebrow="Core capabilities"
+            title="Eight capabilities. One accountable partner."
+            lead="Self-performed services, broad technical expertise and disciplined execution. Each capability has its own page—scope, approach, credentials and past performance."
           />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-10 lg:grid-cols-4">
             {coreCapabilities.map((capability, index) => (
               <Reveal as="li" key={capability.id} delay={(index % 4) * 70}>
                 <Link
                   to={capability.path}
-                  className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-sm bg-navy"
+                  className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-sm bg-navy sm:aspect-[4/5]"
                 >
                   <img
                     src={capability.images.hero.src}
@@ -163,22 +137,22 @@ export function CapabilitiesPage() {
                     className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_30%,transparent)_0%,transparent_35%,color-mix(in_oklab,var(--navy-deep)_92%,transparent)_100%)]"
                     aria-hidden="true"
                   />
-                  <span className="absolute left-0 top-0 bg-brand px-3 py-1.5 font-display text-sm font-bold text-primary-foreground">
+                  <span className="absolute left-0 top-0 bg-brand px-2.5 py-1 font-display text-xs font-bold text-primary-foreground sm:px-3 sm:py-1.5 sm:text-sm">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="surface-dark relative p-5">
+                  <span className="surface-dark relative p-3.5 sm:p-5">
                     <capability.icon
-                      className="size-7 text-mist"
+                      className="hidden size-7 text-mist sm:block"
                       strokeWidth={1.6}
                       aria-hidden="true"
                     />
-                    <span className="mt-3 block font-display text-[1.35rem] font-semibold uppercase leading-[1.05] text-on-dark">
+                    <span className="block font-display text-[1rem] font-semibold uppercase leading-[1.05] text-on-dark sm:mt-3 sm:text-[1.35rem]">
                       {capability.title}
                     </span>
-                    <span className="mt-2 block text-sm leading-snug text-on-dark/80">
+                    <span className="mt-2 hidden text-sm leading-snug text-on-dark/80 sm:block">
                       {capability.summary}
                     </span>
-                    <span className="mt-4 flex items-center justify-between border-t border-on-dark/15 pt-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-mist group-hover:text-on-dark">
+                    <span className="mt-2.5 flex items-center justify-between border-t border-on-dark/15 pt-2.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-mist group-hover:text-on-dark sm:mt-4 sm:pt-3 sm:text-xs sm:tracking-[0.18em]">
                       View capability
                       <ArrowRight
                         className="size-4 transition-transform group-hover:translate-x-1"
@@ -195,7 +169,7 @@ export function CapabilitiesPage() {
 
       {/* Company introduction */}
       <section aria-labelledby="introduction-title" className="border-y border-border bg-card">
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16 lg:py-16">
           <Reveal>
             <p className="eyebrow tracking-[0.24em]">Company introduction</p>
             <h2
@@ -204,11 +178,7 @@ export function CapabilitiesPage() {
             >
               Built for high-consequence environments.
             </h2>
-            <div className="mt-6 space-y-5 text-[1.05rem] leading-relaxed text-muted-foreground lg:text-lg">
-              {capabilityStatement.introduction.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            <Paragraphs items={capabilityStatement.introduction} visible={1} />
           </Reveal>
 
           <Reveal delay={120} className="lg:pt-2">
@@ -247,7 +217,7 @@ export function CapabilitiesPage() {
         id="past-performance"
         eyebrow="Past performance"
         title="Proven results."
-        lead="Long-term programs for some of the most demanding organizations in the country—from the RAS capability statement."
+        lead="Long-term programs for some of the most demanding organizations in the country."
         label="Past performance"
         panels={pastPerformance.map((item) => ({
           key: item.id,
@@ -261,20 +231,15 @@ export function CapabilitiesPage() {
       />
 
       <StatBand
-        label="RAS capability statement figures"
+        label="RAS by the numbers"
         stats={[
           {
             icon: Award,
             value: "13+",
             label: "Years",
-            caption: "Supporting the Disneyland Resort",
+            caption: "With our longest-standing client",
           },
-          {
-            icon: CircleDollarSign,
-            value: "$68M+",
-            label: "Combined",
-            caption: "Client program value",
-          },
+          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
           { icon: MapPinned, value: "Nationwide", caption: "Deployment capability" },
           { icon: Clock3, value: "24/7/365", caption: "Emergency response & support" },
         ]}
@@ -286,7 +251,7 @@ export function CapabilitiesPage() {
         aria-labelledby="company-title"
         className="scroll-mt-28 bg-background"
       >
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="company-title"
             eyebrow="Company information"
@@ -322,7 +287,7 @@ export function CapabilitiesPage() {
                 </p>
                 <p className="mt-2 flex items-center gap-2 font-display text-xl font-semibold uppercase text-brand-ink">
                   <UserRound className="size-5 text-brand" aria-hidden="true" />
-                  {poc.name}
+                  {poc.label}
                 </p>
                 <ul className="mt-4 space-y-2.5 text-[0.95rem]">
                   <li>
@@ -331,7 +296,9 @@ export function CapabilitiesPage() {
                       className="flex min-w-0 items-center gap-3 text-foreground/80 hover:text-brand"
                     >
                       <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                      <span className="truncate">{poc.email}</span>
+                      <span>
+                        <Email address={poc.email} />
+                      </span>
                     </a>
                   </li>
                   <li>
@@ -378,7 +345,7 @@ export function CapabilitiesPage() {
                       </span>
                       <span className="min-w-0 flex-1 text-[0.92rem] leading-snug text-foreground/85">
                         {naics.title}
-                        <span className="mt-0.5 block font-display text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground group-hover:text-brand">
+                        <span className="mt-0.5 block font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground group-hover:text-brand">
                           {divisionTitle(naics.division)}
                         </span>
                       </span>
@@ -408,7 +375,7 @@ export function CapabilitiesPage() {
                     <span className="font-display text-lg font-bold uppercase leading-none text-brand">
                       {credential.short}
                     </span>
-                    <span className="mt-1.5 font-display text-[0.68rem] font-semibold uppercase leading-tight tracking-[0.12em] text-brand-ink">
+                    <span className="mt-1.5 font-display text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.12em] text-brand-ink">
                       {credential.title}
                     </span>
                   </li>
@@ -439,29 +406,6 @@ export function CapabilitiesPage() {
               </div>
             </Reveal>
           </div>
-
-          <Reveal className="mt-8 flex flex-col items-start justify-between gap-5 rounded-sm border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-7">
-            <div className="flex items-center gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-sm bg-brand text-primary-foreground">
-                <Download className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-display text-lg font-semibold uppercase tracking-[0.04em] text-brand-ink">
-                  RAS capability statement
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  One page: capabilities, past performance, NAICS codes and registrations (PDF).
-                </p>
-              </div>
-            </div>
-            <ButtonLink
-              href={CAPABILITY_STATEMENT_URL}
-              icon="external"
-              className="w-full sm:w-auto"
-            >
-              Download PDF
-            </ButtonLink>
-          </Reveal>
         </div>
       </section>
 
@@ -472,11 +416,11 @@ export function CapabilitiesPage() {
         title="Execute with precision."
         text={
           <>
-            Deliver results—with one accountable partner. Reach our government point of contact,{" "}
-            {poc.name}, or request service today.
+            Deliver results—with one accountable partner. Reach our government contracting POC
+            directly at {poc.phone} or {poc.email}, or request service today.
           </>
         }
-        primary={{ label: `Email ${poc.name.split(" ")[0]}`, href: `mailto:${poc.email}` }}
+        primary={{ label: "Email our POC", href: `mailto:${poc.email}` }}
         promises={actionPromises}
       />
     </>
@@ -488,7 +432,23 @@ export function CapabilitiesPage() {
 function Catalog() {
   const [filter, setFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [opened, setOpened] = useState<string[]>([]);
+  const [wide, setWide] = useState(true);
   const q = query.trim();
+
+  // Phones show each division collapsed until opened; desktops show everything.
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  const isOpen = (slug: string) => wide || Boolean(q) || filter !== "all" || opened.includes(slug);
+  const toggleOpen = (slug: string) =>
+    setOpened((current) =>
+      current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
+    );
 
   const results = useMemo(
     () =>
@@ -523,7 +483,7 @@ function Catalog() {
       aria-labelledby="catalog-title"
       className="scroll-mt-[calc(var(--header-h,7.5rem)+1rem)] border-t border-border bg-card"
     >
-      <div className="site-container pt-14 lg:pt-20">
+      <div className="site-container pt-11 sm:pt-12 lg:pt-16">
         <BandHeading
           id="catalog-title"
           eyebrow="Capability catalog"
@@ -532,7 +492,7 @@ function Catalog() {
         />
       </div>
 
-      <div className="sticky top-[var(--header-h,7.5rem)] z-30 mt-10 border-y border-border bg-card/95 backdrop-blur-xl">
+      <div className="sticky top-[var(--header-h,7.5rem)] z-30 mt-8 border-y border-border bg-white">
         <div className="site-container flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-6">
           <label className="relative block lg:w-80 lg:shrink-0">
             <span className="sr-only">Search capabilities</span>
@@ -605,9 +565,9 @@ function Catalog() {
       </div>
 
       <div className="bg-background">
-        <div className="site-container py-12 lg:py-16">
+        <div className="site-container py-8 lg:py-12">
           <p
-            className="mb-6 font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground lg:hidden"
+            className="mb-4 font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground lg:hidden"
             aria-live="polite"
           >
             Showing {count} of {totalItems} services
@@ -618,7 +578,7 @@ function Catalog() {
               {results.map(({ division, groups }) => (
                 <Reveal key={division.slug}>
                   <article className="overflow-hidden rounded-sm border border-border bg-card">
-                    <header className="flex flex-col gap-4 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+                    <header className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-8">
                       <div className="flex items-center gap-4">
                         <span className="grid size-14 shrink-0 place-items-center rounded-sm bg-brand/8">
                           <img
@@ -647,7 +607,21 @@ function Catalog() {
                         />
                       </Link>
                     </header>
-                    <div className="grid gap-x-10 gap-y-8 p-6 sm:p-8 lg:grid-cols-2">
+                    {isOpen(division.slug) ? null : (
+                      <button
+                        type="button"
+                        onClick={() => toggleOpen(division.slug)}
+                        aria-expanded={false}
+                        className="flex min-h-12 w-full items-center justify-between gap-3 px-5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand"
+                      >
+                        Show {groups.reduce((sum, group) => sum + group.items.length, 0)} services
+                        <ChevronDown className="size-4" aria-hidden="true" />
+                      </button>
+                    )}
+                    <div
+                      hidden={!isOpen(division.slug)}
+                      className="grid gap-x-10 gap-y-6 p-5 sm:p-8 lg:grid-cols-2"
+                    >
                       {groups.map((group) => (
                         <div key={group.id}>
                           <Link
@@ -658,14 +632,14 @@ function Catalog() {
                             <BandIcon icon={group.icon} className="size-5" />
                             {group.title}
                           </Link>
-                          <ul className="mt-2">
+                          <ul className="mt-3 flex flex-wrap gap-2">
                             {group.items.map((item) => (
                               <li
                                 key={item}
-                                className="flex items-start gap-3 border-b border-border py-3 text-[0.98rem] leading-snug text-foreground/85"
+                                className="inline-flex items-center gap-2 rounded-sm border border-border bg-background px-3 py-1.5 text-[0.9rem] leading-snug text-foreground/85"
                               >
                                 <Check
-                                  className="mt-0.5 size-4 shrink-0 text-brand"
+                                  className="size-3.5 shrink-0 text-brand"
                                   strokeWidth={2.5}
                                   aria-hidden="true"
                                 />

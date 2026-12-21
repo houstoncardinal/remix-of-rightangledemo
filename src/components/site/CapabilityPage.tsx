@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, Check, MapPin } from "lucide-react";
+import { ArrowRight, Check, MapPin } from "lucide-react";
 
 import { capabilities, capabilityById, type Capability } from "@/data/capabilities";
-import { CAPABILITY_STATEMENT_URL, getPastPerformance, naicsCodes } from "@/data/company";
+import { getPastPerformance, naicsCodes } from "@/data/company";
 import { emergencyFaq, startFaq } from "@/data/faqs";
 import { markets } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { capabilityService, faqPage, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { actionPromises } from "./DivisionPage";
+import { QuestionsAside, actionPromises } from "./DivisionPage";
 import {
   BandHeading,
   BandIcon,
@@ -22,7 +22,7 @@ import {
   StatBand,
   StepBadge,
 } from "./Landing";
-import { ButtonLink, Reveal } from "./Shared";
+import { ButtonLink, Paragraphs, Reveal } from "./Shared";
 
 const MOTTO = [
   "Understand the mission",
@@ -89,7 +89,6 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         }
         image={capability.images.hero.src}
         imageAlt={capability.images.hero.alt}
-        statement={capability.statement}
         actions={
           <>
             <ButtonLink href={SERVICE_REQUEST_URL} icon="external">
@@ -118,7 +117,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
 
       {/* Overview — experience & expertise */}
       <section aria-labelledby="overview-title" className="border-y border-border bg-card">
-        <div className="site-container grid gap-12 py-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14 lg:py-16">
           <Reveal>
             <p className="eyebrow tracking-[0.24em]">How RAS delivers it</p>
             <h2
@@ -127,11 +126,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
             >
               {capability.overview.title}
             </h2>
-            <div className="mt-6 space-y-5 text-[1.05rem] leading-relaxed text-muted-foreground lg:text-lg">
-              {capability.overview.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            <Paragraphs items={capability.overview.paragraphs} visible={1} />
 
             {/* Delivered by */}
             <div className="mt-8 overflow-hidden rounded-sm border border-border bg-background">
@@ -154,7 +149,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                 />
               </Link>
               <div className="flex flex-wrap items-center gap-2 p-4">
-                <span className="mr-1 font-display text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                <span className="mr-1 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                   Supported by
                 </span>
                 {supporting.map((division) => (
@@ -186,7 +181,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                     "relative overflow-hidden rounded-sm bg-navy shadow-card",
                     index === 0
                       ? "col-span-2 aspect-[16/9]"
-                      : "col-span-2 aspect-[16/8] sm:col-span-1 sm:aspect-[4/3]",
+                      : "hidden sm:col-span-1 sm:block sm:aspect-[4/3]",
                   )}
                 >
                   <img
@@ -199,7 +194,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                 </figure>
               ))}
               <div className="surface-dark col-span-2 flex flex-col justify-center rounded-sm bg-navy-deep p-5 sm:col-span-1">
-                <p className="font-display text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                <p className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
                   Credentials
                 </p>
                 <ul className="mt-3 space-y-2">
@@ -222,7 +217,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
 
             {codes.length ? (
               <div className="rounded-sm border border-border bg-background p-5">
-                <p className="font-display text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <p className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   NAICS codes
                 </p>
                 <ul className="mt-3 space-y-2">
@@ -247,7 +242,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           id="proven-results"
           eyebrow="Proven results"
           title="Past performance."
-          lead={`Engagements where RAS delivered ${capability.title.toLowerCase()}—from the RAS capability statement.`}
+          lead={`Engagements where RAS delivered ${capability.title.toLowerCase()}.`}
           label={`${capability.title} past performance`}
           panels={proof.map((item) => ({
             key: item.id,
@@ -303,22 +298,25 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
 
       {/* Where we work */}
       <section aria-labelledby="environments-title" className="border-y border-border bg-card">
-        <div className="site-container py-14 lg:py-20">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="environments-title"
             eyebrow="Where we work"
             title="Built for active, high-consequence environments."
             lead="Operations continue while we work—so every plan protects the people, the schedule and the mission."
           />
-          <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <div className="mt-8 grid gap-4 sm:gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
             <Reveal
               as="ul"
-              className="grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2 lg:grid-cols-1"
+              className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border lg:grid-cols-1"
             >
               {capability.environments.map((environment) => (
-                <li key={environment} className="flex items-center gap-3 bg-background px-5 py-4">
+                <li
+                  key={environment}
+                  className="flex items-center gap-2.5 bg-background px-3 py-3 sm:gap-3 sm:px-5 sm:py-4"
+                >
                   <MapPin className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                  <span className="font-display text-[1rem] font-semibold uppercase tracking-[0.04em] text-brand-ink">
+                  <span className="font-display text-[0.85rem] font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink sm:text-[1rem]">
                     {environment}
                   </span>
                 </li>
@@ -326,8 +324,8 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
             </Reveal>
             <ul
               className={cn(
-                "grid gap-4",
-                served.length > 1 && "sm:grid-cols-2",
+                "grid gap-3 sm:gap-4",
+                served.length > 1 && "grid-cols-2",
                 served.length >= 3 && "xl:grid-cols-3",
               )}
             >
@@ -335,7 +333,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                 <Reveal as="li" key={market.path} delay={index * 80}>
                   <Link
                     to={market.path}
-                    className="group relative block h-full min-h-56 overflow-hidden rounded-sm bg-navy"
+                    className="group relative block h-full min-h-40 overflow-hidden rounded-sm bg-navy sm:min-h-56"
                   >
                     <img
                       src={market.image}
@@ -347,18 +345,20 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                       className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,color-mix(in_oklab,var(--navy-deep)_90%,transparent))]"
                       aria-hidden="true"
                     />
-                    <span className="absolute inset-x-0 bottom-0 p-5">
-                      <span className="block font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                    <span className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
+                      <span className="block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
                         Market
                       </span>
-                      <span className="mt-1 flex items-center justify-between gap-3 font-display text-xl font-semibold uppercase leading-tight text-on-dark">
+                      <span className="mt-1 flex items-center justify-between gap-3 font-display text-base font-semibold uppercase leading-tight text-on-dark sm:text-xl">
                         {market.title}
                         <ArrowRight
                           className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
                           aria-hidden="true"
                         />
                       </span>
-                      <span className="mt-1 block text-sm text-on-dark/80">{market.tagline}</span>
+                      <span className="mt-1 hidden text-sm text-on-dark/80 sm:block">
+                        {market.tagline}
+                      </span>
                     </span>
                   </Link>
                 </Reveal>
@@ -371,26 +371,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
       <FaqBand
         faqs={capabilityFaqs(capability)}
         lead={`Common questions about ${capability.title.toLowerCase()} from Right Angle Solutions.`}
-        aside={
-          <div className="rounded-sm border border-border bg-card p-6">
-            <p className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand-ink">
-              <BadgeCheck className="size-4 text-brand" aria-hidden="true" />
-              From our capability statement
-            </p>
-            <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">
-              Figures, registrations and past performance on this page come from the official RAS
-              capability statement.
-            </p>
-            <ButtonLink
-              href={CAPABILITY_STATEMENT_URL}
-              variant="ghost"
-              icon="external"
-              className="mt-5 w-full"
-            >
-              Download PDF
-            </ButtonLink>
-          </div>
-        }
+        aside={<QuestionsAside />}
       />
 
       <PillarBand

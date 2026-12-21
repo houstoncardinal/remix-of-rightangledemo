@@ -1,9 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, FileText, Mail, Phone } from "lucide-react";
+import { Accessibility, ArrowRight, FileText, Mail, Phone } from "lucide-react";
 
-import { privacyPolicy, termsConditions, type LegalBlock } from "@/data/content";
-import { CONTACT_EMAIL, OFFICE_PHONE, OFFICE_TEL } from "@/data/site";
+import {
+  accessibilityStatement,
+  privacyPolicy,
+  termsConditions,
+  type LegalBlock,
+} from "@/data/content";
+import { CONTACT_EMAIL, INFO_EMAIL, OFFICE_PHONE, OFFICE_TEL } from "@/data/site";
+import { openAccessibilityPanel } from "./AccessibilityPanel";
 import { LandingHero, PartnerBand } from "./Landing";
+import { Email } from "./Shared";
 
 const slug = (text: string) =>
   text
@@ -11,12 +18,17 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
-export function LegalPage({ type }: { type: "privacy" | "terms" }) {
-  const doc = type === "privacy" ? privacyPolicy : termsConditions;
-  const other =
+export function LegalPage({ type }: { type: "privacy" | "terms" | "accessibility" }) {
+  const doc =
     type === "privacy"
-      ? { to: "/terms-conditions" as const, label: "Terms & Conditions" }
-      : { to: "/privacy-policy" as const, label: "Privacy Policy" };
+      ? privacyPolicy
+      : type === "terms"
+        ? termsConditions
+        : accessibilityStatement;
+  const other =
+    type === "terms"
+      ? { to: "/privacy-policy" as const, label: "Privacy Policy" }
+      : { to: "/terms-conditions" as const, label: "Terms & Conditions" };
 
   return (
     <>
@@ -24,13 +36,28 @@ export function LegalPage({ type }: { type: "privacy" | "terms" }) {
         crumbs={[{ label: doc.title }]}
         kicker={[doc.eyebrow, `Effective ${doc.effectiveDate}`]}
         title={doc.title}
-        text="How Right Angle Solutions handles your information and the terms that govern use of this website."
-        image="/images/ras/legal-hero.jpg"
+        text={
+          type === "accessibility"
+            ? "This website is built so everyone can use it—and you can tailor it to how you see, read and move."
+            : "How Right Angle Solutions handles your information and the terms that govern use of this website."
+        }
+        actions={
+          type === "accessibility" ? (
+            <button
+              type="button"
+              onClick={openAccessibilityPanel}
+              className="inline-flex min-h-12 items-center gap-3 rounded-sm bg-on-dark px-7 font-display font-semibold uppercase tracking-[0.1em] text-navy-deep transition-colors hover:bg-mist"
+            >
+              <Accessibility className="size-5" aria-hidden="true" /> Open accessibility options
+            </button>
+          ) : undefined
+        }
+        image="/images/field/crew-huddle.jpg"
         imageAlt=""
       />
 
       <section className="bg-background">
-        <div className="site-container grid gap-10 py-16 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16 lg:py-20">
+        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16 lg:py-16">
           <aside className="h-fit lg:sticky lg:top-40">
             <nav
               aria-label="On this page"
@@ -58,9 +85,17 @@ export function LegalPage({ type }: { type: "privacy" | "terms" }) {
               </p>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="mt-3 flex items-center gap-2 break-all text-muted-foreground hover:text-brand"
+                className="mt-3 flex items-center gap-2 text-muted-foreground hover:text-brand"
               >
-                <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" /> {CONTACT_EMAIL}
+                <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />{" "}
+                <Email address={CONTACT_EMAIL} />
+              </a>
+              <a
+                href={`mailto:${INFO_EMAIL}`}
+                className="mt-2 flex items-center gap-2 text-muted-foreground hover:text-brand"
+              >
+                <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />{" "}
+                <Email address={INFO_EMAIL} />
               </a>
               <a
                 href={OFFICE_TEL}

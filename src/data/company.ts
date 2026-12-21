@@ -6,9 +6,6 @@
 
 import type { DivisionPath } from "./site";
 
-/** The downloadable capability statement (public/documents). */
-export const CAPABILITY_STATEMENT_URL = "/documents/RAS-Capability-Statement.pdf";
-
 export const capabilityStatement = {
   headline: "Mission-critical facilities, infrastructure & operational support",
   disciplines: [
@@ -27,7 +24,7 @@ export const capabilityStatement = {
   ],
   introduction: [
     "Right Angle Solutions, Inc. (RAS) is a mission-focused facilities, infrastructure, construction, and operational support contractor specializing in high-trust, high-consequence environments where operational continuity, responsiveness, and execution are critical.",
-    "RAS supports federal, military, utility, industrial, and commercial clients through a combination of self-performed services, multi-trade expertise, and disciplined project execution. We are structured to rapidly assess complex challenges, mobilize resources, and execute solutions in active operational environments where safety, schedule, and mission success cannot be compromised.",
+    "RAS supports federal, military, utility, industrial, and commercial clients through a combination of self-performed services, broad technical expertise, and disciplined project execution. We are structured to rapidly assess complex challenges, mobilize resources, and execute solutions in active operational environments where safety, schedule, and mission success cannot be compromised.",
     "Built for environments where timelines are compressed, information is incomplete, and failure carries real consequences, RAS excels in the assessment, coordination, and execution of complex facility, infrastructure, maintenance, construction, and operational requirements. Our teams routinely perform work in active manufacturing facilities, distribution centers, utility systems, government installations, and mission-critical environments where operations must continue while work is performed.",
     "Unlike traditional contractors focused on a single trade, RAS approaches every challenge from a mission perspective. We evaluate operational impacts, stakeholder requirements, safety considerations, schedule constraints, regulatory obligations, and long-term consequences to identify root causes and execute lasting solutions.",
     "Whether restoring critical infrastructure, supporting installation operations, managing multi-site programs, responding to emergency events, or executing complex construction projects, RAS remains focused on one objective: understand the mission, remove obstacles, execute with precision, and deliver results.",
@@ -42,12 +39,13 @@ export const companyInfo = {
   classification: "Minority Business Enterprise (MBE)",
   cmmc: "Level 1",
   address: { street: "3818 East Coronado Street", city: "Anaheim", region: "CA", postal: "92807" },
+  /** Government contracting point of contact — the company's direct lines, not an individual. */
   pointOfContact: {
-    name: "Duane E. Cook",
-    title: "Government Point of Contact",
-    email: "dcook@rightanglesolutionsinc.com",
-    phone: "(951) 532-8607",
-    tel: "tel:9515328607",
+    title: "Government Contracting",
+    label: "POC Direct",
+    email: "info@rightanglesolutionsinc.com",
+    phone: "(951) 934-3081",
+    tel: "tel:9519343081",
   },
   website: "www.rightanglesolutionsinc.com",
 } as const;
@@ -70,7 +68,7 @@ export {
 export const federalReasons = [
   "Mission-First Execution",
   "Rapid Mobilization of Labor, Equipment & Resources",
-  "Multi-Trade Self Performance & Coordination",
+  "Self-Performed Work & Single-Team Coordination",
   "Active Facility & High-Consequence Environment Expertise",
   "Single Point of Accountability",
   "Safety-Driven Operations",
@@ -88,15 +86,18 @@ export type PastPerformance = {
   divisions: DivisionPath[];
 };
 
-/** Past performance — proven results, as listed on the capability statement. */
+/**
+ * Past performance — proven results from the capability statement. Client
+ * names and contract values are intentionally not published on the website.
+ */
 export const pastPerformance: PastPerformance[] = [
   {
-    id: "disneyland-resort",
-    client: "The Disneyland Resort",
+    id: "theme-park-resort",
+    client: "Major Theme Park & Resort",
     scope:
       "Facility Operations, Infrastructure Management, Emergency Response, Water Systems & Special Projects",
-    metric: { value: "$22.6M+", label: "13+ years of support" },
-    image: "/images/projects/disneyland-resort.jpg",
+    metric: { value: "13+", label: "Years of continuous support" },
+    image: "/images/field/venue-night-washdown.jpg",
     divisions: [
       "/divisions/specialty",
       "/divisions/services",
@@ -106,38 +107,37 @@ export const pastPerformance: PastPerformance[] = [
     ],
   },
   {
-    id: "pepsico",
-    client: "PepsiCo",
+    id: "food-beverage-programs",
+    client: "Global Food & Beverage Manufacturer",
     scope:
       "Nationwide Facility Operations, Maintenance, Construction Services & Multi-Site Programs",
-    metric: { value: "$38M+", label: "Revenue generated" },
-    image: "/images/projects/pepsico.jpg",
+    metric: { value: "Nationwide", label: "Multi-site program" },
+    image: "/images/ras/facility-maintenance-6.jpg",
     divisions: ["/divisions/services", "/divisions/strategic", "/divisions/support"],
   },
   {
-    id: "usmc-camp-pendleton",
-    client: "United States Marine Corps",
-    scope:
-      "Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design — Camp Pendleton",
+    id: "federal-stormwater",
+    client: "Federal Military Installation",
+    scope: "Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design",
     metric: { value: "Federal", label: "Government experience" },
-    image: "/images/projects/camp-pendleton-stormwater.jpg",
+    image: "/images/ras/water-stormwater.jpg",
     divisions: ["/divisions/sustainables", "/divisions/strategic"],
   },
   {
-    id: "frito-lay",
-    client: "Frito-Lay",
+    id: "ev-charging-program",
+    client: "National Snack Food Manufacturer",
     scope: "Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
-    metric: { value: "$7.2M", label: "Program value" },
-    image: "/images/projects/ev-charging.jpg",
+    metric: { value: "Multi-site", label: "Design-build program" },
+    image: "/images/field/forklift-charging.jpg",
     divisions: ["/divisions/sustainables", "/divisions/strategic", "/divisions/specialty"],
   },
   {
-    id: "general-dynamics-aerospace",
-    client: "General Dynamics Aerospace",
+    id: "aerospace-design-build",
+    client: "Aerospace Manufacturer",
     scope:
       "Design-Build Facility Improvements, Tenant Improvements & Construction Management Services",
-    metric: { value: "Trusted", label: "Partner" },
-    image: "/images/projects/gulfstream-long-beach.jpg",
+    metric: { value: "Trusted", label: "Aerospace partner" },
+    image: "/images/ras/facility-specialty.jpg",
     divisions: ["/divisions/services", "/divisions/specialty"],
   },
 ];
@@ -230,8 +230,8 @@ export const governmentRegistrations = [
 
 /** The capability statement's closing figures. */
 export const headlineFigures = [
-  { value: "13+", label: "Years supporting the Disneyland Resort" },
-  { value: "$68M+", label: "Combined client program value" },
+  { value: "17+", label: "Years of proven performance" },
+  { value: "13+", label: "Years with our longest-standing client" },
   { value: "Nationwide", label: "Deployment capability" },
   { value: "24/7/365", label: "Emergency response & support" },
 ] as const;

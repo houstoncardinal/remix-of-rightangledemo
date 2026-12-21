@@ -7,7 +7,7 @@ import { markets } from "@/data/markets";
 
 const title = "Commercial, Federal & Infrastructure Markets | RAS";
 const description =
-  "Right Angle Solutions serves commercial & industrial, federal & defense, infrastructure, and sustainability markets nationwide—one accountable partner.";
+  "Right Angle Solutions serves commercial & industrial, government & defense, infrastructure, and sustainability markets nationwide—one accountable partner.";
 
 export const Route = createFileRoute("/markets/")({
   head: () =>
@@ -15,14 +15,14 @@ export const Route = createFileRoute("/markets/")({
       title,
       description,
       path: "/markets",
-      image: "/images/market-federal.webp",
+      image: "/images/field/ras-truck-sunrise.jpg",
       schema: [
         ...webPage({
           path: "/markets",
           name: title,
           description,
           type: "CollectionPage",
-          image: "/images/market-federal.webp",
+          image: "/images/field/ras-truck-sunrise.jpg",
           trail: [{ name: "Markets", path: "/markets" }],
         }),
         itemList(

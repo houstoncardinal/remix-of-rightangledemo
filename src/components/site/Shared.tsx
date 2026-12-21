@@ -4,11 +4,13 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Check,
+  ChevronDown,
   ChevronRight,
   Clock3,
   MapPinned,
   Phone,
   ShieldCheck,
+  Siren,
   Star,
 } from "lucide-react";
 import {
@@ -252,15 +254,14 @@ export function PageHero({
           </nav>
           <a
             href={EMERGENCY_TEL}
-            className="hidden shrink-0 items-center gap-2 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-on-dark-muted transition-colors hover:text-on-dark md:flex"
+            className="hidden shrink-0 items-center gap-2 rounded-sm bg-safety-red px-3 py-1.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-safety-red-hover md:flex"
           >
-            <Phone className="size-3.5 text-mist" aria-hidden="true" /> 24/7 Emergency{" "}
-            {EMERGENCY_PHONE}
+            <Phone className="size-3.5" aria-hidden="true" /> 24/7 Emergency {EMERGENCY_PHONE}
           </a>
         </div>
       </div>
 
-      <div className="site-container py-12 sm:py-16 lg:py-20">
+      <div className="site-container py-12 sm:py-12 lg:py-16">
         <div className={cn("grid gap-10", aside && "lg:grid-cols-12 lg:items-center lg:gap-8")}>
           <div
             className={cn(
@@ -361,7 +362,7 @@ export function HeroStats({ stats }: { stats: { value: string; label: string }[]
             <span className="block font-display text-[2.1rem] font-bold leading-none text-brand-ink">
               {stat.value}
             </span>
-            <span className="mt-1.5 block font-display text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="mt-1.5 block font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {stat.label}
             </span>
           </dd>
@@ -376,17 +377,17 @@ export function HeroCall() {
   return (
     <a
       href={EMERGENCY_TEL}
-      className="flex items-center justify-between gap-3 rounded-sm bg-navy-deep px-5 py-4 text-on-dark transition-colors hover:bg-brand"
+      className="flex items-center justify-between gap-3 rounded-sm bg-safety-red px-5 py-4 text-white transition-colors hover:bg-safety-red-hover"
     >
       <span>
-        <span className="block font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mist">
+        <span className="block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-white/85">
           24/7 Emergency
         </span>
         <span className="mt-0.5 block font-display text-xl font-bold tracking-[0.03em]">
           {EMERGENCY_PHONE}
         </span>
       </span>
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-on-dark text-navy-deep">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-safety-red">
         <Phone className="size-4" aria-hidden="true" />
       </span>
     </a>
@@ -537,7 +538,7 @@ export function CredentialsStrip({ className }: { className?: string }) {
               <span className="font-display text-3xl font-bold uppercase leading-none text-brand">
                 {registration.label}
               </span>
-              <span className="mt-2 break-all font-display text-[0.78rem] font-semibold tracking-[0.02em] text-brand-ink sm:text-base">
+              <span className="mt-2 [overflow-wrap:break-word] font-display text-[0.78rem] font-semibold tracking-[0.02em] text-brand-ink sm:text-base">
                 {registration.value}
               </span>
             </li>
@@ -554,7 +555,7 @@ export function ServicePartnerCta({
   text = servicePartnerCta.home,
   label = "Contact Us",
   title = servicePartnerCta.title,
-  image = "/images/ras/facility-hero.jpg",
+  image = "/images/field/aerial-lift-ceiling.jpg",
 }: {
   image?: string;
   text?: string;
@@ -576,7 +577,7 @@ export function ServicePartnerCta({
         className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_82%,transparent)_55%,color-mix(in_oklab,var(--navy)_70%,transparent)_100%)]"
         aria-hidden="true"
       />
-      <div className="site-container grid gap-10 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
+      <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
         <Reveal>
           <p className="eyebrow flex items-center gap-3">
             <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
@@ -605,9 +606,9 @@ export function ServicePartnerCta({
             </ButtonLink>
             <a
               href={EMERGENCY_TEL}
-              className="group flex items-center justify-center gap-3 rounded-sm border border-on-dark/15 bg-on-dark/5 px-5 py-4 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-on-dark transition-colors hover:bg-on-dark/10 sm:col-span-2"
+              className="group flex items-center justify-center gap-3 rounded-sm bg-safety-red px-5 py-4 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-red-hover sm:col-span-2"
             >
-              <Phone className="size-4 text-mist" aria-hidden="true" />
+              <Phone className="size-4" aria-hidden="true" />
               24/7 Emergency: {EMERGENCY_PHONE}
             </a>
             <a
@@ -633,44 +634,111 @@ export function ServicePartnerCta({
 
 /* ------------------------------------------------------ Emergency banner -- */
 
+/**
+ * The top bar: one calm, full-width red strip for the 24/7 emergency line.
+ * The whole bar is a single tap-to-call link, so it is easy to hit on any device.
+ */
 export function EmergencyBanner() {
   return (
-    <div className="relative z-[60] bg-[linear-gradient(90deg,#0b1328,#16244a_50%,#0b1328)] text-on-dark">
-      <div className="site-container flex h-11 items-center justify-between gap-3 text-[0.8rem] sm:h-12 sm:text-sm">
-        <a
-          href={EMERGENCY_TEL}
-          className="group flex min-w-0 items-center gap-2.5 font-display font-semibold uppercase tracking-[0.1em]"
-          aria-label={`24/7 Emergency: call ${EMERGENCY_PHONE}`}
+    <a
+      href={EMERGENCY_TEL}
+      aria-label={`24/7 emergency service — call ${EMERGENCY_PHONE}`}
+      className="emergency-bar group relative z-[60] block text-white outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+    >
+      <span className="site-container flex h-11 items-center justify-between gap-4 sm:h-10">
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Siren className="size-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+          <span className="emergency-label truncate font-display text-[0.8rem] font-bold uppercase tracking-[0.16em] sm:text-[0.82rem]">
+            <span className="sm:hidden">24/7 Emergency</span>
+            <span className="hidden sm:inline">24/7 Emergency Service</span>
+          </span>
+          <span className="hidden h-3.5 w-px bg-white/35 md:block" aria-hidden="true" />
+          <span className="hidden truncate text-[0.82rem] text-white/80 md:block">
+            Rapid response, nationwide—every day of the year
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-2.5 font-display">
+          <span className="hidden text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-white/80 sm:inline">
+            Call now
+          </span>
+          <span className="inline-flex items-center gap-2 text-[0.95rem] font-bold tracking-[0.05em] sm:text-base">
+            <Phone className="size-3.5" aria-hidden="true" />
+            <span className="whitespace-nowrap underline-offset-4 group-hover:underline">
+              {EMERGENCY_PHONE}
+            </span>
+          </span>
+          <ArrowRight
+            className="hidden size-4 transition-transform group-hover:translate-x-0.5 sm:block"
+            aria-hidden="true"
+          />
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/* ------------------------------------------------------------ Read more -- */
+
+/**
+ * Body copy that stays short on phones: the first `visible` paragraphs show,
+ * the rest open with "Read more". Tablets and desktops always show everything.
+ */
+export function Paragraphs({
+  items,
+  visible = 1,
+  className,
+}: {
+  items: readonly string[];
+  visible?: number;
+  className?: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const extra = items.length - visible;
+  return (
+    <div
+      className={cn(
+        "mt-5 space-y-4 text-[1.02rem] leading-relaxed text-muted-foreground sm:mt-6 sm:space-y-5 sm:text-[1.05rem] lg:text-lg",
+        className,
+      )}
+    >
+      {items.map((paragraph, index) => (
+        <p key={paragraph} className={cn(index >= visible && !expanded && "hidden md:block")}>
+          {paragraph}
+        </p>
+      ))}
+      {extra > 0 && !expanded ? (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand md:hidden"
         >
-          <span className="relative flex size-2.5 shrink-0" aria-hidden="true">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#ff4d5e] opacity-75 motion-reduce:hidden" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-[#ff4d5e]" />
-          </span>
-          <span className="hidden text-on-dark-muted sm:inline">24/7 Emergency:</span>
-          <span className="sm:hidden text-on-dark-muted">24/7</span>
-          <span className="whitespace-nowrap text-on-dark transition-colors group-hover:text-mist">
-            {EMERGENCY_PHONE}
-          </span>
-        </a>
-        <div className="flex items-center gap-5">
-          <span className="hidden font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-on-dark-muted lg:inline">
-            Rapid response · Nationwide
-          </span>
-          <a
-            href={SERVICE_REQUEST_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="group inline-flex items-center gap-2 whitespace-nowrap rounded-sm bg-mist px-3 py-1.5 font-display text-[0.78rem] font-bold uppercase tracking-[0.12em] text-navy-deep transition-colors hover:bg-white sm:px-4"
-          >
-            Request Service
-            <ArrowUpRight
-              className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
-              aria-hidden="true"
-            />
-          </a>
-        </div>
-      </div>
+          Read more <ChevronDown className="size-4" aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Email -- */
+
+/**
+ * An email address that, when it must wrap, breaks cleanly before "@" and
+ * before the final ".com" — never mid-word.
+ */
+export function Email({ address }: { address: string }) {
+  const [local, domain = ""] = address.split("@");
+  const dot = domain.lastIndexOf(".");
+  return (
+    <span className="[overflow-wrap:normal] [word-break:normal]">
+      {local}
+      <wbr />@{dot > 0 ? domain.slice(0, dot) : domain}
+      {dot > 0 ? (
+        <>
+          <wbr />
+          {domain.slice(dot)}
+        </>
+      ) : null}
+    </span>
   );
 }
 

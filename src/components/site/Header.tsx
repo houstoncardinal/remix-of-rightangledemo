@@ -1,13 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, ChevronDown, Phone, Search, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Mail,
+  Phone,
+  Search,
+  X,
+} from "lucide-react";
 
 import {
   CAREERS_URL,
   EMERGENCY_PHONE,
   EMERGENCY_TEL,
   SERVICE_REQUEST_URL,
-  CONTACT_EMAIL,
+  INFO_EMAIL,
   OFFICE_PHONE,
   OFFICE_TEL,
   divisions,
@@ -16,15 +26,13 @@ import {
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { markets } from "@/data/markets";
-import {
-  CAPABILITY_STATEMENT_URL,
-  capabilityStatement,
-  companyInfo,
-  coreCapabilities,
-} from "@/data/company";
+import { capabilityStatement, companyInfo, coreCapabilities } from "@/data/company";
 import { pillars } from "./pillars";
 import { BandIcon } from "./Landing";
+import { AccessibilityButton, AccessibilityPanel } from "./AccessibilityPanel";
 import { EmergencyBanner } from "./Shared";
+import { getPublicSettings } from "@/lib/admin-api";
+import { useQuery } from "@tanstack/react-query";
 
 const navLinkClass =
   "relative py-2 font-display text-[0.9rem] font-semibold tracking-[0.06em] text-foreground uppercase transition-colors hover:text-brand after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand after:transition-transform after:duration-300 hover:after:scale-x-100";
@@ -129,14 +137,16 @@ export function Header() {
       <header
         ref={headerRef}
         className={cn(
-          "sticky top-0 z-50 border-b bg-card/95 backdrop-blur-md transition-shadow duration-300 supports-[backdrop-filter]:bg-card/90",
+          "sticky top-0 z-50 border-b bg-white transition-shadow duration-300",
           scrolled ? "border-border shadow-header" : "border-transparent",
         )}
       >
         <EmergencyBanner />
+        <AccessibilityPanel />
+        <AnnouncementBar />
         <div
           className={cn(
-            "site-container grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 transition-[height] duration-300 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-8",
+            "header-main site-container grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 transition-[height] duration-300 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-8",
             scrolled ? "h-[4.25rem] lg:h-[4.75rem]" : "h-[4.75rem] lg:h-[5.75rem]",
           )}
         >
@@ -166,6 +176,7 @@ export function Header() {
               active={aboutActive}
               onToggle={() => setOpenMenu((current) => (current === "about" ? null : "about"))}
               hover={hover("about")}
+              onClose={() => setOpenMenu(null)}
             >
               <MegaPanel
                 feature={
@@ -174,7 +185,7 @@ export function Header() {
                     title={capabilityStatement.motto.join(" ")}
                     links={[
                       { to: "/contact", label: "Contact our team" },
-                      { href: CAPABILITY_STATEMENT_URL, label: "Capability statement (PDF)" },
+                      { to: "/why-choose-us", label: "Why choose RAS" },
                     ]}
                   />
                 }
@@ -228,6 +239,7 @@ export function Header() {
                 setOpenMenu((current) => (current === "divisions" ? null : "divisions"))
               }
               hover={hover("divisions")}
+              onClose={() => setOpenMenu(null)}
             >
               <MegaPanel
                 feature={
@@ -282,6 +294,7 @@ export function Header() {
               active={pathname.startsWith("/markets")}
               onToggle={() => setOpenMenu((current) => (current === "markets" ? null : "markets"))}
               hover={hover("markets")}
+              onClose={() => setOpenMenu(null)}
             >
               <MegaPanel
                 feature={
@@ -328,11 +341,12 @@ export function Header() {
                 setOpenMenu((current) => (current === "capabilities" ? null : "capabilities"))
               }
               hover={hover("capabilities")}
+              onClose={() => setOpenMenu(null)}
             >
               <MegaPanel
                 feature={
                   <MegaFeature
-                    eyebrow="Capability statement"
+                    eyebrow="Government contracting"
                     title="Contract-ready."
                     facts={[
                       { label: "UEI", value: companyInfo.uei },
@@ -342,7 +356,7 @@ export function Header() {
                     ]}
                     links={[
                       { to: "/capabilities", label: "Capabilities overview" },
-                      { href: CAPABILITY_STATEMENT_URL, label: "Download statement (PDF)" },
+                      { to: "/markets/federal-defense", label: "Government & defense" },
                     ]}
                   />
                 }
@@ -378,10 +392,10 @@ export function Header() {
             </Link>
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-5 lg:flex">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <Link
               to="/why-choose-us"
-              className="hidden border-l-2 border-brand/70 py-1 pl-5 font-display text-[0.78rem] font-semibold uppercase leading-[1.3] tracking-[0.06em] text-foreground transition-colors hover:text-brand xl:block"
+              className="mr-3 hidden border-l-2 border-brand/70 py-1 pl-5 font-display text-[0.78rem] font-semibold uppercase leading-[1.3] tracking-[0.06em] text-foreground transition-colors hover:text-brand 2xl:block"
             >
               People.
               <br />
@@ -397,9 +411,23 @@ export function Header() {
             >
               <Search className="size-[1.35rem]" strokeWidth={2.2} aria-hidden="true" />
             </button>
+            <AccessibilityButton className="size-11 rounded-full text-foreground transition-colors hover:bg-mist-soft hover:text-brand" />
+            <a
+              href={SERVICE_REQUEST_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="group ml-2 hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground shadow-[0_10px_24px_-14px_var(--brand)] transition-colors hover:bg-primary-hover xl:inline-flex"
+            >
+              Request Service
+              <ArrowUpRight
+                className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
+                aria-hidden="true"
+              />
+            </a>
           </div>
 
-          <div className="flex items-center gap-1 lg:hidden">
+          <div className="flex items-center gap-0.5 lg:hidden">
+            <AccessibilityButton className="size-11 rounded-full text-brand-ink transition-colors hover:bg-mist-soft" />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -447,241 +475,314 @@ export function Header() {
   );
 }
 
-type MobileGroup = "about" | "divisions" | "markets" | "capabilities";
+type MobileGroup = "divisions" | "markets" | "capabilities";
 
 /**
- * Full-height, single-column mobile navigation: expandable groups for About,
- * Divisions and Markets, direct links, and a contact block pinned to the end.
+ * Full-screen mobile navigation that always fits the viewport (no scrolling):
+ * a primary panel of large rows, drill-down panels for Divisions, Markets and
+ * Capabilities, and the two key actions pinned to the bottom.
  */
 function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => void }) {
-  const initial: MobileGroup | null = pathname.startsWith("/divisions/")
-    ? "divisions"
-    : pathname.startsWith("/capabilities/")
-      ? "capabilities"
-      : pathname.startsWith("/markets/")
-        ? "markets"
-        : pathname === "/about-us" || pathname === "/why-choose-us"
-          ? "about"
-          : null;
-  const [group, setGroup] = useState<MobileGroup | null>(initial);
-  const toggle = (id: MobileGroup) => setGroup((current) => (current === id ? null : id));
+  const [group, setGroup] = useState<MobileGroup | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  const rowClass =
-    "flex w-full items-center justify-between gap-4 py-[1.05rem] text-left font-display text-[1.2rem] font-semibold uppercase tracking-[0.06em] text-brand-ink transition-colors";
-  const subLinkClass =
-    "flex items-center gap-4 py-3 text-[0.98rem] font-medium text-foreground/80 transition-colors hover:text-brand";
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
 
-  const groups: {
-    id: MobileGroup;
-    label: string;
-    links: { to: SitePath; label: string; meta?: string; icon?: string; image?: string }[];
-    all: { to: SitePath; label: string };
-  }[] = [
+  const groups: Record<
+    MobileGroup,
     {
-      id: "about",
-      label: "About",
-      links: [
-        { to: "/about-us", label: "Who We Are", meta: "Who we are, values & leadership" },
-        { to: "/why-choose-us", label: "Why Choose Us", meta: "Coverage, safety & testimonials" },
-      ],
-      all: { to: "/contact", label: "Contact our team" },
-    },
-    {
-      id: "divisions",
+      label: string;
+      links: { to: SitePath; label: string; meta?: string; icon?: string; image?: string }[];
+      all: { to: SitePath; label: string };
+    }
+  > = {
+    divisions: {
       label: "Divisions",
       links: divisions.map((division) => ({
         to: division.path,
         label: division.title,
+        meta: division.lines.join(" "),
         icon: division.icon.dark,
       })),
       all: { to: "/divisions", label: "All divisions" },
     },
-    {
-      id: "markets",
+    markets: {
       label: "Markets",
       links: markets.map((market) => ({
         to: market.path,
         label: market.title,
+        meta: market.tagline,
         image: market.image,
       })),
       all: { to: "/markets", label: "All markets" },
     },
-    {
-      id: "capabilities",
+    capabilities: {
       label: "Capabilities",
       links: coreCapabilities.map((capability) => ({
         to: capability.path,
         label: capability.title,
-        meta: capability.summary,
       })),
-      all: { to: "/capabilities", label: "All capabilities & statement" },
+      all: { to: "/capabilities", label: "All capabilities" },
     },
+  };
+
+  const primary: (
+    | { kind: "group"; id: MobileGroup; label: string; active: boolean }
+    | { kind: "link"; to: SitePath; label: string }
+    | { kind: "external"; href: string; label: string }
+  )[] = [
+    { kind: "link", to: "/about-us", label: "About Us" },
+    {
+      kind: "group",
+      id: "divisions",
+      label: "Divisions",
+      active: pathname.startsWith("/divisions"),
+    },
+    { kind: "group", id: "markets", label: "Markets", active: pathname.startsWith("/markets") },
+    {
+      kind: "group",
+      id: "capabilities",
+      label: "Capabilities",
+      active: pathname.startsWith("/capabilities"),
+    },
+    { kind: "link", to: "/why-choose-us", label: "Why Choose Us" },
+    { kind: "external", href: CAREERS_URL, label: "Careers" },
+    { kind: "link", to: "/contact", label: "Contact" },
   ];
+
+  const rowClass =
+    "group flex h-full min-h-11 w-full items-center gap-4 text-left font-display text-[clamp(1.15rem,4.6vw,1.45rem)] font-semibold uppercase tracking-[0.05em] text-brand-ink transition-colors active:text-brand";
+  const current = group ? groups[group] : null;
 
   return (
     <div
       id="mobile-nav"
-      className="fixed inset-x-0 bottom-0 top-[var(--header-h,7.5rem)] z-40 flex flex-col overflow-y-auto overscroll-contain bg-card animate-in fade-in slide-in-from-top-2 duration-200 lg:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site navigation"
+      className="fixed inset-0 z-[80] flex h-[100dvh] flex-col bg-white animate-in fade-in duration-200 lg:hidden"
     >
-      <nav aria-label="Mobile navigation" className="site-container flex-1 pb-8 pt-2">
-        <ul className="divide-y divide-border border-b border-border">
-          {groups.map((item) => {
-            const open = group === item.id;
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={cn(rowClass, open && "text-brand")}
-                  aria-expanded={open}
-                  aria-controls={`mobile-${item.id}`}
-                  onClick={() => toggle(item.id)}
-                >
-                  {item.label}
-                  <ChevronDown
-                    className={cn(
-                      "size-5 shrink-0 transition-transform duration-300",
-                      open && "rotate-180",
-                    )}
-                    aria-hidden="true"
-                  />
-                </button>
-                <div
-                  id={`mobile-${item.id}`}
-                  className={cn(
-                    "grid transition-[grid-template-rows] duration-300",
-                    open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                  )}
-                >
-                  <div className="overflow-hidden">
-                    <ul className="mb-4 border-l-2 border-brand/25 pl-4">
-                      {item.links.map((link) => {
-                        const current = pathname === link.to;
-                        return (
-                          <li key={link.to}>
-                            <Link
-                              to={link.to}
-                              onClick={onClose}
-                              className={cn(subLinkClass, current && "text-brand")}
-                              aria-current={current ? "page" : undefined}
-                            >
-                              {link.icon ? (
-                                <img
-                                  src={link.icon}
-                                  alt=""
-                                  width={36}
-                                  height={50}
-                                  className="h-6 w-[1.1rem] shrink-0 object-contain"
-                                />
-                              ) : null}
-                              {link.image ? (
-                                <img
-                                  src={link.image}
-                                  alt=""
-                                  className="size-9 shrink-0 rounded-sm object-cover"
-                                />
-                              ) : null}
-                              <span className="min-w-0 flex-1">
-                                <span className="block leading-snug">{link.label}</span>
-                                {link.meta ? (
-                                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                                    {link.meta}
-                                  </span>
-                                ) : null}
-                              </span>
-                              {current ? (
-                                <span
-                                  className="size-1.5 shrink-0 rounded-full bg-brand"
-                                  aria-hidden="true"
-                                />
-                              ) : null}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                      <li>
-                        <Link
-                          to={item.all.to}
-                          onClick={onClose}
-                          className="mt-1 inline-flex items-center gap-2 py-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand"
-                        >
-                          {item.all.label} <ArrowRight className="size-4" aria-hidden="true" />
-                        </Link>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-          <li>
-            <a href={CAREERS_URL} target="_blank" rel="noreferrer" className={rowClass}>
-              Careers
-              <ArrowUpRight className="size-5 shrink-0" aria-hidden="true" />
-            </a>
-          </li>
-          <li>
-            <Link
-              to="/contact"
-              onClick={onClose}
-              className={cn(rowClass, pathname === "/contact" && "text-brand")}
-            >
-              Contact
-              <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-            </Link>
-          </li>
-        </ul>
+      {/* Top row */}
+      <div className="site-container flex h-16 shrink-0 items-center justify-between border-b border-border">
+        <Link to="/" onClick={onClose} aria-label="Right Angle Solutions home">
+          <img
+            src="/brand/ras-logo.svg"
+            alt="RAS — Right Angle Solutions"
+            width={176}
+            height={87}
+            className="h-11 w-auto"
+          />
+        </Link>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close navigation"
+          className="grid size-11 place-items-center rounded-full border border-border text-brand-ink transition-colors hover:bg-mist-soft"
+        >
+          <X className="size-5" aria-hidden="true" />
+        </button>
+      </div>
 
-        <div className="mt-8">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-            Need help now?
-          </p>
-          <a
-            href={EMERGENCY_TEL}
-            className="mt-3 flex items-center justify-between rounded-sm bg-navy-deep px-5 py-4 text-on-dark"
+      {/* Panels */}
+      <nav
+        aria-label="Mobile navigation"
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
+        {current && group ? (
+          <div
+            key={group}
+            className="site-container flex h-full flex-col animate-in slide-in-from-right-6 fade-in duration-200"
           >
-            <span>
-              <span className="block font-display text-xs font-semibold uppercase tracking-[0.2em] text-mist">
-                24/7 Emergency
+            <div className="flex shrink-0 items-center justify-between gap-3 pb-1 pt-3">
+              <button
+                type="button"
+                onClick={() => setGroup(null)}
+                className="-ml-2 inline-flex min-h-11 items-center gap-1.5 px-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" /> Menu
+              </button>
+              <Link
+                to={current.all.to}
+                onClick={onClose}
+                className="inline-flex min-h-11 items-center gap-1.5 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
+              >
+                {current.all.label} <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="shrink-0 font-display text-[1.7rem] font-bold uppercase leading-none tracking-[0.02em] text-brand-ink">
+              {current.label}
+            </p>
+            <ul className="mt-3 flex min-h-0 flex-1 flex-col divide-y divide-border border-t border-border pb-3">
+              {current.links.map((link) => {
+                const active = pathname === link.to;
+                return (
+                  <li key={link.to} className="flex max-h-[5.25rem] min-h-11 flex-1">
+                    <Link
+                      to={link.to}
+                      onClick={onClose}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex w-full items-center gap-3.5 py-1.5 transition-colors active:bg-mist-soft/50",
+                        active ? "text-brand" : "text-brand-ink",
+                      )}
+                    >
+                      {link.icon ? (
+                        <img
+                          src={link.icon}
+                          alt=""
+                          width={36}
+                          height={50}
+                          className="h-7 w-6 shrink-0 object-contain"
+                        />
+                      ) : null}
+                      {link.image ? (
+                        <img
+                          src={link.image}
+                          alt=""
+                          className="size-10 shrink-0 rounded-sm object-cover"
+                        />
+                      ) : null}
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-[1.02rem] font-semibold uppercase leading-tight tracking-[0.03em]">
+                          {link.label}
+                        </span>
+                        {link.meta ? (
+                          <span className="mt-0.5 block truncate text-[0.8rem] text-muted-foreground">
+                            {link.meta}
+                          </span>
+                        ) : null}
+                      </span>
+                      <ArrowRight
+                        className={cn("size-4 shrink-0", active ? "text-brand" : "text-brand/40")}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : (
+          <div className="site-container flex h-full flex-col animate-in fade-in duration-200">
+            <ul className="flex min-h-0 flex-1 flex-col divide-y divide-border py-1">
+              {primary.map((item, index) => {
+                const number = (
+                  <span className="w-7 shrink-0 font-display text-xs font-semibold tabular-nums tracking-[0.1em] text-brand/50">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                );
+                const active =
+                  item.kind === "group"
+                    ? item.active
+                    : item.kind === "link" && pathname === item.to;
+                return (
+                  <li key={item.label} className="flex max-h-20 min-h-11 flex-1">
+                    {item.kind === "group" ? (
+                      <button
+                        type="button"
+                        onClick={() => setGroup(item.id)}
+                        className={cn(rowClass, active && "text-brand")}
+                      >
+                        {number}
+                        <span className="flex-1">{item.label}</span>
+                        <ChevronRight
+                          className="size-5 shrink-0 text-brand/60"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ) : item.kind === "link" ? (
+                      <Link
+                        to={item.to}
+                        onClick={onClose}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(rowClass, active && "text-brand")}
+                      >
+                        {number}
+                        <span className="flex-1">{item.label}</span>
+                        <ArrowRight className="size-5 shrink-0 text-brand/40" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <a href={item.href} target="_blank" rel="noreferrer" className={rowClass}>
+                        {number}
+                        <span className="flex-1">{item.label}</span>
+                        <ArrowUpRight
+                          className="size-5 shrink-0 text-brand/40"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {/* Brand card — only when the screen has room to spare. */}
+            <Link
+              to="/about-us"
+              onClick={onClose}
+              className="surface-dark relative isolate mb-4 mt-2 hidden shrink-0 overflow-hidden rounded-sm bg-navy-deep p-5 [@media(min-height:780px)]:block"
+            >
+              <img
+                src="/images/field/crew-briefing-sunrise.jpg"
+                alt=""
+                className="absolute inset-0 -z-10 size-full object-cover opacity-45"
+              />
+              <span
+                className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_30%,transparent)]"
+                aria-hidden="true"
+              />
+              <span className="block font-display text-xl font-semibold uppercase leading-tight text-on-dark">
+                People. Solutions.
+                <br />A stronger tomorrow.
               </span>
-              <span className="mt-0.5 block font-display text-2xl font-bold tracking-[0.02em]">
-                {EMERGENCY_PHONE}
+              <span className="mt-2 block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                17+ years · 20 states · 24/7/365
               </span>
-            </span>
-            <span className="grid size-11 place-items-center rounded-full bg-on-dark text-navy-deep">
-              <Phone className="size-5" aria-hidden="true" />
-            </span>
-          </a>
+            </Link>
+          </div>
+        )}
+      </nav>
+
+      {/* Actions */}
+      <div className="shrink-0 border-t border-border bg-background pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="site-container grid grid-cols-2 gap-2.5">
           <a
             href={SERVICE_REQUEST_URL}
             target="_blank"
             rel="noreferrer"
-            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-sm border border-brand-ink/80 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-on-dark"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-3 font-display text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-primary-foreground"
           >
-            Request Service <ArrowUpRight className="size-4" aria-hidden="true" />
+            Request Service <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
           </a>
-          <dl className="mt-6 grid gap-2 text-sm">
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-muted-foreground">Office</dt>
-              <dd>
-                <a href={OFFICE_TEL} className="font-semibold text-brand-ink">
-                  {OFFICE_PHONE}
-                </a>
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-muted-foreground">Email</dt>
-              <dd className="min-w-0 truncate">
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-brand-ink">
-                  {CONTACT_EMAIL}
-                </a>
-              </dd>
-            </div>
-          </dl>
+          <a
+            href={EMERGENCY_TEL}
+            className="flex min-h-12 flex-col items-center justify-center rounded-sm bg-safety-red px-3 text-white"
+          >
+            <span className="font-display text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/85">
+              24/7 Emergency
+            </span>
+            <span className="whitespace-nowrap font-display text-[0.98rem] font-bold leading-tight tracking-[0.03em]">
+              {EMERGENCY_PHONE}
+            </span>
+          </a>
         </div>
-      </nav>
-      <p className="border-t border-border bg-background py-4 text-center font-display text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-        People. Solutions. A stronger tomorrow.
-      </p>
+        <p className="site-container mt-2.5 flex items-center justify-between gap-3 text-[0.82rem] text-muted-foreground">
+          <a
+            href={OFFICE_TEL}
+            className="inline-flex min-h-8 items-center gap-1.5 font-semibold text-brand-ink"
+          >
+            <Phone className="size-3.5 text-brand" aria-hidden="true" /> Office {OFFICE_PHONE}
+          </a>
+          <a
+            href={`mailto:${INFO_EMAIL}`}
+            className="inline-flex min-h-8 items-center gap-1.5 font-semibold text-brand-ink"
+          >
+            <Mail className="size-3.5 text-brand" aria-hidden="true" /> Email us
+          </a>
+        </p>
+      </div>
     </div>
   );
 }
@@ -693,6 +794,7 @@ function NavDropdown({
   open,
   active,
   onToggle,
+  onClose,
   hover,
   children,
 }: {
@@ -702,6 +804,7 @@ function NavDropdown({
   open: boolean;
   active: boolean;
   onToggle: () => void;
+  onClose: () => void;
   hover: { onMouseEnter: () => void; onMouseLeave: () => void };
   children: ReactNode;
 }) {
@@ -730,6 +833,10 @@ function NavDropdown({
       {/* Full-width mega panel, anchored to the sticky header. */}
       <div
         id={`${id}-menu`}
+        // Any link chosen in the panel closes the menu at once.
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) onClose();
+        }}
         className={cn(
           "absolute inset-x-0 top-full transition-[opacity,transform,visibility] duration-200",
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
@@ -745,7 +852,7 @@ function NavDropdown({
 
 function MegaPanel({ children, feature }: { children: ReactNode; feature: ReactNode }) {
   return (
-    <div className="site-container grid grid-cols-[minmax(0,1fr)_19rem] gap-10 py-8 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-14">
+    <div className="site-container grid grid-cols-[minmax(0,1fr)_19rem] gap-8 py-8 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-14">
       <div>{children}</div>
       {feature}
     </div>
@@ -781,7 +888,7 @@ function MegaFeature({
         <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-sm bg-on-dark/15">
           {facts.map((fact) => (
             <div key={fact.label} className="bg-navy-deep px-3 py-2">
-              <dt className="font-display text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-mist">
+              <dt className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
                 {fact.label}
               </dt>
               <dd className="break-all font-display text-[0.85rem] font-bold tracking-[0.04em] text-on-dark">
@@ -820,9 +927,9 @@ function MegaFeature({
       </ul>
       <a
         href={EMERGENCY_TEL}
-        className="mt-4 flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-[0.16em] text-on-dark-muted hover:text-on-dark"
+        className="mt-4 inline-flex items-center gap-2 rounded-sm bg-safety-red px-3 py-2 font-display text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-safety-red-hover"
       >
-        <Phone className="size-3.5 text-mist" aria-hidden="true" /> 24/7 Emergency {EMERGENCY_PHONE}
+        <Phone className="size-3.5" aria-hidden="true" /> 24/7 Emergency {EMERGENCY_PHONE}
       </a>
     </div>
   );
@@ -965,6 +1072,70 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Site-wide announcement, managed in /admin › Website. Dismissal is remembered
+ * per message for the browser session.
+ */
+function AnnouncementBar() {
+  const { data } = useQuery({
+    queryKey: ["public-settings"],
+    queryFn: () => getPublicSettings(),
+    staleTime: 60_000,
+  });
+  const announcement = data?.announcement;
+  const key = announcement ? `ras-announcement:${announcement.text}` : "";
+  const [dismissed, setDismissed] = useState(true);
+  useEffect(() => {
+    if (!key) return;
+    try {
+      setDismissed(sessionStorage.getItem(key) === "1");
+    } catch {
+      setDismissed(false);
+    }
+  }, [key]);
+
+  if (!announcement?.enabled || !announcement.text || dismissed) return null;
+  const external = announcement.linkUrl.startsWith("http");
+  return (
+    <div
+      className={cn(
+        "relative z-[55] text-sm",
+        announcement.tone === "alert" ? "bg-red-700 text-white" : "bg-mist text-navy-deep",
+      )}
+      role="region"
+      aria-label="Announcement"
+    >
+      <div className="site-container flex min-h-10 items-center justify-center gap-3 py-2 pr-8 text-center">
+        <span className="font-semibold">{announcement.text}</span>
+        {announcement.linkLabel && announcement.linkUrl ? (
+          <a
+            href={announcement.linkUrl}
+            {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+            className="shrink-0 font-display font-semibold uppercase tracking-[0.1em] underline underline-offset-2"
+          >
+            {announcement.linkLabel} →
+          </a>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          setDismissed(true);
+          try {
+            sessionStorage.setItem(key, "1");
+          } catch {
+            /* storage unavailable — dismiss for this page view only */
+          }
+        }}
+        className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full hover:bg-black/10"
+        aria-label="Dismiss announcement"
+      >
+        <X className="size-4" aria-hidden="true" />
+      </button>
     </div>
   );
 }

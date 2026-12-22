@@ -8,9 +8,8 @@ import { faqPage, marketService, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
 const market = getMarket("commercial-industrial");
-const divisionTitles = divisions
-  .filter((d) => market.divisions.includes(d.path))
-  .map((d) => d.title);
+// Every market is served by all six divisions.
+const divisionTitles = divisions.map((d) => d.title);
 const description = market.metaDescription;
 
 export const Route = createFileRoute("/markets/commercial-industrial")({

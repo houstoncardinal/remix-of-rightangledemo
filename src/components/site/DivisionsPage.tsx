@@ -217,7 +217,7 @@ export function DivisionsPage() {
           key: market.path,
           title: market.title,
           tagline: market.tagline,
-          description: `${market.divisions.length} divisions · ${market.description}`,
+          description: market.description,
           image: market.card.image.src,
           imageAlt: market.card.image.alt,
           to: market.path,

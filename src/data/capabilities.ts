@@ -82,7 +82,8 @@ export type Capability = {
   metaTitle: string;
   metaDescription: string;
   images: { hero: CapabilityImage; gallery: [CapabilityImage, CapabilityImage] };
-  overview: { title: string; paragraphs: string[] };
+  /** "How RAS delivers it": a headline, one-sentence lead and 3–4 proof points. */
+  overview: { title: string; lead: string; points: { label: string; text: string }[] };
   /** What's included — six scope areas. */
   scope: { title: string; text: string; icon: LucideIcon }[];
   /** Understand the mission → Remove obstacles → Execute with precision → Deliver results. */
@@ -134,10 +135,20 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "The team that keeps your facility mission-ready.",
-      paragraphs: [
-        "Facility support is the everyday work that decides whether an operation runs or stalls: keeping building systems online, repairing what breaks, renovating spaces as needs change, and sustaining assets over their full life. RAS delivers that work as a single, accountable partner—self-performing across the trades and coordinating everything else under one contract.",
-        "Our teams support facilities where the operation cannot stop. For more than 13 years RAS has supported facility operations, infrastructure management, and special projects at one of the country’s best-known theme park resorts, and we run nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer.",
-        "Every engagement is built around your mission. We learn how the facility operates, what it cannot afford to lose, and where it underperforms—then plan support that protects operations, people, and budgets.",
+      lead: "The everyday work that decides whether an operation runs or stalls—operations, repairs, renovations and sustainment from one accountable partner.",
+      points: [
+        {
+          label: "Self-performed",
+          text: "Our own crews keep building systems online, repair what breaks and renovate as needs change.",
+        },
+        {
+          label: "One contract",
+          text: "Every trade we don’t self-perform is coordinated under the same contract—no handoffs, no gaps.",
+        },
+        {
+          label: "Proven where it can’t stop",
+          text: "13+ years supporting a major theme park resort; nationwide programs for a global food & beverage manufacturer.",
+        },
       ],
     },
     scope: [
@@ -254,10 +265,20 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "Construction that respects the operation around it.",
-      paragraphs: [
-        "Most construction happens on empty sites. Much of ours happens inside facilities that have to keep producing, shipping, and serving people while we build. RAS plans every project around that reality—sequencing work, protecting occupants, and coordinating trades so the operation never becomes collateral damage.",
-        "We deliver commercial and institutional construction, design-build projects, and tenant improvements from entitlement, engineering, and permitting through construction and closeout. Our past performance includes design-build facility improvements, tenant improvements, and construction management services for an aerospace manufacturer, and nationwide construction services within our multi-site manufacturing programs.",
-        "Design-build puts design and construction under one contract, so decisions are made faster and accountability is never split. When a project needs specialty scopes—civil work, certified welding, structural erection—our other divisions are already on the team.",
+      lead: "Commercial, institutional, design-build and tenant-improvement work—planned for facilities that keep producing, shipping and serving people while we build.",
+      points: [
+        {
+          label: "Built around live sites",
+          text: "Work is sequenced, occupants protected and trades coordinated so the operation never becomes collateral damage.",
+        },
+        {
+          label: "Permit to closeout",
+          text: "Entitlement, engineering and permitting through construction and closeout—including design-build work for an aerospace manufacturer.",
+        },
+        {
+          label: "One contract",
+          text: "Design-build puts design and construction under one contract: faster decisions, accountability never split.",
+        },
       ],
     },
     scope: [
@@ -368,10 +389,20 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "The work beneath every facility.",
-      paragraphs: [
-        "Every building, parking area, and installation depends on what lies underneath it: graded and compacted ground, drainage that works, and utilities that reach where they need to go. RAS delivers that civil and utility work with its own crews and equipment—so the people moving dirt answer to the same team that is accountable for the finished project.",
-        "Our civil scope runs from site preparation, excavation, earthwork, and grading to utility systems and underground utilities, along with paving, streets, and parking. RAS is registered under NAICS 237990 (Other Heavy & Civil Engineering Construction) and 237310 (Highway, Street & Bridge Construction).",
-        "Civil work rarely happens on a blank site. We plan excavation around live utilities, active traffic, and operating facilities—with confined space–qualified crews for vaults and underground systems and a safety plan built before the first bucket of soil moves.",
+      lead: "Site preparation, earthwork, grading, utilities and paving—delivered by RAS crews and equipment, accountable for the finished project.",
+      points: [
+        {
+          label: "Own crews & equipment",
+          text: "The people moving dirt answer to the same team that is accountable for the result.",
+        },
+        {
+          label: "Full civil scope",
+          text: "Excavation, earthwork and grading through underground utilities, paving, streets and parking.",
+        },
+        {
+          label: "Planned for live sites",
+          text: "Work is planned around live utilities, active traffic and operating facilities, with confined space–qualified crews.",
+        },
       ],
     },
     scope: [
@@ -490,11 +521,24 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "Stormwater and water systems that perform when it rains.",
-      paragraphs: [
-        "Drainage, stormwater networks, pump stations, and pipelines are invisible until they fail—then they flood buildings, shut down operations, and trigger regulatory exposure. RAS keeps them working, from routine inspection and cleaning to repair, rehabilitation, and compliance.",
-        "We delivered a stormwater infrastructure program for a federal military installation, including asset inventory, master planning, and design, and we support water systems at a major theme park resort. Our crews use CCTV pipeline inspection and hydro-jetting to find and resolve problems before they escalate, and repair PVC, ABS, steel, stainless steel, transite, and cast-iron pipe with pipe fitting, welding, epoxy coatings, and slip lining (CIPP).",
-        "Wastewater and water reuse get the same attention. RAS builds, maintains, and repairs water and sewer lines, lift stations, and treatment-plant structures, helps facilities manage industrial wastewater discharge, and puts water reuse, recycling, and conservation to work—so less water is drawn, and less is wasted.",
-        "Compliance is part of the work, not an afterthought. RAS helps facilities meet Clean Water Act and NPDES stormwater requirements (SWPPP), fats, oil and grease (FOG) programs, industrial discharge limits, and local permits—as an EPA-registered contractor (EPA ID CAR000276337).",
+      lead: "Drainage, stormwater networks, pump stations, pipelines and treatment structures—kept working before a failure floods a building or triggers regulatory exposure.",
+      points: [
+        {
+          label: "Find it early",
+          text: "CCTV pipeline inspection and hydro-jetting resolve problems before they escalate.",
+        },
+        {
+          label: "Repair any pipe",
+          text: "PVC, ABS, steel, stainless, transite and cast iron—fitting, welding, epoxy coatings and CIPP slip lining.",
+        },
+        {
+          label: "Stay compliant",
+          text: "Clean Water Act, NPDES/SWPPP, FOG and industrial discharge programs—from an EPA-registered contractor.",
+        },
+        {
+          label: "Proven at scale",
+          text: "A stormwater infrastructure program for a federal military installation; water systems at a major theme park resort.",
+        },
       ],
     },
     scope: [
@@ -610,10 +654,20 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "When something fails, one call does the rest.",
-      paragraphs: [
-        "A burst line, a flooded building, a spill, a collapsed drain—failures do not wait for business hours, and every hour of downtime costs. RAS provides 24/7/365 emergency response for disaster recovery and infrastructure failure, so you are never left searching for help in the middle of an event.",
-        `One call to ${EMERGENCY_PHONE} mobilizes labor, equipment, and resources. Our crews hold 40-hour HAZWOPER certification and FEMA incident management training, are confined space qualified, and arrive with vacuum trucks and response equipment to stabilize the situation, protect people and property, and restore operations.`,
-        "Because the same team that responds also maintains and builds, recovery doesn’t stop at the emergency. We document what happened, repair the root cause, and help you reduce the risk of it happening again.",
+      lead: `24/7/365 response for disaster recovery and infrastructure failure—one call to ${EMERGENCY_PHONE} mobilizes labor, equipment and resources.`,
+      points: [
+        {
+          label: "Certified crews",
+          text: "40-hour HAZWOPER, FEMA incident management trained and confined space qualified.",
+        },
+        {
+          label: "Equipped to stabilize",
+          text: "Vacuum trucks and response equipment to protect people and property and restore operations.",
+        },
+        {
+          label: "Beyond the event",
+          text: "The team that responds also repairs the root cause—and helps keep it from happening again.",
+        },
       ],
     },
     scope: [
@@ -736,10 +790,20 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "Maintenance that prevents the emergency.",
-      paragraphs: [
-        "The cheapest failure is the one that never happens. RAS operations and maintenance programs combine preventive maintenance—scheduled, documented, and tied to the equipment that matters most—with reactive maintenance crews who restore service fast when something does break.",
-        "Our technicians maintain the systems facilities run on: plumbing, electrical, mechanical (HVAC), pumps, fire and life-safety systems, roofing, doors, and dock equipment. We build each program around your site, your budget, and your operational requirements, and work to manufacturer and industry standards.",
-        "O&M is where long relationships are earned. Our maintenance work spans more than 13 years at a major theme park resort and nationwide maintenance programs for a global food and beverage manufacturer—and the maintenance data we collect feeds lifecycle and capital planning that keeps budgets ahead of failures.",
+      lead: "Preventive maintenance tied to the equipment that matters most, with reactive crews who restore service fast when something breaks.",
+      points: [
+        {
+          label: "Every core system",
+          text: "Plumbing, electrical, HVAC, pumps, fire and life-safety, roofing, doors and dock equipment.",
+        },
+        {
+          label: "Built to your site",
+          text: "Programs sized to your site, budget and operating requirements—to manufacturer and industry standards.",
+        },
+        {
+          label: "Long-term programs",
+          text: "13+ years at a major theme park resort; nationwide programs for a global food & beverage manufacturer.",
+        },
       ],
     },
     scope: [
@@ -855,10 +919,20 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "Built to deploy—not just to show up.",
-      paragraphs: [
-        "Some missions happen far from a supply house: remote sites, contingency operations, expeditionary requirements, and work outside the continental United States (OCONUS). RAS is structured to rapidly assess complex challenges, mobilize resources, and execute in exactly those conditions.",
-        "Expeditionary support starts long before arrival. We plan personnel, credentials, equipment, logistics, and site access up front, then deploy a self-sufficient team under a single point of accountability from mobilization to demobilization. Our people are trained in OSHA 10/30 and HAZWOPER 40, and our team includes TWIC credential holders.",
-        "For federal customers, RAS is contract-ready: active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), PIEE and SPRS registered, CMMC Level 1 with NIST 800-171 compliance planning, and registered under NAICS 561990 (All Other Support Services).",
+      lead: "Remote, contingency, expeditionary and OCONUS missions—assessed fast, mobilized fully and executed under one point of accountability.",
+      points: [
+        {
+          label: "Planned before arrival",
+          text: "Personnel, credentials, equipment, logistics and site access are planned up front.",
+        },
+        {
+          label: "Self-sufficient teams",
+          text: "OSHA 10/30 and HAZWOPER 40 trained, with TWIC credential holders—from mobilization to demobilization.",
+        },
+        {
+          label: "Contract-ready",
+          text: "Active SAM (UEI TZGZZKMX8T44, CAGE 6BTA7), PIEE and SPRS registered, CMMC Level 1.",
+        },
       ],
     },
     scope: [
@@ -967,10 +1041,20 @@ export const capabilities: Capability[] = [
     },
     overview: {
       title: "Large programs fail in the gaps. We close them.",
-      paragraphs: [
-        "Multi-site programs break down between sites, between stakeholders, and between the budget and the field. RAS program and project management closes those gaps: one team that plans the program, coordinates every stakeholder, and controls schedule and budget from kickoff through closeout.",
-        "Our record includes nationwide multi-site programs for a global food and beverage manufacturer, a design-build EV charging infrastructure program across multiple manufacturing sites, a stormwater infrastructure program for a federal military installation, and construction management for an aerospace manufacturer.",
-        "Because RAS also executes the work, our plans are grounded in what it really takes in the field. Leadership gets clear, executive-level reporting; site teams get a plan they can build.",
+      lead: "One team that plans the program, coordinates every stakeholder and controls schedule and budget from kickoff through closeout.",
+      points: [
+        {
+          label: "Multi-site record",
+          text: "Nationwide programs for a global food & beverage manufacturer and a multi-site EV charging program.",
+        },
+        {
+          label: "Grounded in the field",
+          text: "RAS also executes the work, so every plan reflects what it really takes on site.",
+        },
+        {
+          label: "Executive reporting",
+          text: "Leadership gets clear, executive-level reporting; site teams get a plan they can build.",
+        },
       ],
     },
     scope: [

@@ -4,7 +4,6 @@ import {
   Award,
   BadgeCheck,
   Car,
-  Check,
   Clock3,
   Droplets,
   EvCharger,
@@ -29,7 +28,7 @@ import {
 import { companyInfo, getPastPerformance, governmentRegistrations } from "@/data/company";
 import { industries } from "@/data/content";
 import { marketFaqs } from "@/data/faqs";
-import { SAFETY_CREDENTIALS, markets, type Market } from "@/data/markets";
+import { markets, type Market } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions, registrations } from "@/data/site";
 import { projectDetails, projectLink } from "@/data/panels";
 import { cn } from "@/lib/utils";
@@ -76,7 +75,7 @@ const marketStats: Record<string, BandStat[]> = {
     },
     { icon: Shovel, value: "Civil", label: "& Utility", caption: "Site work to underground" },
     { icon: Clock3, value: "24/7/365", caption: "Infrastructure failure response" },
-    { icon: Layers, value: "3", label: "Divisions", caption: "One accountable partner" },
+    { icon: Layers, value: "6", label: "Divisions", caption: "One accountable partner" },
   ],
   sustainability: [
     { icon: Droplets, value: "Water", label: "Reuse", caption: "Recycling & conservation" },
@@ -92,9 +91,9 @@ export const marketIcon = (path: string) =>
   MARKET_ICONS[markets.findIndex((item) => item.path === path)] ?? Factory;
 
 export function MarketPage({ market }: { market: Market }) {
-  const marketDivisions = market.divisions
-    .map((path) => divisions.find((division) => division.path === path))
-    .filter((division): division is (typeof divisions)[number] => Boolean(division));
+  // Every market is served by all six divisions — no division is paired with
+  // a market unless the owner explicitly asks for it.
+  const marketDivisions = divisions;
   const faqs = marketFaqs(
     market,
     marketDivisions.map((division) => division.title),
@@ -103,7 +102,7 @@ export function MarketPage({ market }: { market: Market }) {
   const number = markets.findIndex((item) => item.path === market.path) + 1;
 
   // Flow for a buyer: what this market needs → who delivers it → proof →
-  // numbers → why each division fits → who we serve → answers → act → explore.
+  // numbers → registrations (federal) → who we serve → answers → act → explore.
   return (
     <div className="compact-sections">
       <LandingHero
@@ -132,7 +131,7 @@ export function MarketPage({ market }: { market: Market }) {
           { id: "overview", label: "Overview" },
           { id: "divisions", label: "Divisions" },
           { id: "proven-results", label: "Results" },
-          { id: "evidence", label: "Why RAS" },
+          ...(market.showRegistrations ? [{ id: "registrations", label: "Registrations" }] : []),
           { id: "sectors", label: "Sectors" },
           { id: "faq", label: "FAQ" },
         ]}
@@ -209,17 +208,13 @@ export function MarketPage({ market }: { market: Market }) {
         id="divisions"
         eyebrow={market.tagline}
         title="The divisions behind it."
-        lead={`${marketDivisions.length} of our six divisions deliver for ${market.title.toLowerCase()} clients—through one accountable partner.`}
+        lead={`All six divisions deliver for ${market.title.toLowerCase()} clients—through one accountable partner.`}
         items={marketDivisions.map((division) => {
           const Icon = pillarIcons[division.slug]!;
           return {
             key: division.path,
             title: division.title,
-            // Safety is presented as the services clients hire it for.
-            lines:
-              division.slug === "safety"
-                ? (["Rescue standby, audits,", "training & 24/7 response."] as [string, string])
-                : division.lines,
+            lines: division.lines,
             icon: <Icon className="size-14" />,
             to: division.path,
           };
@@ -248,44 +243,20 @@ export function MarketPage({ market }: { market: Market }) {
 
       <StatBand label={`${market.title} by the numbers`} stats={marketStats[market.slug] ?? []} />
 
-      {/* 4. Why each division fits */}
-      <section id="evidence" aria-labelledby="evidence-title" className="scroll-mt-28 bg-tint">
-        <div className="site-container py-11 sm:py-12 lg:py-16">
-          <BandHeading
-            id="evidence-title"
-            eyebrow="The evidence"
-            title="Why each division fits."
-            lead={`What each division does for ${market.title.toLowerCase()} clients, what it delivers, and the proof behind it.`}
-          />
-          <ul
-            className={cn(
-              "mt-8 grid gap-4 md:grid-cols-2 lg:mt-10 lg:gap-5",
-              marketDivisions.length === 3 && "lg:grid-cols-3",
-              marketDivisions.length === 5 && "lg:grid-cols-6",
-            )}
-          >
-            {marketDivisions.map((division, index) => {
-              const evidence = market.evidence[division.path];
-              const count = marketDivisions.length;
-              return (
-                <Reveal
-                  as="li"
-                  key={division.path}
-                  delay={index * 70}
-                  className={cn(
-                    "h-full min-w-0",
-                    // Five divisions: two across, then three across.
-                    count === 5 && (index < 2 ? "lg:col-span-3" : "lg:col-span-2"),
-                    count % 2 === 1 && index === count - 1 && count !== 3 && "md:col-span-2",
-                  )}
-                >
-                  <FitCard division={division} evidence={evidence} marketTitle={market.title} />
-                </Reveal>
-              );
-            })}
-          </ul>
-
-          {market.showRegistrations ? (
+      {/* 4. Federal registrations (government markets) */}
+      {market.showRegistrations ? (
+        <section
+          id="registrations"
+          aria-labelledby="registrations-title"
+          className="scroll-mt-28 bg-tint"
+        >
+          <div className="site-container py-10 sm:py-12 lg:py-14">
+            <BandHeading
+              id="registrations-title"
+              eyebrow="Federal registrations"
+              title="Contract-ready."
+              lead="The registrations contracting officers and prime contractors look for—active and verifiable."
+            />
             <Reveal className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
               {[
                 { label: "UEI", value: companyInfo.uei },
@@ -298,7 +269,14 @@ export function MarketPage({ market }: { market: Market }) {
               ]
                 .slice(0, 8)
                 .map((item) => (
-                  <div key={item.label} className="bg-white px-6 py-5">
+                  <div
+                    key={item.label}
+                    className={cn(
+                      "bg-white px-5 py-4 sm:px-6",
+                      // Last short cell fills its row so the grid has no gaps.
+                      item.label === "Classification" && "sm:col-span-2",
+                    )}
+                  >
                     <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                       {item.label}
                     </p>
@@ -307,7 +285,7 @@ export function MarketPage({ market }: { market: Market }) {
                     </p>
                   </div>
                 ))}
-              <div className="bg-white px-6 py-5 sm:col-span-2 lg:col-span-2">
+              <div className="bg-white px-5 py-4 sm:col-span-2 sm:px-6 lg:col-span-4">
                 <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Government registrations
                 </p>
@@ -316,9 +294,9 @@ export function MarketPage({ market }: { market: Market }) {
                 </p>
               </div>
             </Reveal>
-          ) : null}
-        </div>
-      </section>
+          </div>
+        </section>
+      ) : null}
 
       {/* 5. Who we serve */}
       <PillarBand
@@ -366,7 +344,7 @@ export function MarketPage({ market }: { market: Market }) {
       <PartnerBand
         eyebrow="One accountable partner"
         title="Let’s talk about your operation."
-        text={`From planning to emergency response, RAS brings ${marketDivisions.length} divisions to every ${market.title.toLowerCase()} engagement.`}
+        text={`From planning to emergency response, RAS brings all six divisions to every ${market.title.toLowerCase()} engagement.`}
         primary={{ label: "Contact our team", to: "/contact" }}
         promises={actionPromises}
         image={market.image}
@@ -385,131 +363,6 @@ export function MarketPage({ market }: { market: Market }) {
           icon: marketIcon(item.path),
         }))}
       />
-    </div>
-  );
-}
-
-/**
- * One division's case for a market: what it does here, what it delivers,
- * and the proof behind it (past performance, registrations or credentials).
- */
-function FitCard({
-  division,
-  evidence,
-  marketTitle,
-}: {
-  division: (typeof divisions)[number];
-  evidence: Market["evidence"][keyof Market["evidence"]];
-  marketTitle: string;
-}) {
-  const safety = division.slug === "safety";
-  const headingId = `fit-${division.slug}`;
-  return (
-    <article
-      aria-labelledby={headingId}
-      className="flex h-full flex-col rounded-lg border border-border bg-white shadow-[0_18px_40px_-34px_rgb(15_24_48/0.6)]"
-    >
-      <header className="flex items-center gap-3.5 px-4 pt-4 sm:px-6 sm:pt-6">
-        <span className="grid size-11 shrink-0 place-items-center rounded-md bg-tint">
-          <img src={division.icon.dark} alt="" width={36} height={50} className="h-7 w-auto" />
-        </span>
-        <h3
-          id={headingId}
-          className="min-w-0 font-display text-[1.35rem] font-semibold uppercase leading-tight text-brand-ink"
-        >
-          {division.title}
-        </h3>
-      </header>
-
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-3 sm:px-6 sm:pb-6">
-        {evidence ? (
-          <>
-            <p className="text-[0.95rem] leading-relaxed text-foreground sm:text-[0.98rem]">
-              {evidence.role}
-            </p>
-
-            <p className="mt-3.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-brand sm:mt-4">
-              {safety ? `For ${marketTitle.toLowerCase()} clients` : "What we deliver here"}
-            </p>
-            <ul className="mt-2 grid gap-1.5 sm:flex sm:flex-wrap">
-              {evidence.delivers.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2 text-[0.92rem] leading-snug text-brand-ink sm:items-center sm:gap-1.5 sm:rounded-md sm:border sm:border-border sm:bg-tint/60 sm:px-2.5 sm:py-1.5 sm:text-[0.86rem]"
-                >
-                  <Check
-                    className="mt-0.5 size-3.5 shrink-0 text-brand sm:mt-0"
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                  />
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <Proof evidence={evidence} safety={safety} />
-          </>
-        ) : null}
-
-        <Link
-          to={division.path}
-          aria-label={`Explore the ${division.title} division`}
-          className="group mt-auto inline-flex min-h-11 items-center justify-between gap-2 border-t border-border pt-4 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand outline-none focus-visible:underline"
-        >
-          {safety ? "Explore Safety services" : `Explore ${division.title}`}
-          <ArrowRight
-            className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
-    </article>
-  );
-}
-
-/** The proof behind a fit, laid out by kind rather than shown as a quote. */
-function Proof({
-  evidence,
-  safety,
-}: {
-  evidence: NonNullable<Market["evidence"][keyof Market["evidence"]]>;
-  safety: boolean;
-}) {
-  const label = safety ? "Credentials" : evidence.basis;
-  const Icon = safety ? ShieldCheck : evidence.basis === "Past performance" ? Award : BadgeCheck;
-  const chips = safety
-    ? SAFETY_CREDENTIALS
-    : evidence.quote.includes(" · ")
-      ? evidence.quote.split(" · ")
-      : null;
-  const [subject, scope] = evidence.quote.includes(" — ")
-    ? (evidence.quote.split(" — ") as [string, string])
-    : [null, evidence.quote];
-  return (
-    <div className="mb-4 mt-4 rounded-md border-l-[3px] border-brand bg-tint px-4 py-3 sm:mb-5 sm:mt-5 sm:py-3.5">
-      <p className="flex items-center gap-2 font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-brand">
-        <Icon className="size-4" aria-hidden="true" />
-        {label}
-      </p>
-      {chips ? (
-        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-          {chips.map((chip) => (
-            <li
-              key={chip}
-              className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.04em] text-brand-ink"
-            >
-              {chip}
-            </li>
-          ))}
-        </ul>
-      ) : subject ? (
-        <p className="mt-1.5 text-[0.92rem] leading-snug text-foreground">
-          <span className="block font-semibold text-brand-ink">{subject}</span>
-          {scope}
-        </p>
-      ) : (
-        <p className="mt-1.5 text-[0.92rem] leading-snug text-foreground">{scope}</p>
-      )}
     </div>
   );
 }

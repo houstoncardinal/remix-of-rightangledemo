@@ -25,7 +25,7 @@ import {
   StatBand,
   StepBadge,
 } from "./Landing";
-import { ButtonLink, Paragraphs, Reveal } from "./Shared";
+import { ButtonLink, Reveal } from "./Shared";
 
 const MOTTO = [
   "Understand the mission",
@@ -140,33 +140,54 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         }))}
       />
 
-      {/* 2. How RAS delivers it */}
+      {/* 2. How RAS delivers it — headline, one-line lead, proof points; the
+          photo matches the text column's height and carries the credentials. */}
       <section
         id="overview"
         aria-labelledby="overview-title"
         className="scroll-mt-28 border-y border-border bg-tint"
       >
-        <div className="site-container grid gap-10 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:py-16">
-          <Reveal>
+        <div className="site-container grid gap-6 py-10 sm:gap-8 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-stretch lg:gap-12 lg:py-14">
+          <Reveal className="flex flex-col">
             <p className="eyebrow tracking-[0.24em]">How RAS delivers it</p>
             <h2
               id="overview-title"
-              className="display-title mt-2 text-[2.3rem] text-brand-ink sm:text-5xl"
+              className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem] lg:text-[2.6rem]"
             >
               {capability.overview.title}
             </h2>
-            <Paragraphs items={capability.overview.paragraphs} visible={1} />
-
+            <p className="mt-3 max-w-xl text-[1.02rem] leading-relaxed text-foreground sm:text-[1.08rem]">
+              {capability.overview.lead}
+            </p>
+            <ul className="mt-5 divide-y divide-border overflow-hidden rounded-lg border border-border bg-white">
+              {capability.overview.points.map((point) => (
+                <li
+                  key={point.label}
+                  className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-baseline sm:gap-5 sm:px-5 sm:py-3.5"
+                >
+                  <span className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink">
+                    <span
+                      className="h-3.5 w-[3px] shrink-0 rounded-full bg-brand"
+                      aria-hidden="true"
+                    />
+                    {point.label}
+                  </span>
+                  <span className="text-[0.92rem] leading-snug text-muted-foreground">
+                    {point.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
             {codes.length ? (
-              <div className="mt-6">
-                <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  NAICS codes
-                </p>
-                <ul className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  NAICS
+                </span>
+                <ul className="flex flex-wrap gap-2">
                   {codes.map((code) => (
                     <li
                       key={code.code}
-                      className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-3 py-2 text-sm"
+                      className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.82rem]"
                     >
                       <span className="font-display font-bold tracking-[0.06em] text-brand">
                         {code.code}
@@ -180,36 +201,40 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           </Reveal>
 
           <Reveal delay={120} className="relative">
-            <figure className="relative overflow-hidden rounded-lg bg-navy shadow-card">
+            <figure className="surface-dark relative overflow-hidden rounded-lg bg-navy shadow-card lg:h-full">
               <img
                 src={capability.images.gallery[0].src}
                 alt={capability.images.gallery[0].alt}
                 loading="lazy"
-                className="aspect-[4/3] w-full object-cover"
+                className="hidden aspect-[3/1] w-full object-cover sm:block lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
+              />
+              <span
+                className="absolute inset-0 hidden bg-[linear-gradient(180deg,transparent_35%,color-mix(in_oklab,var(--navy-deep)_88%,transparent)_100%)] sm:block"
+                aria-hidden="true"
               />
               <PhotoCredit src={capability.images.gallery[0].src} />
+              {/* Credentials: on the photo from tablets up; a navy card on phones. */}
+              <figcaption className="relative bg-navy-deep p-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-transparent sm:p-5 lg:p-6">
+                <p className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.22em] text-mist">
+                  Credentials
+                </p>
+                <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                  {capability.credentials.map((credential) => (
+                    <li
+                      key={credential}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-on-dark/25 bg-navy-deep/60 px-2.5 py-1 text-[0.8rem] leading-tight text-on-dark backdrop-blur-sm"
+                    >
+                      <Check
+                        className="size-3.5 shrink-0 text-mist"
+                        strokeWidth={3}
+                        aria-hidden="true"
+                      />
+                      {credential}
+                    </li>
+                  ))}
+                </ul>
+              </figcaption>
             </figure>
-            <div className="surface-dark relative -mt-16 ml-4 mr-4 overflow-hidden rounded-lg bg-navy-deep p-6 shadow-[0_30px_60px_-30px_rgb(5_10_25/0.85)] sm:ml-10 sm:mr-0 sm:p-7 lg:-ml-10">
-              <span className="absolute inset-y-0 left-0 w-1 bg-mist" aria-hidden="true" />
-              <p className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.22em] text-mist">
-                Credentials
-              </p>
-              <ul className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                {capability.credentials.map((credential) => (
-                  <li
-                    key={credential}
-                    className="flex items-start gap-2.5 text-[0.95rem] leading-snug text-on-dark"
-                  >
-                    <Check
-                      className="mt-0.5 size-4 shrink-0 text-mist"
-                      strokeWidth={3}
-                      aria-hidden="true"
-                    />
-                    {credential}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </Reveal>
         </div>
       </section>

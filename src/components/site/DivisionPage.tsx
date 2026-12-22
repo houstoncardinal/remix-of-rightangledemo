@@ -4,7 +4,7 @@ import { ArrowRight, MessageSquareText, Phone, Send } from "lucide-react";
 
 import { capabilityStatement, naicsFor } from "@/data/company";
 import { divisionFaqs } from "@/data/faqs";
-import { marketsForDivision } from "@/data/markets";
+import { markets } from "@/data/markets";
 import {
   EMERGENCY_PHONE,
   EMERGENCY_TEL,
@@ -515,7 +515,8 @@ export function QuestionsAside() {
 }
 
 export function DivisionPage({ division }: { division: Division }) {
-  const served = marketsForDivision(division.path);
+  // Every division serves all four markets — no inferred pairing.
+  const served = markets;
   const naics = naicsFor(division.path);
   const faqs = divisionFaqs(division);
   const number = divisions.findIndex((item) => item.path === division.path) + 1;
@@ -686,8 +687,7 @@ export function DivisionPage({ division }: { division: Division }) {
               title="Where this division delivers."
               lead={
                 <>
-                  The {division.title} division supports {served.length} of the four markets we
-                  serve nationwide.{" "}
+                  The {division.title} division works across all four markets RAS serves nationwide.{" "}
                   <Link to="/markets" className="font-semibold text-brand hover:underline">
                     All markets
                   </Link>

@@ -2,41 +2,12 @@
  * Markets served by Right Angle Solutions, Inc.® — the four markets from the
  * RAS landing page.
  *
- * Every division ↔ market link carries evidence: a verbatim line from the RAS
- * Capability Statement (or the landing page) and why it applies, shown in the
- * coverage matrix on /markets.
+ * Markets are not paired with individual divisions: every market is served by
+ * all six. Only add a division ↔ market pairing when the owner explicitly
+ * asks for it.
  */
 import { testimonials } from "./content";
-import type { DivisionPath, MarketPath } from "./site";
-
-export type Evidence = {
-  basis:
-    | "Past performance"
-    | "Core capability"
-    | "Federal registration"
-    | "Operating environment"
-    | "Client base"
-    | "Brand positioning"
-    | "Safety services";
-  quote: string;
-  source: { label: string; url?: string };
-  /** Client-facing services, listed instead of a quote (used for Safety). */
-  services?: string[];
-  /** What this division does for this market, in one sentence. */
-  role: string;
-  /** What it delivers here — drawn from the division's published services. */
-  delivers: string[];
-};
-
-/** The Safety credentials from the RAS Capability Statement. */
-export const SAFETY_CREDENTIALS = [
-  "OSHA 10 & 30",
-  "HAZWOPER 40",
-  "Confined space",
-  "CPR / First Aid / AED",
-  "FEMA incident management",
-  "TWIC credential holders",
-];
+import type { MarketPath } from "./site";
 
 export type MarketImage = { src: string; alt: string };
 
@@ -59,10 +30,7 @@ export type Market = {
   highlights: string[];
   /** Sector names — a subset of the published "Industries we serve". */
   sectors: string[];
-  /** Divisions that deliver for this market, in order of relevance. */
-  divisions: DivisionPath[];
-  evidence: Partial<Record<DivisionPath, Evidence>>;
-  /** Capabilities drawn from the divisions above. */
+  /** What RAS delivers in this market. */
   capabilities: string[];
   /** Past performance ids (see company.ts) that prove this market. */
   proof: string[];
@@ -70,21 +38,7 @@ export type Market = {
   showRegistrations?: boolean;
 };
 
-const CAPABILITY: Evidence["source"] = { label: "RAS Capability Statement" };
-
 const byName = (name: string) => testimonials.find((testimonial) => testimonial.name === name);
-
-const SAFETY: Evidence["source"] = { label: "RAS Safety division" };
-
-/** The Safety division as the services clients hire it for, tailored per market. */
-const safetyServices = (role: string, services: string[]): Evidence => ({
-  basis: "Safety services",
-  quote: services.join(" · "),
-  source: SAFETY,
-  services,
-  role,
-  delivers: services,
-});
 
 export const markets: Market[] = [
   {
@@ -124,78 +78,6 @@ export const markets: Market[] = [
       "Amusement & Novel Venues",
       "Commercial Fleet Repair & Service Centers",
     ],
-    divisions: [
-      "/divisions/services",
-      "/divisions/specialty",
-      "/divisions/strategic",
-      "/divisions/support",
-      "/divisions/safety",
-    ],
-    evidence: {
-      "/divisions/services": {
-        basis: "Past performance",
-        role: "Keeps production plants, distribution centers and industrial campuses running\u2014maintenance, repairs and construction from one self-performing team.",
-        delivers: [
-          "Preventive & reactive maintenance programs",
-          "Multi-site facility programs",
-          "Tenant improvements & renovations",
-          "Self-performed facility trades",
-        ],
-        quote:
-          "Global food & beverage manufacturer — Nationwide Facility Operations, Maintenance, Construction Services & Multi-Site Programs",
-        source: CAPABILITY,
-      },
-      "/divisions/specialty": {
-        basis: "Past performance",
-        role: "Takes on the complex, high-consequence projects inside active plants\u2014design-build improvements, phased work and certified welding.",
-        delivers: [
-          "Design-build facility improvements",
-          "Phased work around live operations",
-          "AWS, ASME & API certified welding",
-          "Aerospace & industrial environments",
-        ],
-        quote:
-          "Aerospace manufacturer — Design-Build Facility Improvements, Tenant Improvements & Construction Management Services",
-        source: CAPABILITY,
-      },
-      "/divisions/strategic": {
-        basis: "Past performance",
-        role: "Plans and controls multi-site capital programs so every location stays on schedule and on budget.",
-        delivers: [
-          "Multi-site program management",
-          "Schedule & budget control",
-          "Lifecycle & capital planning",
-          "Executive-level reporting",
-        ],
-        quote:
-          "National snack food manufacturer — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
-        source: CAPABILITY,
-      },
-      "/divisions/support": {
-        basis: "Operating environment",
-        role: "Puts skilled, credentialed people on site fast\u2014for compressed timelines, ongoing support and emergencies.",
-        delivers: [
-          "Rapid labor & equipment mobilization",
-          "On-call facility staff",
-          "Skilled facility technicians",
-          "Nationwide deployment capability",
-        ],
-        quote:
-          "Our teams routinely perform work in active manufacturing facilities, distribution centers, utility systems, government installations, and mission-critical environments where operations must continue while work is performed.",
-        source: CAPABILITY,
-      },
-      "/divisions/safety": safetyServices(
-        "Protects your workforce and your operation while work happens around live production.",
-        [
-          "Confined space entry supervision & rescue standby",
-          "Facility safety audits & inspections",
-          "Fall protection systems, railings & platforms",
-          "Hazardous material spill response",
-          "Safety training programs for your teams",
-          "24/7/365 emergency response",
-        ],
-      ),
-    },
     capabilities: [
       "Facility operations & maintenance",
       "Construction, renovation & tenant improvements",
@@ -240,78 +122,6 @@ export const markets: Market[] = [
     ],
     highlights: ["SAM active.", "CAGE 6BTA7.", "CMMC Level 1.", "NMSDC MBE."],
     sectors: ["Local, State and Federal Government", "Aerospace & Defense"],
-    divisions: [
-      "/divisions/services",
-      "/divisions/safety",
-      "/divisions/strategic",
-      "/divisions/support",
-      "/divisions/sustainables",
-    ],
-    evidence: {
-      "/divisions/services": {
-        basis: "Core capability",
-        role: "Keeps installations and federal facilities mission-ready with operations, maintenance, repairs and sustainment.",
-        delivers: [
-          "Facility operations support",
-          "Preventive & reactive maintenance",
-          "Repairs, renovations & sustainment",
-          "Planned or emergency service, 24/7/365",
-        ],
-        quote:
-          "Facility Support Services — O&M, repairs, renovations, sustainment & facility operations support",
-        source: CAPABILITY,
-      },
-      "/divisions/safety": safetyServices(
-        "Credentialed safety personnel and response capability for secure, high-consequence federal sites.",
-        [
-          "Credentialed safety personnel for secure sites (TWIC holders)",
-          "Confined space entry supervision & rescue standby",
-          "Safety audits & regulatory compliance support",
-          "Emergency response & disaster recovery",
-          "FEMA incident management–trained leadership",
-          "Safety training programs for your workforce",
-        ],
-      ),
-      "/divisions/strategic": {
-        basis: "Federal registration",
-        role: "Contract-ready from day one\u2014registrations in place, and programs planned from asset inventory to closeout.",
-        delivers: [
-          "Federal contracting readiness",
-          "Master planning & asset inventory",
-          "Program & project management",
-          "Lifecycle & capital planning",
-        ],
-        quote:
-          "Active SAM Registration · PIEE Registered · SPRS Registered · NIST 800-171 Compliance Planning · CMMC Level 1",
-        source: CAPABILITY,
-      },
-      "/divisions/support": {
-        basis: "Core capability",
-        role: "Mobilizes people and equipment for remote, contingency and expeditionary missions\u2014across the U.S. or OCONUS.",
-        delivers: [
-          "Rapid mobilization",
-          "Contingency & expeditionary support",
-          "International (OCONUS) deployment",
-          "Installation operations support",
-        ],
-        quote:
-          "Expeditionary & OCONUS Support — Remote, contingency, expeditionary and international support",
-        source: CAPABILITY,
-      },
-      "/divisions/sustainables": {
-        basis: "Past performance",
-        role: "Plans and maintains the stormwater and water systems installations depend on\u2014and keeps them compliant.",
-        delivers: [
-          "Stormwater infrastructure programs",
-          "Drainage, pump stations & pipelines",
-          "SWPPP & NPDES stormwater compliance",
-          "Water & wastewater systems",
-        ],
-        quote:
-          "Federal military installation — Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design",
-        source: CAPABILITY,
-      },
-    },
     capabilities: [
       "Facility support services & sustainment",
       "Construction & renovation",
@@ -357,45 +167,6 @@ export const markets: Market[] = [
       "Commercial & Industrial",
       "Warehousing & Logistics",
     ],
-    divisions: ["/divisions/sustainables", "/divisions/specialty", "/divisions/safety"],
-    evidence: {
-      "/divisions/sustainables": {
-        basis: "Core capability",
-        role: "Builds, inspects and restores the water, wastewater and stormwater systems communities rely on.",
-        delivers: [
-          "Pump & lift stations",
-          "CCTV pipeline inspection & repair",
-          "Water & sewer line construction",
-          "SWPPP & NPDES stormwater compliance",
-        ],
-        quote:
-          "Stormwater & Water Systems — Drainage, stormwater management, pump stations, pipelines",
-        source: CAPABILITY,
-      },
-      "/divisions/specialty": {
-        basis: "Core capability",
-        role: "Self-performs the civil and utility work beneath every site\u2014earthwork, grading and underground utilities.",
-        delivers: [
-          "Site work & site preparation",
-          "Underground utilities",
-          "Earthwork, grading & excavation",
-          "Paving, streets & parking",
-        ],
-        quote:
-          "Civil & Utility Infrastructure — Site work, utility systems, underground utilities, earthwork, grading",
-        source: CAPABILITY,
-      },
-      "/divisions/safety": safetyServices(
-        "Confined space, rescue and response capability for vaults, lift stations and underground systems.",
-        [
-          "Confined space entry & rescue for vaults, lift stations & stormwater systems",
-          "Non-entry, high-angle & technical rescue",
-          "Infrastructure failure & disaster response",
-          "Flood response & water / mold mitigation",
-          "Site safety audits & fall protection",
-        ],
-      ),
-    },
     capabilities: [
       "Site work, earthwork & grading",
       "Underground utilities & utility systems",
@@ -441,35 +212,6 @@ export const markets: Market[] = [
       "Local, State and Federal Government",
       "Amusement & Novel Venues",
     ],
-    divisions: ["/divisions/sustainables", "/divisions/strategic"],
-    evidence: {
-      "/divisions/sustainables": {
-        basis: "Past performance",
-        role: "Delivers the water, energy and environmental programs that make facilities more resilient.",
-        delivers: [
-          "Design-build EV charging programs",
-          "Water reuse & conservation",
-          "Remediation & waste management",
-          "Clean Water Act / NPDES compliance",
-        ],
-        quote:
-          "National snack food manufacturer — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
-        source: CAPABILITY,
-      },
-      "/divisions/strategic": {
-        basis: "Past performance",
-        role: "Turns resilience goals into planned, funded programs\u2014with lifecycle data behind every decision.",
-        delivers: [
-          "Master planning & asset inventory",
-          "Lifecycle & predictive failure analysis",
-          "Capital investment strategies",
-          "Multi-site program management",
-        ],
-        quote:
-          "Federal military installation — Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design",
-        source: CAPABILITY,
-      },
-    },
     capabilities: [
       "Wastewater management & discharge compliance",
       "Water reuse, recycling & conservation",
@@ -490,9 +232,4 @@ export function getMarket(slug: string): Market {
   const market = marketBySlug[slug];
   if (!market) throw new Error(`Unknown market slug: ${slug}`);
   return market;
-}
-
-/** Markets a division serves — the inverse of `market.divisions`. */
-export function marketsForDivision(path: DivisionPath): Market[] {
-  return markets.filter((market) => market.divisions.includes(path));
 }

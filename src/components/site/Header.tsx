@@ -283,14 +283,14 @@ export function Header() {
                   to: market.path,
                   title: market.title,
                   text: market.card.summary,
-                  meta: `${market.divisions.length} divisions · ${market.tagline.replace(/\.$/, "")}`,
+                  meta: market.tagline.replace(/\.$/, ""),
                 }))}
                 quick={{
                   label: "Explore",
                   links: [
                     { to: "/markets", hash: "industries", label: "Industries we serve" },
                     { to: "/markets", hash: "proven-results", label: "Proven results" },
-                    { to: "/markets", hash: "coverage", label: "Nationwide coverage" },
+                    { to: "/contact", hash: "offices", label: "Nationwide coverage" },
                     {
                       to: "/capabilities",
                       hash: "company-information",

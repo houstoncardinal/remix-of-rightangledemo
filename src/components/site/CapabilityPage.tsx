@@ -221,7 +221,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                       <span className="font-display font-bold tracking-[0.06em] text-brand">
                         {code.code}
                       </span>
-                      <span className="text-foreground/80">{code.title}</span>
+                      <span className="text-foreground">{code.title}</span>
                     </li>
                   ))}
                 </ul>
@@ -407,7 +407,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                           aria-hidden="true"
                         />
                       </span>
-                      <span className="mt-1 hidden text-sm text-on-dark/80 sm:block">
+                      <span className="mt-1 hidden text-sm text-on-dark sm:block">
                         {market.tagline}
                       </span>
                     </span>

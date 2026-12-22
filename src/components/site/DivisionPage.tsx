@@ -649,7 +649,7 @@ export function DivisionPage({ division }: { division: Division }) {
                         <span className="font-display font-bold tracking-[0.06em] text-brand">
                           {code.code}
                         </span>
-                        <span className="text-foreground/80">{code.title}</span>
+                        <span className="text-foreground">{code.title}</span>
                       </li>
                     ))}
                   </ul>

@@ -13,7 +13,7 @@ import {
   governmentRegistrations,
   naicsCodes,
 } from "@/data/company";
-import { about, fieldOffices, licensedStates } from "@/data/content";
+import { about, fieldOffices, servedStates } from "@/data/content";
 import type { Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
 import type { Market } from "@/data/markets";
@@ -130,7 +130,7 @@ function offerCatalog(): Node {
 /* ------------------------------------------------------------ Site-wide -- */
 
 export function siteGraph(): Node[] {
-  const allStates = licensedStates;
+  const allStates = servedStates;
   return [
     {
       "@type": "ImageObject",
@@ -207,9 +207,12 @@ export function siteGraph(): Node[] {
         { "@type": "PropertyValue", propertyID: "CAGE Code", value: companyInfo.cage },
         ...registrations.map((registration) => ({
           "@type": "PropertyValue",
-          propertyID: { DOT: "USDOT Number", EPA: "EPA ID Number", MC: "FMCSA MC Number" }[
-            registration.label
-          ],
+          propertyID: {
+            "CSLB Lic.": "California Contractor License (CSLB)",
+            DOT: "USDOT Number",
+            EPA: "EPA ID Number",
+            MC: "FMCSA MC Number",
+          }[registration.label],
           value: registration.value,
         })),
       ],

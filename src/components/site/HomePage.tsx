@@ -54,7 +54,7 @@ export function HomePage() {
       <StatBand
         label="RAS by the numbers"
         stats={[
-          { icon: MapPinned, value: "50", label: "States", caption: "Nationwide experience" },
+          { icon: MapPinned, value: "Nationwide", caption: "Deployment capability" },
           { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
           { icon: UsersRound, value: "Fortune 50", caption: "Trusted by industry leaders" },
           { icon: Layers, value: "6", label: "Divisions", caption: "One accountable partner" },
@@ -480,7 +480,7 @@ function Hero() {
             className="mt-7 h-1 w-14 bg-mist animate-in fade-in delay-300 duration-700 fill-mode-both"
             aria-hidden="true"
           />
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-on-dark/90 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.2rem]">
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-on-dark animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.2rem]">
             Right Angle Solutions delivers integrated construction, technical services, and
             workforce solutions to the most demanding commercial, industrial, and government
             organizations.

@@ -45,7 +45,7 @@ export const about = {
   leader: {
     eyebrow: "CEO",
     name: "Duane E. Cook",
-    bio: "Duane E. Cook founded Right Angle Solutions with a steadfast commitment to integrity, safety, and practical solutions. A seasoned leader in facilities management, he built RAS from a hands-on start into the trusted “easy button” for its clients—putting long-term partnerships ahead of quick transactions, pricing transparently, and holding every project to the highest standard. His straightforward, results-driven approach and dedication to understanding each partner’s goals have earned him lasting respect across the industry.",
+    bio: "Duane Cook, founder of Right Angle Solutions Inc.®, is a seasoned leader in facilities management who established the company with a steadfast commitment to integrity, safety, and practical solutions. Beginning with a hands-on approach, Duane developed RAS into the trusted “easy button” for clients, emphasizing long-term partnerships over quick transactions. Known for his transparency and dedication, he ensures every project meets the highest standards without overcharging, positioning RAS as a reliable partner in the commercial and industrial sectors. His commitment to understanding and aligning with partners’ goals has earned him respect in the industry for his straightforward, results-driven approach and dedication to fostering lasting collaborations.",
   },
   community: {
     eyebrow: "Giving back",
@@ -326,7 +326,7 @@ export type ServiceRegion = {
   /** As published, e.g. "West Regional Office". */
   name: string;
   short: string;
-  /** States the region is licensed to serve. */
+  /** States the region serves. */
   states: string[];
   /** Offices (by `Office.name`) located in the region. */
   offices: string[];
@@ -334,7 +334,7 @@ export type ServiceRegion = {
 
 /**
  * The corporate headquarters and the five regional offices with the states
- * each is licensed to serve (as published on rightanglesolutionsinc.com),
+ * each serves (as published on rightanglesolutionsinc.com),
  * merged with the client's field offices — each placed in the region its
  * state belongs to.
  */
@@ -383,8 +383,11 @@ export const serviceRegions: ServiceRegion[] = [
   },
 ];
 
-/** States RAS is licensed to serve (company-wide). */
-export const licensedStates = [
+/**
+ * States RAS’s regional teams serve (company-wide). Not a licensing claim —
+ * only the California license (CSLB) is published; crews deploy nationwide.
+ */
+export const servedStates = [
   "AR",
   "CA",
   "FL",

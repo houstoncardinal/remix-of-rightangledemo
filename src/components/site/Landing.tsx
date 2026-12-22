@@ -218,7 +218,7 @@ export function LandingHero({
           />
           <div
             className={cn(
-              "max-w-xl leading-relaxed text-on-dark/90 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both",
+              "max-w-xl leading-relaxed text-on-dark animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both",
               compact ? "mt-5 text-[1.05rem] sm:text-[1.1rem]" : "mt-7 text-lg sm:text-[1.15rem]",
             )}
           >
@@ -849,7 +849,7 @@ function StripPanel({
         />
         <span className="market-scrim absolute inset-0" aria-hidden="true" />
 
-        <span className="market-tag absolute inset-x-0 top-0 z-[5] flex items-center gap-3 pt-4 font-display text-xs font-semibold uppercase tracking-[0.22em] text-on-dark/90 sm:pt-6 sm:text-sm">
+        <span className="market-tag absolute inset-x-0 top-0 z-[5] flex items-center gap-3 pt-4 font-display text-xs font-semibold uppercase tracking-[0.22em] text-on-dark sm:pt-6 sm:text-sm">
           <span className="tabular-nums text-on-dark [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
             {pad(index)}
           </span>
@@ -873,7 +873,7 @@ function StripPanel({
                 <span className="font-display text-[1.6rem] font-bold leading-none text-mist sm:text-[1.9rem]">
                   {panel.metric.value}
                 </span>
-                <span className="market-metric-label font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-on-dark/75 lg:min-h-[2.5em] lg:leading-[1.25]">
+                <span className="market-metric-label font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-on-dark lg:min-h-[2.5em] lg:leading-[1.25]">
                   {panel.metric.label}
                 </span>
               </span>
@@ -881,7 +881,7 @@ function StripPanel({
             <span className="market-rest-title font-display text-[1.4rem] font-semibold uppercase leading-[1.05] tracking-[0.01em] text-on-dark sm:text-[1.45rem] xl:text-[1.55rem]">
               {panel.title}
             </span>
-            <span className="market-rest-tagline mb-4 mt-1.5 line-clamp-3 text-[0.92rem] leading-snug text-on-dark/80">
+            <span className="market-rest-tagline mb-4 mt-1.5 line-clamp-3 text-[0.92rem] leading-snug text-on-dark">
               {panel.tagline}
             </span>
             {linked ? (
@@ -904,7 +904,7 @@ function StripPanel({
             <span className="block font-display text-[1.05rem] font-semibold uppercase leading-[1.1] tracking-[0.02em] text-on-dark [hyphens:auto]">
               {panel.title}
             </span>
-            <span className="mt-1.5 line-clamp-2 text-[0.82rem] leading-snug text-on-dark/75">
+            <span className="mt-1.5 line-clamp-2 text-[0.82rem] leading-snug text-on-dark">
               {panel.tagline}
             </span>
             {linked ? (
@@ -931,7 +931,7 @@ function StripPanel({
             <span className="mt-2 block font-display text-[1.75rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-brand-ink xl:text-[1.95rem]">
               {panel.title}
             </span>
-            <span className="mt-3 line-clamp-3 text-[1rem] leading-relaxed text-foreground/75">
+            <span className="mt-3 line-clamp-3 text-[1rem] leading-relaxed text-foreground">
               {details?.summary ?? panel.tagline}
             </span>
             {linked ? (
@@ -1071,7 +1071,7 @@ export function StatBand({ stats, label }: { stats: BandStat[]; label: string })
                   ) : null}
                 </span>
               </div>
-              <p className="text-[0.88rem] leading-snug text-on-dark/85 sm:text-[1.02rem]">
+              <p className="text-[0.88rem] leading-snug text-on-dark sm:text-[1.02rem]">
                 {stat.caption}
               </p>
             </Reveal>
@@ -1162,7 +1162,7 @@ export function PartnerBand({
             {title}
           </h2>
           <div className="mt-5 h-1 w-14 bg-mist sm:mt-6" aria-hidden="true" />
-          <div className="mt-5 max-w-lg text-[1.05rem] leading-relaxed text-on-dark/90 sm:mt-6 sm:text-lg">
+          <div className="mt-5 max-w-lg text-[1.05rem] leading-relaxed text-on-dark sm:mt-6 sm:text-lg">
             {text}
           </div>
           <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4">

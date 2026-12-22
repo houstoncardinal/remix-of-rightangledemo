@@ -154,7 +154,7 @@ export function AboutPage() {
             />
             <div className="surface-dark absolute -bottom-6 right-6 rounded-sm bg-brand px-6 py-5 shadow-card sm:right-8">
               <p className="font-display text-5xl font-bold leading-none text-on-dark">17+</p>
-              <p className="mt-1 font-display text-sm font-semibold uppercase tracking-[0.18em] text-on-dark/85">
+              <p className="mt-1 font-display text-sm font-semibold uppercase tracking-[0.18em] text-on-dark">
                 Years of proven performance
               </p>
             </div>

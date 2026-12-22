@@ -309,7 +309,7 @@ export function MarketPage({ market }: { market: Market }) {
                         </>
                       ) : evidence ? (
                         <div className="flex-1">
-                          <p className="border-l-2 border-brand/30 pl-4 text-[1.02rem] italic leading-relaxed text-foreground/80">
+                          <p className="border-l-2 border-brand/30 pl-4 text-[1.02rem] italic leading-relaxed text-foreground">
                             “{evidence.quote}”
                           </p>
                         </div>

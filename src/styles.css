@@ -76,21 +76,23 @@
      gray used sparingly to separate a band or frame a panel. */
   --background: #ffffff;
   --tint: #f5f6fa;
-  --foreground: #1b2540;
+  /* Body text: true near-black on light backgrounds — crisp and easy to read. */
+  --foreground: #0b0f17;
   --card: #ffffff;
-  --card-foreground: #1b2540;
+  --card-foreground: #0b0f17;
   --popover: #ffffff;
-  --popover-foreground: #1b2540;
+  --popover-foreground: #0b0f17;
   --primary: #334a76;
   --primary-foreground: #ffffff;
   --primary-hover: #26385c;
   --eyebrow: #4a62a0;
   --secondary: #eceff6;
-  --secondary-foreground: #1b2540;
+  --secondary-foreground: #0b0f17;
   --muted: #eceff6;
-  --muted-foreground: #56607a;
+  /* Supporting text stays near-black too (no washed-out gray). */
+  --muted-foreground: #1c212b;
   --accent: #e4e7f0;
-  --accent-foreground: #1b2540;
+  --accent-foreground: #0b0f17;
   --destructive: oklch(0.55 0.22 27);
   --destructive-foreground: #ffffff;
   --border: #dde1ec;
@@ -98,10 +100,11 @@
   --ring: #4a62a0;
   --navy: #22325a;
   --navy-deep: #0f1830;
-  --navy-foreground: #f4f6fb;
+  --navy-foreground: #ffffff;
   --steel: #eceff6;
-  --on-dark: #f4f6fb;
-  --on-dark-muted: #b6bdd2;
+  /* On dark backgrounds, body text is white. */
+  --on-dark: #ffffff;
+  --on-dark-muted: #ffffff;
   --safety-red: #c8102e;
   --safety-red-hover: #a50d26;
   --leaf: #2f8f46;
@@ -218,6 +221,10 @@
   --eyebrow: var(--mist);
   --ring: var(--mist);
   --border: color-mix(in oklab, var(--mist) 22%, transparent);
+  /* Body text inside dark sections is white. */
+  --foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --card-foreground: #ffffff;
   color: var(--on-dark);
 }
 
@@ -229,6 +236,10 @@
   --eyebrow: #4a62a0;
   --ring: #4a62a0;
   --border: #dde1ec;
+  /* Light cards set inside a dark section go back to black body text. */
+  --foreground: #0b0f17;
+  --muted-foreground: #1c212b;
+  --card-foreground: #0b0f17;
   color: var(--foreground);
 }
 
@@ -331,7 +342,7 @@ a[href^="tel:"],
     outline: none;
   }
   &::placeholder {
-    color: color-mix(in oklab, var(--color-muted-foreground) 70%, transparent);
+    color: #8a93a6;
   }
   &:hover:not(:focus) {
     border-color: color-mix(in oklab, var(--color-brand) 40%, var(--color-input));
@@ -720,6 +731,33 @@ summary::-webkit-details-marker {
   .market-bar {
     transition: none !important;
   }
+}
+
+/* Coverage map: network lines that flow outward from headquarters. */
+.map-arc {
+  stroke-dasharray: 4 7;
+  stroke-linecap: round;
+  animation:
+    map-arc-in 700ms ease-out both,
+    map-flow 1.8s linear infinite;
+}
+@keyframes map-arc-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-arc {
+    animation: none;
+  }
+}
+html[data-a11y-still] .map-arc {
+  animation: none;
 }
 
 @keyframes showcase-progress {

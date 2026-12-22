@@ -940,21 +940,18 @@ function ReadingGuide() {
  * recognized mark for accessibility options.
  */
 export function AccessSymbol({ className }: { className?: string }) {
+  // The universal access figure (a person with open arms in a circle) — the
+  // widely recognized mark for digital accessibility options.
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="10.25" cy="4" r="2.05" fill="currentColor" />
+      <circle cx="12" cy="12" r="9.6" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="12" cy="7.15" r="1.6" fill="currentColor" />
       <path
-        d="M10.1 7.6v5.65h5.3l2.35 5.5M10.1 10.1h4.3"
+        d="M7.1 10.05c1.65.55 3.25.82 4.9.82s3.25-.27 4.9-.82M12 10.9v3.25m0 0-2.35 4.3M12 14.15l2.35 4.3"
         stroke="currentColor"
-        strokeWidth="2.1"
+        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-      <path
-        d="M7.15 10.6a5.6 5.6 0 1 0 7.55 7.25"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
       />
     </svg>
   );
@@ -982,7 +979,7 @@ export function AccessibilityButton({
       title="Accessibility options (Alt + A)"
       className={cn("group relative inline-flex items-center justify-center gap-2", className)}
     >
-      <AccessSymbol className="size-[1.6rem] shrink-0 transition-transform duration-200 group-hover:scale-110" />
+      <AccessSymbol className="size-[1.45rem] shrink-0 transition-transform duration-200 group-hover:scale-110" />
       {label ? <span>Accessibility</span> : null}
       {active ? (
         <span

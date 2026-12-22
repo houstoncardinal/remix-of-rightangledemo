@@ -294,7 +294,7 @@ export function WhyChoosePage() {
                     strokeWidth={0}
                     aria-hidden="true"
                   />
-                  <blockquote className="mt-5 flex-1 text-lg leading-relaxed text-foreground/90">
+                  <blockquote className="mt-5 flex-1 text-lg leading-relaxed text-foreground">
                     “{testimonial.quote}”
                   </blockquote>
                   <figcaption className="mt-8 flex items-center gap-4 border-t border-border pt-6">

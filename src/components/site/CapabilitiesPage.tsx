@@ -340,7 +340,7 @@ export function CapabilitiesPage() {
                       <span className="w-[3.75rem] shrink-0 font-display text-[0.98rem] font-bold tracking-[0.04em] text-brand">
                         {naics.code}
                       </span>
-                      <span className="min-w-0 flex-1 text-[0.9rem] leading-snug text-foreground/85">
+                      <span className="min-w-0 flex-1 text-[0.9rem] leading-snug text-foreground">
                         {naics.title}
                         <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground group-hover:text-brand">
                           {divisionTitle(naics.division)}
@@ -382,7 +382,7 @@ export function CapabilitiesPage() {
                     {governmentRegistrations.map((registration) => (
                       <li
                         key={registration}
-                        className="flex items-center gap-2.5 text-[0.93rem] text-foreground/85"
+                        className="flex items-center gap-2.5 text-[0.93rem] text-foreground"
                       >
                         <Check
                           className="size-4 shrink-0 text-brand"
@@ -408,7 +408,7 @@ export function CapabilitiesPage() {
                   <UserRound className="size-5 text-mist" aria-hidden="true" />
                   {poc.label}
                 </p>
-                <ul className="mt-4 grid gap-2.5 text-[0.95rem] text-on-dark/85 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 [&>li]:min-w-0 [&_span]:[overflow-wrap:anywhere]">
+                <ul className="mt-4 grid gap-2.5 text-[0.95rem] text-on-dark sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 [&>li]:min-w-0 [&_span]:[overflow-wrap:anywhere]">
                   <li>
                     <a
                       href={`mailto:${poc.email}`}
@@ -671,7 +671,7 @@ function Catalog() {
                           {groups.map((group) => (
                             <li
                               key={group.id}
-                              className="flex items-center gap-2 text-[0.9rem] text-foreground/80"
+                              className="flex items-center gap-2 text-[0.9rem] text-foreground"
                             >
                               <BandIcon icon={group.icon} className="size-4" />
                               {group.title}
@@ -715,7 +715,7 @@ function Catalog() {
                             {group.items.map((item) => (
                               <li
                                 key={item}
-                                className="inline-flex items-center gap-2 rounded-sm border border-border bg-tint px-3 py-1.5 text-[0.9rem] leading-snug text-foreground/85"
+                                className="inline-flex items-center gap-2 rounded-sm border border-border bg-tint px-3 py-1.5 text-[0.9rem] leading-snug text-foreground"
                               >
                                 <Check
                                   className="size-3.5 shrink-0 text-brand"

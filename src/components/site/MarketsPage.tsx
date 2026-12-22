@@ -413,7 +413,7 @@ function CoverageMatrix() {
               <CheckList items={evidence.services} className="mt-3" />
             ) : (
               <>
-                <blockquote className="mt-4 border-l-2 border-brand pl-4 text-[1.02rem] leading-relaxed text-foreground/85">
+                <blockquote className="mt-4 border-l-2 border-brand pl-4 text-[1.02rem] leading-relaxed text-foreground">
                   “{evidence.quote}”
                 </blockquote>
               </>
@@ -458,7 +458,7 @@ function CoverageMatrix() {
                       {div.title}
                     </p>
                     {proof ? (
-                      <p className="mt-1.5 text-sm leading-snug text-on-dark/70">
+                      <p className="mt-1.5 text-sm leading-snug text-on-dark">
                         <span className="font-semibold text-mist">{proof.basis}:</span>{" "}
                         {proof.services ? proof.quote : `“${proof.quote}”`}
                       </p>

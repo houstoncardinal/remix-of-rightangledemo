@@ -3,7 +3,7 @@
  * Every answer restates facts published elsewhere on the site.
  */
 import type { Market } from "./markets";
-import { fieldOffices, licensedStates } from "./content";
+import { fieldOffices, servedStates } from "./content";
 import { EMERGENCY_PHONE, OFFICE_PHONE, type Division } from "./site";
 
 export type Faq = { question: string; answer: string };
@@ -26,7 +26,7 @@ const listSentence = (items: string[]) =>
 
 export const coverageFaq: Faq = {
   question: "Where does Right Angle Solutions provide services?",
-  answer: `RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate office is in Anaheim, California, with field offices in ${listSentence(fieldOffices.map((office) => `${office.city}, ${office.stateName}`))}, and we are licensed to serve ${licensedStates.join(", ")}.`,
+  answer: `RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate office is in Anaheim, California, with field offices in ${listSentence(fieldOffices.map((office) => `${office.city}, ${office.stateName}`))}, and regional teams serving ${servedStates.join(", ")}—with crews that deploy anywhere in the country.`,
 };
 
 export const emergencyFaq: Faq = {

@@ -118,7 +118,7 @@ export function LegalPage({ type }: { type: "privacy" | "terms" | "accessibility
                 <h2 className="display-title text-3xl text-brand-ink sm:text-[2.2rem]">
                   {section.title}
                 </h2>
-                <div className="mt-5 space-y-4 text-[1.05rem] leading-relaxed text-foreground/80">
+                <div className="mt-5 space-y-4 text-[1.05rem] leading-relaxed text-foreground">
                   {section.blocks.map((block, blockIndex) => (
                     <Block key={blockIndex} block={block} />
                   ))}

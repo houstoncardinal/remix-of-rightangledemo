@@ -71,7 +71,15 @@ export {
 export const LINKEDIN_URL = "";
 
 /** Federal regulatory and compliance registrations (Why Choose Us). */
+/** California contractor license (CSLB): classes A, B, C36, C42. Must appear in advertising (B&P §7030.5). */
+export const CSLB_LICENSE = {
+  number: "946386",
+  classes: "A, B, C36, C42",
+  url: "https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=946386",
+} as const;
+
 export const registrations = [
+  { label: "CSLB Lic.", value: CSLB_LICENSE.number },
   { label: "DOT", value: "2810688" },
   { label: "EPA", value: "CAR000276337" },
   { label: "MC", value: "78899" },

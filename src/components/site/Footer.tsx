@@ -211,8 +211,8 @@ export function Footer() {
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             <p>©{year} Right Angle Solutions. All rights reserved.</p>
             <ul
-              className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground/90"
-              aria-label="Federal registrations"
+              className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+              aria-label="Licenses and registrations"
             >
               {ids.map((id) => (
                 <li key={id.label} className="whitespace-nowrap">

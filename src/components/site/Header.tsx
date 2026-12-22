@@ -625,7 +625,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                           {link.label}
                         </span>
                         {link.meta ? (
-                          <span className="mt-0.5 block truncate text-[0.88rem] text-foreground/65">
+                          <span className="mt-0.5 block truncate text-[0.88rem] text-foreground">
                             {link.meta}
                           </span>
                         ) : null}
@@ -904,7 +904,7 @@ function MegaMenu({
                   >
                     {item.title}
                   </span>
-                  <span className="mt-1 block text-[0.92rem] leading-snug text-foreground/70">
+                  <span className="mt-1 block text-[0.92rem] leading-snug text-foreground">
                     {item.text}
                   </span>
                   {item.meta ? (
@@ -986,7 +986,7 @@ function MegaMenu({
       {summary && all ? (
         <div className="border-t border-border bg-tint">
           <div className="site-container flex items-center justify-between gap-6 py-3">
-            <p className="flex min-w-0 items-center gap-3 text-[0.92rem] text-foreground/70">
+            <p className="flex min-w-0 items-center gap-3 text-[0.92rem] text-foreground">
               <span className="h-4 w-0.5 shrink-0 bg-brand" aria-hidden="true" />
               {summary}
             </p>

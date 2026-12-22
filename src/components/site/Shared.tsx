@@ -296,7 +296,7 @@ export function PageHero({
             </h1>
             <div className="mt-6 h-1 w-14 bg-mist" aria-hidden="true" />
             {description ? (
-              <p className="mt-6 max-w-2xl text-[1.05rem] leading-relaxed text-on-dark/90 sm:text-[1.18rem]">
+              <p className="mt-6 max-w-2xl text-[1.05rem] leading-relaxed text-on-dark sm:text-[1.18rem]">
                 {description}
               </p>
             ) : null}
@@ -335,7 +335,7 @@ export function PageHero({
             <li
               key={item.label}
               className={cn(
-                "flex items-center gap-3 py-4 font-display text-[0.78rem] font-semibold uppercase leading-tight tracking-[0.14em] text-on-dark/85 sm:text-[0.78rem]",
+                "flex items-center gap-3 py-4 font-display text-[0.78rem] font-semibold uppercase leading-tight tracking-[0.14em] text-on-dark sm:text-[0.78rem]",
                 index % 2 === 1 && "border-l border-on-dark/10 pl-4",
                 index >= 2 && "border-t border-on-dark/10 lg:border-t-0",
                 index === 2 && "lg:border-l lg:pl-4",
@@ -424,7 +424,7 @@ export function CheckList({
           key={item}
           className={cn(
             "flex items-start gap-3 border-b py-3.5 text-[1.02rem] leading-snug",
-            dark ? "border-on-dark/12 text-on-dark/90" : "border-border text-foreground/85",
+            dark ? "border-on-dark/12 text-on-dark" : "border-border text-foreground",
           )}
         >
           <span
@@ -672,7 +672,7 @@ export function ServicePartnerCta({
           >
             {title}
           </h2>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-dark/90">{text}</p>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-dark">{text}</p>
         </Reveal>
         <Reveal delay={120} className="lg:justify-self-end">
           <div className="grid gap-3 sm:grid-cols-2 lg:w-[30rem]">

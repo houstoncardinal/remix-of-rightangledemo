@@ -158,7 +158,7 @@ export function CapabilityTiles({ items, dark = false }: { items: string[]; dark
           <span
             className={cn(
               "flex-1 text-[1.02rem] leading-snug",
-              dark ? "text-on-dark/90" : "text-foreground/85",
+              dark ? "text-on-dark" : "text-foreground",
             )}
           >
             {item}
@@ -393,7 +393,7 @@ export function ResponseBand({
             24-Hour Emergency Service
           </p>
           <h2 className="display-title mt-3 text-4xl text-on-dark sm:text-5xl">{title}</h2>
-          {text ? <p className="mt-4 max-w-xl text-lg text-on-dark/85">{text}</p> : null}
+          {text ? <p className="mt-4 max-w-xl text-lg text-on-dark">{text}</p> : null}
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:w-[30rem]">
           <a
@@ -439,7 +439,7 @@ export function GlanceChecks({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2.5">
       {items.map((item) => (
-        <li key={item} className="flex items-start gap-3 text-on-dark/90">
+        <li key={item} className="flex items-start gap-3 text-on-dark">
           <span
             className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-mist/15 text-mist"
             aria-hidden="true"
@@ -505,7 +505,7 @@ export function ChapterHeading({
         <div
           className={cn(
             "text-lg leading-relaxed lg:col-span-4 lg:pb-1.5",
-            dark ? "text-on-dark/75" : "text-muted-foreground",
+            dark ? "text-on-dark" : "text-muted-foreground",
           )}
         >
           {description}
@@ -718,7 +718,7 @@ export function HeaderRow({
         <div
           className={cn(
             "text-[1.05rem] leading-relaxed lg:pb-1.5 lg:text-lg",
-            dark ? "text-on-dark/75" : "text-muted-foreground",
+            dark ? "text-on-dark" : "text-muted-foreground",
           )}
         >
           {description}
@@ -750,7 +750,7 @@ export function SpecList({
           <span className="w-7 shrink-0 font-display text-sm font-bold tabular-nums text-brand/60 transition-colors group-hover:text-brand">
             {String(index + start).padStart(2, "0")}
           </span>
-          <span className="text-[1.02rem] leading-snug text-foreground/85">{item}</span>
+          <span className="text-[1.02rem] leading-snug text-foreground">{item}</span>
         </li>
       ))}
     </ol>

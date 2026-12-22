@@ -31,6 +31,7 @@ import {
   useAnalytics,
   type Analytics,
 } from "./kit";
+import { CallsPanel } from "./CallsPanel";
 
 const BRAND = "#334a76";
 const MIST = "#b9c0d8";
@@ -224,6 +225,8 @@ export function AnalyticsScreen() {
           icon={<Percent className="size-4" />}
         />
       </div>
+
+      <CallsPanel current={current} previous={previous} />
 
       <Panel
         title="Traffic"

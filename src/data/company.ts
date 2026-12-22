@@ -4,6 +4,7 @@
  * is transcribed from that document — edit it here and it updates sitewide.
  */
 
+import { HQ_ADDRESS, INFO_EMAIL, OFFICE_PHONE, OFFICE_TEL } from "./contact";
 import type { DivisionPath } from "./site";
 
 export const capabilityStatement = {
@@ -38,14 +39,19 @@ export const companyInfo = {
   sam: "Active",
   classification: "Minority Business Enterprise (MBE)",
   cmmc: "Level 1",
-  address: { street: "3818 East Coronado Street", city: "Anaheim", region: "CA", postal: "92807" },
-  /** Government contracting point of contact — the company's direct lines, not an individual. */
+  address: HQ_ADDRESS,
+  /**
+   * Government contracting point of contact ("POC") — the company's direct
+   * lines, not an individual (per the client: "remove Duane's information;
+   * put POC direct"). Always spelled out on the site, with "POC" in brackets
+   * for contracting officers who look for it.
+   */
   pointOfContact: {
     title: "Government Contracting",
-    label: "POC Direct",
-    email: "info@rightanglesolutionsinc.com",
-    phone: "(951) 934-3081",
-    tel: "tel:9519343081",
+    label: "Direct point of contact (POC)",
+    email: INFO_EMAIL,
+    phone: OFFICE_PHONE,
+    tel: OFFICE_TEL,
   },
   website: "www.rightanglesolutionsinc.com",
 } as const;
@@ -112,7 +118,7 @@ export const pastPerformance: PastPerformance[] = [
     scope:
       "Nationwide Facility Operations, Maintenance, Construction Services & Multi-Site Programs",
     metric: { value: "Nationwide", label: "Multi-site program" },
-    image: "/images/ras/facility-maintenance-6.jpg",
+    image: "/images/field/pump-skid-crew.jpg",
     divisions: ["/divisions/services", "/divisions/strategic", "/divisions/support"],
   },
   {
@@ -137,7 +143,7 @@ export const pastPerformance: PastPerformance[] = [
     scope:
       "Design-Build Facility Improvements, Tenant Improvements & Construction Management Services",
     metric: { value: "Trusted", label: "Aerospace partner" },
-    image: "/images/ras/facility-specialty.jpg",
+    image: "/images/field/warehouse-striping.jpg",
     divisions: ["/divisions/services", "/divisions/specialty"],
   },
 ];

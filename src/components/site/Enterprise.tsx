@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL } from "@/data/site";
 import { cn } from "@/lib/utils";
-import { CheckList, Reveal } from "./Shared";
+import { CheckList, Reveal, ContactText } from "./Shared";
 
 /* ---------------------------------------------------------- SectionNav -- */
 
@@ -201,7 +201,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
           role="tablist"
           aria-label={label}
           aria-orientation="vertical"
-          className="flex flex-col border-r border-border bg-background"
+          className="flex flex-col border-r border-border bg-tint"
         >
           {lines.map((line, index) => (
             <button
@@ -517,11 +517,20 @@ export function ChapterHeading({
 
 /* --------------------------------------------------------------- FAQ list -- */
 
-export function FaqAccordion({ faqs }: { faqs: { question: string; answer: string }[] }) {
+export function FaqAccordion({
+  faqs,
+  limit,
+}: {
+  faqs: { question: string; answer: string }[];
+  /** Show only the first few questions until the visitor asks for the rest. */
+  limit?: number | undefined;
+}) {
   const [open, setOpen] = useState<number | null>(0);
+  const [all, setAll] = useState(false);
+  const shown = limit && !all ? faqs.slice(0, limit) : faqs;
   return (
     <div className="divide-y divide-border overflow-hidden rounded-sm border border-border bg-card">
-      {faqs.map((faq, index) => {
+      {shown.map((faq, index) => {
         const expanded = open === index;
         return (
           <div key={faq.question}>
@@ -561,13 +570,23 @@ export function FaqAccordion({ faqs }: { faqs: { question: string; answer: strin
             >
               <div className="overflow-hidden">
                 <p className="px-6 pb-6 pl-[4.25rem] text-[1.02rem] leading-relaxed text-muted-foreground sm:px-8 sm:pl-[4.75rem]">
-                  {faq.answer}
+                  <ContactText text={faq.answer} />
                 </p>
               </div>
             </div>
           </div>
         );
       })}
+      {shown.length < faqs.length ? (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="flex min-h-14 w-full items-center justify-center gap-2 bg-tint font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:bg-mist-soft/60"
+        >
+          Show all {faqs.length} questions
+          <Plus className="size-4" aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   );
 }

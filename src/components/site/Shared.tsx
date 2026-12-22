@@ -29,16 +29,17 @@ import {
   REVIEW_URL,
   SERVICE_REQUEST_URL,
   certifications,
-  registrations,
   type SitePath,
 } from "@/data/site";
 import { servicePartnerCta } from "@/data/content";
+import { PHONES, formatPhone, telHref } from "@/data/contact";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------- Buttons -- */
 
 export function ButtonLink({
   to,
+  hash,
   href,
   children,
   variant = "primary",
@@ -46,6 +47,8 @@ export function ButtonLink({
   icon = "arrow",
 }: {
   to?: SitePath | undefined;
+  /** In-page anchor on the `to` page (without "#"). */
+  hash?: string | undefined;
   href?: string | undefined;
   children: ReactNode;
   variant?: "primary" | "outline" | "light" | "dark" | "ghost";
@@ -55,7 +58,7 @@ export function ButtonLink({
   const classes = cn(
     "group inline-flex min-h-12 items-center justify-center gap-4 rounded-sm px-6 py-3 font-display text-[0.95rem] font-semibold tracking-[0.09em] uppercase transition-[background-color,border-color,color,box-shadow] duration-200",
     variant === "primary" &&
-      "bg-primary text-primary-foreground shadow-[0_10px_30px_-12px_color-mix(in_oklab,var(--primary)_70%,transparent)] hover:bg-primary-hover",
+      "btn-primary bg-primary text-primary-foreground shadow-[0_10px_30px_-12px_color-mix(in_oklab,var(--primary)_70%,transparent)] hover:bg-primary-hover",
     variant === "outline" &&
       "border border-on-dark/70 bg-transparent text-on-dark hover:border-on-dark hover:bg-on-dark/10",
     variant === "light" && "bg-on-dark text-navy hover:bg-mist",
@@ -91,7 +94,7 @@ export function ButtonLink({
   }
 
   return (
-    <Link to={to ?? "/"} className={classes}>
+    <Link to={to ?? "/"} {...(hash ? { hash } : {})} className={classes}>
       {content}
     </Link>
   );
@@ -230,7 +233,7 @@ export function PageHero({
       <div className="border-b border-on-dark/10">
         <div className="site-container flex h-12 items-center justify-between gap-6">
           <nav aria-label="Breadcrumb" className="min-w-0">
-            <ol className="flex items-center gap-2 overflow-hidden whitespace-nowrap font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-on-dark-muted">
+            <ol className="flex items-center gap-2 overflow-hidden whitespace-nowrap font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-on-dark-muted">
               <li>
                 <Link to="/" className="transition-colors hover:text-on-dark">
                   Home
@@ -254,7 +257,7 @@ export function PageHero({
           </nav>
           <a
             href={EMERGENCY_TEL}
-            className="hidden shrink-0 items-center gap-2 rounded-sm bg-safety-red px-3 py-1.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-safety-red-hover md:flex"
+            className="hidden shrink-0 items-center gap-2 rounded-sm bg-safety-red px-3 py-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-safety-red-hover md:flex"
           >
             <Phone className="size-3.5" aria-hidden="true" /> 24/7 Emergency {EMERGENCY_PHONE}
           </a>
@@ -298,7 +301,7 @@ export function PageHero({
               </p>
             ) : null}
             {actions ? (
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+              <div className="hero-cta mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
                 {actions}
               </div>
             ) : null}
@@ -313,7 +316,7 @@ export function PageHero({
                 />
                 <div className="p-6 sm:p-7">
                   {asideTitle ? (
-                    <p className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                    <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
                       {asideTitle}
                     </p>
                   ) : null}
@@ -332,7 +335,7 @@ export function PageHero({
             <li
               key={item.label}
               className={cn(
-                "flex items-center gap-3 py-4 font-display text-[0.7rem] font-semibold uppercase leading-tight tracking-[0.14em] text-on-dark/85 sm:text-[0.78rem]",
+                "flex items-center gap-3 py-4 font-display text-[0.78rem] font-semibold uppercase leading-tight tracking-[0.14em] text-on-dark/85 sm:text-[0.78rem]",
                 index % 2 === 1 && "border-l border-on-dark/10 pl-4",
                 index >= 2 && "border-t border-on-dark/10 lg:border-t-0",
                 index === 2 && "lg:border-l lg:pl-4",
@@ -362,7 +365,7 @@ export function HeroStats({ stats }: { stats: { value: string; label: string }[]
             <span className="block font-display text-[2.1rem] font-bold leading-none text-brand-ink">
               {stat.value}
             </span>
-            <span className="mt-1.5 block font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="mt-1.5 block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {stat.label}
             </span>
           </dd>
@@ -380,7 +383,7 @@ export function HeroCall() {
       className="flex items-center justify-between gap-3 rounded-sm bg-safety-red px-5 py-4 text-white transition-colors hover:bg-safety-red-hover"
     >
       <span>
-        <span className="block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-white/85">
+        <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-white/85">
           24/7 Emergency
         </span>
         <span className="mt-0.5 block font-display text-xl font-bold tracking-[0.03em]">
@@ -500,52 +503,132 @@ export function LogoWall({
   );
 }
 
-/** Safety credentials + federal registrations — the trust signals procurement teams look for. */
-export function CredentialsStrip({ className }: { className?: string }) {
+/** Per-shape logo heights, so a round emblem and a wide wordmark read as equals. */
+const BADGE_SIZE = {
+  square: "max-h-11 sm:max-h-12 lg:max-h-[3.25rem]",
+  standard: "max-h-7 sm:max-h-8 lg:max-h-9",
+  wide: "max-h-6 sm:max-h-7 lg:max-h-8",
+} as const;
+
+function BadgeLogo({ badge }: { badge: (typeof certifications)[number] }) {
   return (
-    <div
-      className={cn(
-        "grid gap-px overflow-hidden rounded-sm border border-border bg-border lg:grid-cols-2",
-        className,
-      )}
-    >
-      <div className="bg-card p-7 sm:p-9">
-        <p className="eyebrow">Safety, training & compliance</p>
-        <ul className="mt-6 grid grid-cols-4 gap-3">
-          {certifications.map((certification) => (
+    <img
+      src={badge.image}
+      alt={badge.name}
+      title={badge.name}
+      width={badge.width}
+      height={badge.height}
+      loading="lazy"
+      decoding="async"
+      className={cn("h-auto w-auto max-w-full object-contain", BADGE_SIZE[badge.shape])}
+    />
+  );
+}
+
+/**
+ * Official credential and membership badges: NSC, TWIC, BCSP and ISNetworld.
+ * `band` is a slim full-width white strip (directly under a hero); `inline` is
+ * the same strip framed for use inside a section; `card` is a captioned 2 × 2
+ * block.
+ */
+export function TrustBadges({
+  layout = "band",
+  eyebrow = "Credentialed & verified",
+  text = "The safety credentials and memberships procurement and safety teams look for.",
+  className,
+}: {
+  layout?: "band" | "inline" | "card";
+  eyebrow?: string;
+  text?: string;
+  className?: string;
+}) {
+  if (layout === "card") {
+    return (
+      <div className={cn("rounded-sm bg-card p-5 shadow-card sm:p-6", className)}>
+        <p className="eyebrow">{eyebrow}</p>
+        <ul
+          className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border"
+          aria-label="Credentials and memberships"
+        >
+          {certifications.map((badge) => (
             <li
-              key={certification.name}
-              className="flex h-28 items-center justify-center rounded-sm border border-border bg-background p-3"
+              key={badge.name}
+              className="flex flex-col items-center justify-center gap-2.5 bg-card px-4 py-4 text-center"
             >
-              <img
-                src={certification.image}
-                alt={certification.name}
-                loading="lazy"
-                className="max-h-full w-auto object-contain"
-              />
+              <span className="flex h-14 w-full items-center justify-center">
+                <BadgeLogo badge={badge} />
+              </span>
+              <span className="font-display text-[0.78rem] font-semibold uppercase leading-snug tracking-[0.16em] text-muted-foreground">
+                {badge.label}
+              </span>
             </li>
           ))}
         </ul>
       </div>
-      <div className="bg-card p-7 sm:p-9">
-        <p className="eyebrow">Regulatory and Compliance Registration Numbers</p>
-        <ul className="mt-6 grid grid-cols-3 gap-3">
-          {registrations.map((registration) => (
-            <li
-              key={registration.label}
-              className="flex h-28 flex-col items-center justify-center rounded-sm border border-border bg-background p-3 text-center"
-            >
-              <span className="font-display text-3xl font-bold uppercase leading-none text-brand">
-                {registration.label}
-              </span>
-              <span className="mt-2 [overflow-wrap:break-word] font-display text-[0.78rem] font-semibold tracking-[0.02em] text-brand-ink sm:text-base">
-                {registration.value}
-              </span>
-            </li>
-          ))}
-        </ul>
+    );
+  }
+
+  const strip = (
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
+      {/* Phones & tablets: a centred, ruled heading over a grid of logo tiles. */}
+      <div className="lg:hidden">
+        <p className="flex items-center gap-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-brand">
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
+          <span className="shrink-0">{eyebrow}</span>
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        </p>
+        <p className="mx-auto mt-1.5 max-w-[19rem] text-center text-[0.8rem] leading-snug text-muted-foreground sm:max-w-none">
+          {text}
+        </p>
       </div>
+      {/* Desktop: label on the left, logos in one row. */}
+      <div className="hidden items-center gap-3 lg:flex lg:w-[15.5rem] lg:shrink-0 lg:border-r lg:border-border lg:pr-7 xl:w-[17rem]">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white">
+          <ShieldCheck className="size-4" aria-hidden="true" />
+        </span>
+        <p className="min-w-0 text-[0.84rem] leading-snug text-muted-foreground">
+          <span className="block font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand">
+            {eyebrow}
+          </span>
+          {text}
+        </p>
+      </div>
+      <ul
+        className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4 lg:items-center lg:gap-0"
+        aria-label="Credentials and memberships"
+      >
+        {certifications.map((badge, index) => (
+          <li
+            key={badge.name}
+            className={cn(
+              "flex h-[4.25rem] items-center justify-center rounded-md border border-border bg-white px-4 shadow-[0_1px_2px_rgb(15_25_55/0.05)]",
+              "lg:h-14 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-5 lg:shadow-none",
+              index > 0 && "lg:border-l lg:border-border",
+            )}
+          >
+            <BadgeLogo badge={badge} />
+          </li>
+        ))}
+      </ul>
     </div>
+  );
+
+  if (layout === "inline") {
+    return (
+      <div className={cn("rounded-sm border border-border bg-card px-5 py-4 sm:px-7", className)}>
+        {strip}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      aria-label="Credentials and memberships"
+      className={cn("border-y border-border bg-tint", className)}
+    >
+      <div className="site-container py-5 lg:py-5">{strip}</div>
+    </section>
   );
 }
 
@@ -648,12 +731,12 @@ export function EmergencyBanner() {
       <span className="site-container flex h-11 items-center justify-between gap-4 sm:h-10">
         <span className="flex min-w-0 items-center gap-2.5">
           <Siren className="size-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-          <span className="emergency-label truncate font-display text-[0.8rem] font-bold uppercase tracking-[0.16em] sm:text-[0.82rem]">
+          <span className="emergency-label shrink-0 whitespace-nowrap font-display text-[0.8rem] font-bold uppercase tracking-[0.16em] sm:text-[0.82rem]">
             <span className="sm:hidden">24/7 Emergency</span>
             <span className="hidden sm:inline">24/7 Emergency Service</span>
           </span>
-          <span className="hidden h-3.5 w-px bg-white/35 md:block" aria-hidden="true" />
-          <span className="hidden truncate text-[0.82rem] text-white/80 md:block">
+          <span className="hidden h-3.5 w-px bg-white/35 lg:block" aria-hidden="true" />
+          <span className="hidden truncate text-[0.82rem] text-white/80 lg:block">
             Rapid response, nationwide—every day of the year
           </span>
         </span>
@@ -687,10 +770,13 @@ export function Paragraphs({
   items,
   visible = 1,
   className,
+  collapse = "mobile",
 }: {
   items: readonly string[];
   visible?: number;
   className?: string;
+  /** "mobile" (default): extra paragraphs fold away on phones only. "all": on every screen. */
+  collapse?: "mobile" | "all";
 }) {
   const [expanded, setExpanded] = useState(false);
   const extra = items.length - visible;
@@ -702,15 +788,23 @@ export function Paragraphs({
       )}
     >
       {items.map((paragraph, index) => (
-        <p key={paragraph} className={cn(index >= visible && !expanded && "hidden md:block")}>
-          {paragraph}
+        <p
+          key={paragraph}
+          className={cn(
+            index >= visible && !expanded && (collapse === "all" ? "hidden" : "hidden md:block"),
+          )}
+        >
+          <ContactText text={paragraph} />
         </p>
       ))}
       {extra > 0 && !expanded ? (
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand md:hidden"
+          className={cn(
+            "inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand",
+            collapse === "mobile" && "md:hidden",
+          )}
         >
           Read more <ChevronDown className="size-4" aria-hidden="true" />
         </button>
@@ -742,6 +836,104 @@ export function Email({ address }: { address: string }) {
   );
 }
 
+/** A postal address in the site-wide format: "Street, Suite" / "City, ST ZIP". */
+export function AddressText({
+  lines,
+  className,
+}: {
+  lines: readonly string[];
+  className?: string;
+}) {
+  return (
+    <span className={cn("block", className)}>
+      {lines.map((line) => (
+        <span key={line} className="block">
+          {line}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A phone number in the site-wide format, always a tracked tel: link.
+ * `placement` names where it sits ("Contact · Ways to connect") for analytics;
+ * without it the tracker infers the placement from the page structure.
+ */
+export function PhoneLink({
+  line,
+  placement,
+  className,
+  children,
+}: {
+  line: keyof typeof PHONES;
+  placement?: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const phone = PHONES[line];
+  return (
+    <a
+      href={phone.tel}
+      className={className}
+      data-placement={placement}
+      aria-label={children ? undefined : `Call ${phone.label}: ${phone.display}`}
+    >
+      {children ?? <span className="whitespace-nowrap">{phone.display}</span>}
+    </a>
+  );
+}
+
+/** An email address in the site-wide format, always a mailto: link. */
+export function EmailLink({
+  address,
+  className,
+  children,
+}: {
+  address: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <a href={`mailto:${address}`} className={className}>
+      {children ?? <Email address={address} />}
+    </a>
+  );
+}
+
+const CONTACT_PATTERN = /(\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+
+/**
+ * Plain copy with any phone number or email address inside it turned into a
+ * proper link (numbers re-written in the site-wide format).
+ */
+export function ContactText({ text, linkClassName }: { text: string; linkClassName?: string }) {
+  const parts = text.split(CONTACT_PATTERN);
+  if (parts.length === 1) return <>{text}</>;
+  const linkClass = cn(
+    "font-semibold text-brand underline-offset-2 hover:underline",
+    linkClassName,
+  );
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (index % 2 === 0) return part;
+        if (part.includes("@"))
+          return (
+            <a key={index} href={`mailto:${part.toLowerCase()}`} className={linkClass}>
+              {part.toLowerCase()}
+            </a>
+          );
+        return (
+          <a key={index} href={telHref(part)} className={cn(linkClass, "whitespace-nowrap")}>
+            {formatPhone(part)}
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
 /* ----------------------------------------------------------- Animation -- */
 
 /**
@@ -751,11 +943,13 @@ export function Email({ address }: { address: string }) {
 export function Reveal({
   as: Tag = "div",
   delay = 0,
+  id,
   className,
   children,
 }: {
   as?: ElementType;
   delay?: number;
+  id?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -764,6 +958,7 @@ export function Reveal({
   return (
     <Tag
       ref={ref}
+      id={id}
       className={cn("reveal", visible && "is-visible", className)}
       style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}
     >

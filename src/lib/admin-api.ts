@@ -16,10 +16,12 @@ import {
   EVENTS,
   TICKET_CATEGORIES,
   defaultSettings,
+  MAX_CONTACTS_PER_DAY,
   emptyDay,
   pacificDate,
   pacificHour,
   uid,
+  type ContactClick,
   type DayStats,
   type SiteSettings,
   type StorageMode,
@@ -291,7 +293,9 @@ export const submitContactForm = createServerFn({ method: "POST" })
       email: z.string().trim().email().max(200),
       phone: z.string().trim().max(60).default(""),
       business: z.string().trim().max(200).default(""),
+      location: z.string().trim().max(200).default(""),
       interest: z.string().trim().max(200).default(""),
+      timeline: z.string().trim().max(60).default(""),
       message: z.string().trim().max(8000).default(""),
       page: z.string().max(300).default("/contact"),
       /** Honeypot: real visitors never fill it in. */
@@ -336,6 +340,46 @@ const browserOf = (ua: string) =>
             ? "Safari"
             : "Other";
 
+const osOf = (ua: string) =>
+  /iPhone|iPad|iPod/.test(ua)
+    ? "iOS"
+    : /Android/.test(ua)
+      ? "Android"
+      : /CrOS/.test(ua)
+        ? "ChromeOS"
+        : /Windows/.test(ua)
+          ? "Windows"
+          : /Mac OS X|Macintosh/.test(ua)
+            ? "macOS"
+            : /Linux/.test(ua)
+              ? "Linux"
+              : "Other";
+
+type Geo = { country: string; region: string; city: string };
+
+/** City-level location from Netlify's edge (never the IP address itself). */
+function geoOf(header: (name: string) => string | undefined): Geo {
+  const fallback = (header("x-country") ?? "").toUpperCase() || "Unknown";
+  const raw = header("x-nf-geo");
+  if (!raw) return { country: fallback, region: "", city: "" };
+  try {
+    const json = JSON.parse(
+      typeof atob === "function" ? atob(raw) : Buffer.from(raw, "base64").toString("utf8"),
+    ) as {
+      city?: string;
+      country?: { code?: string };
+      subdivision?: { code?: string; name?: string };
+    };
+    return {
+      country: (json.country?.code ?? fallback).toUpperCase(),
+      region: json.subdivision?.code ?? json.subdivision?.name ?? "",
+      city: json.city ?? "",
+    };
+  } catch {
+    return { country: fallback, region: "", city: "" };
+  }
+}
+
 async function dayKey(date: string) {
   return `analytics/days/${date}`;
 }
@@ -349,11 +393,39 @@ async function updateDay(mutate: (day: DayStats) => void) {
   await store.set(key, day);
 }
 
-async function recordEvent(name: string) {
+async function recordEvent(name: string, contact?: ContactClick) {
   await updateDay((day) => {
     day.events[name] = (day.events[name] ?? 0) + 1;
+    if (contact) day.contacts = [contact, ...(day.contacts ?? [])].slice(0, MAX_CONTACTS_PER_DAY);
   });
 }
+
+async function visitorId(ip: string, ua: string, date: string) {
+  const { createHash } = await import("node:crypto");
+  return createHash("sha256")
+    .update(`${await salt()}|${date}|${ip}|${ua}`)
+    .digest("hex")
+    .slice(0, 16);
+}
+
+const detailSchema = z.object({
+  kind: z.enum(["call", "email", "map"]),
+  target: z.string().max(120),
+  line: z.string().max(120),
+  title: z.string().max(160).default(""),
+  placement: z.string().max(110).default(""),
+  section: z.string().max(110).default(""),
+  label: z.string().max(130).default(""),
+  viewport: z.string().max(20).default(""),
+  scroll: z.number().int().min(0).max(100).default(0),
+  seconds: z.number().int().min(0).max(86_400).default(0),
+  pages: z.number().int().min(0).max(1000).default(0),
+  landing: z.string().max(200).default(""),
+  visitSource: z.string().max(120).default(""),
+  campaign: z.string().max(120).default(""),
+  language: z.string().max(20).default(""),
+  input: z.enum(["touch", "mouse"]).default("mouse"),
+});
 
 async function salt() {
   const store = await kv();
@@ -373,6 +445,7 @@ export const track = createServerFn({ method: "POST" })
       referrer: z.string().max(500).default(""),
       source: z.string().max(100).default(""),
       event: z.string().max(40).optional(),
+      detail: detailSchema.optional(),
     }),
   )
   .handler(async ({ data }) => {
@@ -383,24 +456,55 @@ export const track = createServerFn({ method: "POST" })
       const path = (data.path.split(/[?#]/)[0] || "/").slice(0, 200);
       if (path.startsWith("/admin")) return { ok: true };
 
-      if (data.kind === "event") {
-        if (data.event && data.event in EVENTS && data.event !== "form_submit")
-          await recordEvent(data.event);
-        return { ok: true };
-      }
-
       const ip =
         getRequestHeader("x-nf-client-connection-ip") ??
         getRequestIP({ xForwardedFor: true }) ??
         "";
-      const country = (getRequestHeader("x-country") ?? "").toUpperCase() || "Unknown";
-      const host = getRequestHeader("host") ?? "";
+      const geo = geoOf((name) => getRequestHeader(name) ?? undefined);
       const date = pacificDate();
-      const { createHash } = await import("node:crypto");
-      const visitor = createHash("sha256")
-        .update(`${await salt()}|${date}|${ip}|${ua}`)
-        .digest("hex")
-        .slice(0, 16);
+
+      if (data.kind === "event") {
+        if (!data.event || !(data.event in EVENTS) || data.event === "form_submit")
+          return { ok: true };
+        const detail = data.detail;
+        const contact: ContactClick | undefined = detail
+          ? {
+              t: new Date().toISOString(),
+              kind: detail.kind,
+              event: data.event,
+              target: detail.target,
+              line: detail.line,
+              path,
+              title: detail.title,
+              placement: detail.placement,
+              section: detail.section,
+              label: detail.label,
+              device: deviceOf(ua),
+              browser: browserOf(ua),
+              os: osOf(ua),
+              country: geo.country,
+              region: geo.region,
+              city: geo.city,
+              viewport: detail.viewport,
+              scroll: detail.scroll,
+              seconds: detail.seconds,
+              pages: detail.pages,
+              landing: detail.landing,
+              source: detail.visitSource,
+              campaign: detail.campaign,
+              language: detail.language,
+              input: detail.input,
+              hour: pacificHour(),
+              visitor: await visitorId(ip, ua, date),
+            }
+          : undefined;
+        await recordEvent(data.event, contact);
+        return { ok: true };
+      }
+
+      const country = geo.country;
+      const host = getRequestHeader("host") ?? "";
+      const visitor = await visitorId(ip, ua, date);
 
       let referrer = data.source ? `utm: ${data.source}` : "Direct";
       if (!data.source && data.referrer) {
@@ -469,6 +573,9 @@ export const getAnalytics = createServerFn({ method: "GET" })
         browsers: add(rest.browsers, sample.day.browsers),
         countries: add(rest.countries, sample.day.countries),
         events: add(rest.events, sample.day.events),
+        contacts: [...(rest.contacts ?? []), ...(sample.day.contacts ?? [])].sort((a, b) =>
+          b.t.localeCompare(a.t),
+        ),
         hours: rest.hours.map((value, hour) => value + (sample.day.hours[hour] ?? 0)),
         recent: [...rest.recent, ...sample.day.recent]
           .sort((a, b) => b.t.localeCompare(a.t))

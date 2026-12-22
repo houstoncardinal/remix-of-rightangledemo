@@ -12,6 +12,7 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --color-background: var(--background);
+  --color-tint: var(--tint);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -71,7 +72,10 @@
   --brand-ink: #1b2540;
   --mist: #b9c0d8;
   --mist-soft: #e4e7f0;
-  --background: #f6f7fb;
+  /* White is the default page and section background; --tint is the soft
+     gray used sparingly to separate a band or frame a panel. */
+  --background: #ffffff;
+  --tint: #f5f6fa;
   --foreground: #1b2540;
   --card: #ffffff;
   --card-foreground: #1b2540;
@@ -107,6 +111,7 @@
 .dark {
   color-scheme: dark;
   --background: oklch(0.16 0.05 258);
+  --tint: oklch(0.2 0.05 258);
   --foreground: oklch(0.985 0.006 230);
   --card: oklch(0.21 0.06 258);
   --card-foreground: oklch(0.985 0.006 230);
@@ -129,6 +134,9 @@
 
   html {
     scroll-behavior: smooth;
+    /* Reserve the scrollbar's space so locking scroll (menus, search) never
+       shifts the page or the header sideways. */
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -138,6 +146,12 @@
     font-size: 1rem;
     line-height: 1.6;
     text-rendering: optimizeLegibility;
+    /* Crisp type everywhere: real weights only (no faux bold or italic),
+       grayscale anti-aliasing and the fonts' own kerning. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    font-kerning: normal;
   }
 
   img {
@@ -186,7 +200,9 @@
 @utility display-title {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.025em;
+  /* Barlow Condensed is already narrow; only a hair of tightening keeps big
+     headlines dense without letters crowding together. */
+  letter-spacing: -0.008em;
   line-height: 0.96;
   text-transform: uppercase;
 }
@@ -194,9 +210,11 @@
 /* Dark sections: lift the accent tokens so eyebrows, rules and icons use the
    logo's mist tone and primary buttons a brighter step of the logo navy. */
 @utility surface-dark {
-  --primary: #4f6bb0;
+  /* Primary buttons stay the exact logo navy on dark sections too; a light
+     edge and shadow (see .btn-primary below) make them stand out. */
+  --primary: #334a76;
   --primary-foreground: #ffffff;
-  --primary-hover: #6580c4;
+  --primary-hover: #3f5a8f;
   --eyebrow: var(--mist);
   --ring: var(--mist);
   --border: color-mix(in oklab, var(--mist) 22%, transparent);
@@ -212,6 +230,63 @@
   --ring: #4a62a0;
   --border: #dde1ec;
   color: var(--foreground);
+}
+
+/* Primary buttons on dark sections: logo navy with a crisp light edge. */
+.surface-dark .btn-primary {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.32),
+    0 16px 34px -14px rgb(0 0 0 / 0.75);
+}
+.surface-dark .btn-primary:hover,
+.surface-dark .btn-primary:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    0 18px 38px -14px rgb(0 0 0 / 0.8);
+}
+
+/* Detail pages (divisions): a tighter vertical rhythm between sections,
+   without touching the hero or the slim credentials strip. */
+.compact-sections
+  > section:not(:first-child):not([aria-label="Credentials and memberships"])
+  > div.site-container {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .compact-sections
+    > section:not(:first-child):not([aria-label="Credentials and memberships"])
+    > div.site-container {
+    padding-top: 3.25rem;
+    padding-bottom: 3.25rem;
+  }
+}
+
+/* Hero banners: the main call to action is a white button with navy text. */
+.hero-cta .btn-primary {
+  background-color: #fff;
+  color: var(--navy-deep);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.9),
+    0 20px 44px -18px rgb(0 0 0 / 0.65);
+}
+.hero-cta .btn-primary svg {
+  color: var(--brand);
+}
+.hero-cta .btn-primary:hover,
+.hero-cta .btn-primary:focus-visible {
+  background-color: var(--mist-soft);
+  color: var(--navy-deep);
+  box-shadow:
+    0 0 0 1px var(--mist-soft),
+    0 24px 48px -18px rgb(0 0 0 / 0.7);
+}
+
+/* Phone numbers read identically everywhere: same digits, same spacing. */
+a[href^="tel:"],
+.phone-number {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.02em;
 }
 
 @utility hero-overlay {
@@ -242,10 +317,11 @@
 @utility form-field {
   width: 100%;
   border: 1px solid var(--color-input);
-  border-radius: var(--radius-sm);
+  border-radius: 0.5rem;
   background: var(--color-card);
   color: var(--color-card-foreground);
-  padding: 0.8rem 0.9rem;
+  padding: 0.75rem 0.95rem;
+  font-size: 1rem;
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease;
@@ -253,6 +329,17 @@
     border-color: var(--color-ring);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-ring) 16%, transparent);
     outline: none;
+  }
+  &::placeholder {
+    color: color-mix(in oklab, var(--color-muted-foreground) 70%, transparent);
+  }
+  &:hover:not(:focus) {
+    border-color: color-mix(in oklab, var(--color-brand) 40%, var(--color-input));
+  }
+  /* Only after the visitor has interacted: a calm red edge on invalid fields. */
+  &:user-invalid {
+    border-color: var(--safety-red);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--safety-red) 12%, transparent);
   }
 }
 
@@ -299,17 +386,24 @@ summary::-webkit-details-marker {
   }
 }
 
-/* Homepage market strip
-   Desktop: four photo panels cut on a shared diagonal; each panel's CTA bar
-   spans its full width so the bar inherits the same diagonal edges. Hovering
-   a panel widens it and reveals its description.
-   Tablet: 2 x 2 grid. Phone: swipeable cards with a slanted CTA bar. */
+@property --skew {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4rem;
+}
+
+/* Photo-card strips (markets, water, proven results…) — see PanelStrip.
+   Phone: one column. Tablet: two. Desktop: one row cut on a shared diagonal;
+   the hovered card opens to about half the row. Every state has its own
+   layer laid out at that state's final width (container-query maths below),
+   so nothing reflows while the cards animate. */
 .market-strip {
-  --skew: 4rem;
+  --skew: 3rem;
   --seam: 6px;
+  --grow: 2.4;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
 }
 .market-panel {
   position: relative;
@@ -317,98 +411,314 @@ summary::-webkit-details-marker {
   overflow: hidden;
   border-radius: 2px;
 }
+.market-photo {
+  transition: transform 1200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.market-panel:hover .market-photo,
+.market-panel[data-state="open"] .market-photo {
+  transform: scale(1.05);
+}
+.market-scrim {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--navy-deep) 40%, transparent) 0%,
+    transparent 26%,
+    transparent 52%,
+    color-mix(in oklab, var(--navy-deep) 30%, transparent) 100%
+  );
+  transition: background-color 450ms ease;
+}
+/* Phones & tablets: the photo is a clear media block on top; the dark body
+   sits below it and cuts into the photo on the brand diagonal. Desktop
+   (below) layers everything over a full-height photo instead. */
+.market-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--navy);
+}
+.market-layer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin-top: -1.5rem;
+}
+.market-layer > .market-bar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+/* Every card's body fills its row; the call to action sits on the bottom
+   edge, so cards side by side always line up. */
+.market-layer-rest .market-pad {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.market-layer-narrow,
+.market-layer-open {
+  display: none;
+}
 .market-bar {
-  clip-path: polygon(0 1rem, 100% 0, 100% 100%, 0 100%);
-  padding-top: 1.6rem;
+  clip-path: polygon(0 1.5rem, 100% 0, 100% 100%, 0 100%);
+  padding-top: 2.4rem;
+  background: var(--navy-deep);
+  transition: background 500ms ease;
 }
-/* Two photos split on a diagonal (homepage market cards). The seam runs from
-   66% on the left to 44% on the right of the photo area. */
-.market-split {
-  height: 70%;
+@media (hover: hover) {
+  .market-panel:hover .market-layer-rest .market-bar {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--brand) 90%, transparent),
+      color-mix(in oklab, var(--navy) 97%, transparent)
+    );
+  }
 }
-.market-split-top {
-  top: 0;
-  height: 66%;
-  clip-path: polygon(0 0, 100% 0, 100% 66.67%, 0 100%);
-}
-.market-split-bottom {
-  bottom: 0;
-  height: 56%;
-  clip-path: polygon(0 39.29%, 100% 0, 100% 100%, 0 100%);
-}
-.market-split-seam {
-  stroke: #fff;
-  stroke-width: 4px;
-}
-/* Odd panel counts: the last panel spans the full row below lg. */
-.market-strip-odd > .market-panel:last-child {
-  grid-column: span 2;
+.market-pad {
+  padding: 0 1.25rem 1.25rem;
 }
 @media (min-width: 640px) {
   .market-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
   }
-  .market-bar {
-    clip-path: polygon(0 1.6rem, 100% 0, 100% 100%, 0 100%);
-    padding-top: 2.6rem;
+  /* Odd panel counts: the last panel spans the row below lg. */
+  .market-strip-odd > .market-panel:last-child {
+    grid-column: span 2;
+  }
+  .market-strip-odd > .market-panel:last-child .market-media {
+    aspect-ratio: 21 / 9;
+  }
+  /* Two columns: titles reserve two lines so taglines line up too. */
+  .market-rest-title {
+    min-height: 2.1em;
+  }
+  .market-pad {
+    padding: 0 1.5rem 1.5rem;
+  }
+  .market-tag {
+    padding-inline: 1.5rem;
   }
 }
+@media (max-width: 639px) {
+  .market-tag {
+    padding-inline: 1.25rem;
+  }
+  /* Phones: one swipeable row instead of a tall stack — each card peeks
+     past the edge so the row reads as scrollable. */
+  .market-strip {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .market-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .market-strip > .market-panel {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+}
+
 @media (min-width: 1024px) {
   .market-strip {
+    container-type: inline-size;
     display: flex;
     gap: 0;
   }
+  .market-strip-odd > .market-panel:last-child {
+    grid-column: auto;
+  }
   .market-panel {
+    /* Widths of each state, resolved against the strip (a size container).
+       Negative margins overlap neighbours by (skew - seam). */
+    --total: calc(100cqw + (var(--n) - 1) * (var(--skew) - var(--seam)));
+    --w-rest: calc(var(--total) / var(--n));
+    --w-open: calc(var(--total) * var(--grow) / (var(--grow) + var(--n) - 1));
+    --w-narrow: calc(var(--total) / (var(--grow) + var(--n) - 1));
+    --in-left: calc(var(--skew) * 0.35 + 1.25rem);
+    --in-right: calc(var(--skew) + 1.25rem);
     flex: 1 1 0;
     min-width: 0;
     border-radius: 0;
     margin-left: calc(var(--seam) - var(--skew));
     clip-path: polygon(var(--skew) 0, 100% 0, calc(100% - var(--skew)) 100%, 0 100%);
-    transition: flex-grow 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: flex-grow 600ms cubic-bezier(0.22, 0.75, 0.2, 1);
   }
   .market-panel:first-child {
+    --in-left: 2rem;
     margin-left: 0;
     clip-path: polygon(0 0, 100% 0, calc(100% - var(--skew)) 100%, 0 100%);
   }
   .market-panel:last-child {
+    --in-right: 2rem;
     clip-path: polygon(var(--skew) 0, 100% 0, 100% 100%, 0 100%);
   }
-  .market-strip:hover .market-panel {
-    flex-grow: 0.86;
+  .market-panel[data-state="open"] {
+    flex-grow: var(--grow);
   }
-  .market-strip .market-panel:hover,
-  .market-strip .market-panel:focus-within {
-    flex-grow: 1.45;
-  }
-  /* The bar spans the whole panel; the panel's clip gives it diagonal ends. */
-  .market-bar {
-    clip-path: none;
-    padding-top: 1.5rem;
-  }
-  .market-bar-inner {
-    padding-left: calc(var(--skew) * 0.22 + 1.75rem);
-    padding-right: calc(var(--skew) + 1rem);
-  }
-  .market-panel:first-child .market-bar-inner {
-    padding-left: 2rem;
-  }
-  .market-panel:last-child .market-bar-inner {
-    padding-right: 2rem;
-  }
-  .market-panel:not(:first-child) .market-bar-inner {
-    padding-left: calc(var(--skew) * 0.35 + 1.25rem);
-  }
-  /* The top-left corner of every panel but the first sits a full skew in. */
   .market-tag {
-    padding-left: 2rem;
+    padding-left: var(--in-left);
+    padding-right: var(--in-right);
   }
   .market-panel:not(:first-child) .market-tag {
-    padding-left: calc(var(--skew) + 1.5rem);
+    padding-left: calc(var(--skew) + 1.25rem);
+  }
+
+  .market-media,
+  .market-strip-odd > .market-panel:last-child .market-media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  /* Layers: fixed widths, cross-faded. */
+  .market-layer {
+    position: absolute;
+    inset: auto auto 0 0;
+    margin-top: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 180ms ease,
+      visibility 0s linear 180ms;
+  }
+  .market-layer-narrow,
+  .market-layer-open {
+    display: block;
+  }
+  .market-layer-rest {
+    width: var(--w-rest);
+  }
+  /* One bar height for every resting card in a row (measured by
+     PanelStrip from the tallest card), so titles always align. */
+  .market-layer-rest > .market-bar {
+    height: var(--rest-bar, auto);
+  }
+  .market-layer-narrow {
+    width: var(--w-narrow);
+  }
+  .market-layer-open {
+    top: 0;
+    width: var(--w-open);
+  }
+  .market-panel[data-state="rest"] .market-layer-rest,
+  .market-panel[data-state="narrow"] .market-layer-narrow,
+  .market-panel[data-state="open"] .market-layer-open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 320ms ease 260ms,
+      visibility 0s linear 0s;
+  }
+  /* Before any hover the resting layer simply shows. */
+  .market-strip:not([data-expanded]) .market-panel .market-layer-rest {
+    transition-delay: 200ms, 0s;
+  }
+  /* The bar fades up from the bottom instead of sitting as a solid block,
+     so each card's photo stays clearly visible above the headline. */
+  .market-bar {
+    clip-path: none;
+    padding-top: 3.25rem;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in oklab, var(--navy-deep) 70%, transparent) 34%,
+      color-mix(in oklab, var(--navy-deep) 93%, transparent) 100%
+    );
+  }
+  .market-panel:hover .market-layer-rest .market-bar {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in oklab, var(--brand) 78%, transparent) 34%,
+      color-mix(in oklab, var(--navy) 96%, transparent) 100%
+    );
+  }
+  /* Five or more cards to a row: the resting card keeps to the headline,
+     the figure and the cue — the full scope opens on hover. */
+  .market-strip[data-dense] .market-layer-rest .market-rest-tagline {
+    display: none;
+  }
+  .market-strip[data-dense] .market-layer-rest .market-rest-title {
+    margin-bottom: 1rem;
+    font-size: 1.35rem;
+  }
+  .market-strip[data-dense] > .market-panel {
+    height: 30rem;
+  }
+  .market-strip[data-dense] .market-metric {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+  }
+  .market-strip[data-dense] .market-metric-label {
+    min-height: 0;
+  }
+  .market-pad {
+    padding: 0 var(--in-right) 1.6rem var(--in-left);
+  }
+  .market-layer-narrow .market-pad {
+    padding-right: calc(var(--skew) * 0.9 + 0.75rem);
+    padding-bottom: 1.4rem;
+  }
+  .market-panel[data-state="narrow"] .market-scrim {
+    background-color: color-mix(in oklab, var(--navy-deep) 32%, transparent);
+  }
+  .market-panel[data-state="narrow"]:hover .market-scrim {
+    background-color: transparent;
+  }
+  .market-tag {
+    transition: opacity 250ms ease;
+  }
+  .market-panel[data-state="narrow"] .market-tag-label {
+    opacity: 0;
+  }
+  /* The open card carries its own number and label. */
+  .market-panel[data-state="open"] .market-tag {
+    opacity: 0;
+  }
+
+  /* The open card's light panel rises from the bottom of the photo. */
+  .market-card {
+    position: absolute;
+    left: calc(var(--skew) * 0.7 + 1rem);
+    right: calc(var(--skew) + 1rem);
+    bottom: 1.25rem;
+    transform: translateY(0.9rem);
+    transition: transform 520ms cubic-bezier(0.22, 0.75, 0.2, 1) 240ms;
+  }
+  .market-panel:first-child .market-card {
+    left: 1.5rem;
+  }
+  .market-panel:last-child .market-card {
+    right: 1.5rem;
+  }
+  .market-panel[data-state="open"] .market-card {
+    transform: none;
+  }
+}
+@media (min-width: 1280px) {
+  .market-strip {
+    --grow: 2.6;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .market-panel {
-    transition: none;
+  .market-panel,
+  .market-photo,
+  .market-layer,
+  .market-card,
+  .market-bar {
+    transition: none !important;
   }
 }
 
@@ -418,141 +728,6 @@ summary::-webkit-details-marker {
   }
   to {
     transform: scaleX(1);
-  }
-}
-
-/* ---------------------------------------------------------------- Hero --
-   The homepage photo is laid out as a "cover" box with the photo's own
-   aspect ratio, so the animated layers (drifting clouds, the glowing sun) stay
-   pinned to the same spot in the photo at every screen size. Scrolling
-   parallaxes the scene; the pointer adds a little depth on desktop. */
-.hero-frame {
-  container-type: size;
-  --fx: 0.68;
-}
-@media (min-width: 1280px) {
-  .hero-frame {
-    --fx: 0.75;
-  }
-}
-.hero-scene {
-  --w: max(100cqw, 177.78cqh);
-  --h: max(100cqh, 56.25cqw);
-  position: absolute;
-  width: var(--w);
-  height: var(--h);
-  left: calc((100cqw - var(--w)) * var(--fx));
-  top: calc((100cqh - var(--h)) * 0.5);
-  transform-origin: 55% 100%;
-  transform: translate3d(
-      calc(var(--hero-mx, 0) * -10px),
-      calc(var(--hero-p, 0) * 48px + var(--hero-my, 0) * -5px),
-      0
-    )
-    scale(1.08);
-  will-change: transform;
-}
-.hero-clouds {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 58%;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 100%);
-  transform: translate3d(calc(var(--hero-mx, 0) * -14px), 0, 0);
-}
-.hero-clouds::before,
-.hero-clouds::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 200%;
-  background-repeat: repeat-x;
-  background-size: 50% 100%;
-  animation: hero-drift 150s linear infinite;
-}
-.hero-clouds::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='480'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0011 0.012' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.8 0 0 0 0 0.58 0 0 0 2.3 -1.16'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23c)'/%3E%3C/svg%3E");
-  mix-blend-mode: screen;
-  opacity: 0.32;
-}
-.hero-clouds::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='480'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0014 0.01' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.06 0 0 0 0 0.1 0 0 0 2.8 -1.3'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23c)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-  animation-duration: 240s;
-}
-.hero-sun {
-  position: absolute;
-  left: 55.3%;
-  top: 41.8%;
-  width: 30%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  pointer-events: none;
-  scale: calc(1 + var(--hero-p, 0) * 0.35);
-}
-.hero-sun::before,
-.hero-sun::after {
-  content: "";
-  position: absolute;
-  border-radius: 9999px;
-  mix-blend-mode: screen;
-}
-.hero-sun::before {
-  inset: 0;
-  background: radial-gradient(
-    circle,
-    rgb(255 244 210 / 1) 0%,
-    rgb(255 206 128 / 0.75) 8%,
-    rgb(255 165 75 / 0.34) 24%,
-    rgb(255 140 50 / 0.1) 44%,
-    transparent 62%
-  );
-  animation: hero-sun-pulse 6s ease-in-out infinite alternate;
-}
-.hero-sun::after {
-  inset: -55%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgb(255 214 150 / 0.22) 0deg 1.6deg,
-    transparent 1.6deg 11deg
-  );
-  -webkit-mask-image: radial-gradient(circle, #000 0%, rgb(0 0 0 / 0.5) 18%, transparent 52%);
-  mask-image: radial-gradient(circle, #000 0%, rgb(0 0 0 / 0.5) 18%, transparent 52%);
-  animation: hero-rays 140s linear infinite;
-  opacity: 0.9;
-}
-@keyframes hero-drift {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-@keyframes hero-sun-pulse {
-  from {
-    opacity: 0.7;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-@keyframes hero-rays {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-scene {
-    transform: scale(1.08);
-  }
-  .hero-clouds::before,
-  .hero-clouds::after,
-  .hero-sun::before,
-  .hero-sun::after {
-    animation: none;
   }
 }
 
@@ -618,6 +793,44 @@ html[data-a11y-size="160"] :is(.header-main, .emergency-bar > span) {
     display: none;
   }
 }
+/* Dark contrast: invert the page, then re-invert photos and video so they
+   stay natural. Combined with grayscale when both are on. */
+html[data-a11y-dark] {
+  filter: invert(1) hue-rotate(180deg);
+  background: #fff;
+}
+html[data-a11y-dark][data-a11y-gray] {
+  filter: invert(1) hue-rotate(180deg) grayscale(1);
+}
+html[data-a11y-dark] :is(img, video, picture, [style*="background-image"]) {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* Sections that are already dark stay as designed (light text on navy). */
+html[data-a11y-dark] :is(.surface-dark, .emergency-bar) {
+  filter: invert(1) hue-rotate(180deg);
+}
+html[data-a11y-dark] :is(.surface-dark, .emergency-bar) :is(img, video, picture) {
+  filter: none;
+}
+/* Credential badges keep a light tile so dark logos stay legible. */
+html[data-a11y-dark] [aria-label="Credentials and memberships"] li {
+  background: #000;
+  border-radius: 6px;
+}
+/* The navy logo turns light on the dark page. */
+html[data-a11y-dark] img[src*="/brand/"] {
+  filter: none;
+}
+html[data-a11y-headings] main :is(h1, h2, h3, h4) {
+  outline: 2px dashed color-mix(in oklab, var(--brand) 70%, transparent);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+.a11y-speaking {
+  outline: 3px solid var(--safety-red) !important;
+  outline-offset: 4px;
+  background: color-mix(in oklab, #fde68a 55%, transparent) !important;
+}
 html[data-a11y-gray] {
   filter: grayscale(1);
 }
@@ -639,9 +852,6 @@ html[data-a11y-still] *::after {
 html[data-a11y-still] .reveal {
   opacity: 1 !important;
   transform: none !important;
-}
-html[data-a11y-still] .hero-scene {
-  transform: scale(1.08) !important;
 }
 html[data-a11y-cursor],
 html[data-a11y-cursor] * {
@@ -667,9 +877,8 @@ html[data-a11y-noimg] main img,
 html[data-a11y-noimg] footer img:not([src*="brand"]) {
   visibility: hidden !important;
 }
-html[data-a11y-noimg] .hero-clouds,
-html[data-a11y-noimg] .hero-sun {
-  display: none;
+html[data-a11y-noimg] main video {
+  visibility: hidden !important;
 }
 
 /* ------------------------------------------------------ Emergency top bar -- */

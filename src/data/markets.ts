@@ -33,10 +33,12 @@ export type Market = {
   tagline: string;
   /** One-line summary used on cards. */
   description: string;
-  /** Homepage market card: one-line summary and two photos split on a diagonal. */
-  card: { summary: string; images: [MarketImage, MarketImage] };
+  /** Homepage market card: one-line summary and one highly relevant photo. */
+  card: { summary: string; image: MarketImage };
   image: string;
   imageAlt: string;
+  /** A second photo for the page's overview — never the same as the hero. */
+  overview: MarketImage;
   metaTitle: string;
   metaDescription: string;
   intro: string[];
@@ -78,19 +80,17 @@ export const markets: Market[] = [
     description: "Integrated facility solutions for demanding, always-on operations.",
     card: {
       summary: "Manufacturing, processing and industrial facility solutions.",
-      images: [
-        {
-          src: "/images/field/forklift-charging.jpg",
-          alt: "Forklift charging stations protected by new yellow guardrails in a distribution center",
-        },
-        {
-          src: "/images/field/ras-truck-sunrise.jpg",
-          alt: "An RAS service truck at an industrial processing facility at sunrise",
-        },
-      ],
+      image: {
+        src: "/images/field/ras-truck-sunrise.jpg",
+        alt: "An RAS service truck at an industrial processing facility at sunrise",
+      },
     },
     image: "/images/field/ras-truck-sunrise.jpg",
     imageAlt: "An RAS service truck at an industrial processing facility at sunrise",
+    overview: {
+      src: "/images/field/plant-walkthrough.jpg",
+      alt: "An RAS technician walking through an active industrial process facility",
+    },
     metaTitle: "Commercial & Industrial Facility Services | RAS",
     metaDescription:
       "Facility operations, maintenance, construction and multi-site programs for manufacturing, distribution, aerospace and venues—trusted by Fortune 50 clients.",
@@ -174,19 +174,17 @@ export const markets: Market[] = [
     description: "Accountable execution for mission-critical public-sector facilities.",
     card: {
       summary: "Supporting public infrastructure and mission-critical operations.",
-      images: [
-        {
-          src: "/images/field/secured-site-trailer.jpg",
-          alt: "An RAS field trailer beside a site-safety vehicle at a secured facility",
-        },
-        {
-          src: "/images/field/night-crew-perimeter.jpg",
-          alt: "An RAS crew reviewing work at night along a secured perimeter fence",
-        },
-      ],
+      image: {
+        src: "/images/field/night-crew-perimeter.jpg",
+        alt: "An RAS crew reviewing work at night along a secured perimeter fence",
+      },
     },
-    image: "/images/field/secured-site-trailer.jpg",
-    imageAlt: "An RAS field trailer beside a site-safety vehicle at a secured facility",
+    image: "/images/field/crew-mobilization-walk.jpg",
+    imageAlt: "An RAS crew in hard hats and RAS safety vests mobilizing on site",
+    overview: {
+      src: "/images/field/night-crew-perimeter.jpg",
+      alt: "RAS crew members coordinating a night operation at a secured perimeter",
+    },
     metaTitle: "Government & Defense Contractor | SAM, CAGE 6BTA7 | RAS",
     metaDescription:
       "Facility support, construction, emergency response and OCONUS support for government and military clients. Active SAM, CAGE 6BTA7, CMMC Level 1, MBE.",
@@ -257,19 +255,18 @@ export const markets: Market[] = [
     description: "Resilient water systems, civil work, and rapid field response.",
     card: {
       summary: "Building and maintaining the essential systems that power our communities.",
-      images: [
-        {
-          src: "/images/ras/coast-to-coast.jpg",
-          alt: "RAS trucks and traffic control set up for roadside utility work at sunrise",
-        },
-        {
-          src: "/images/field/grader-sitework.jpg",
-          alt: "A motor grader preparing a site for paving",
-        },
-      ],
+      image: {
+        src: "/images/field/grader-sitework.jpg",
+        alt: "A motor grader shaping the subgrade for new site infrastructure",
+      },
     },
-    image: "/images/ras/coast-to-coast.jpg",
-    imageAlt: "RAS trucks and traffic control set up for roadside utility work at sunrise",
+    image: "/images/field/treatment-plant-crane-lift.jpg",
+    imageAlt:
+      "A crane lift at a treatment plant as RAS crews stage equipment beside a clarifier tank",
+    overview: {
+      src: "/images/field/night-utility-work.jpg",
+      alt: "An RAS utility crew working a roadway infrastructure job at night behind traffic control",
+    },
     metaTitle: "Civil, Utility & Water Infrastructure | Right Angle Solutions",
     metaDescription:
       "Civil and utility infrastructure, water and wastewater systems, stormwater, pump stations, pipelines and infrastructure failure response—site work to repair.",
@@ -325,19 +322,17 @@ export const markets: Market[] = [
     description: "Water reuse, wastewater management, cleaner energy, and compliance that lasts.",
     card: {
       summary: "Water, energy and resource solutions for a more resilient future.",
-      images: [
-        {
-          src: "/images/field/tank-catwalk.jpg",
-          alt: "An RAS technician on the catwalk of a treatment tank",
-        },
-        {
-          src: "/images/field/crew-sunrise-equipment.jpg",
-          alt: "RAS crew members reviewing pump equipment at a treatment plant at sunrise",
-        },
-      ],
+      image: {
+        src: "/images/field/crew-sunrise-equipment.jpg",
+        alt: "RAS crew members reviewing pump equipment at a treatment plant at sunrise",
+      },
     },
     image: "/images/field/tank-catwalk.jpg",
     imageAlt: "An RAS technician on the catwalk of a treatment tank",
+    overview: {
+      src: "/images/field/membrane-lift-sky.jpg",
+      alt: "A membrane filtration module lifted into place for a water reuse system",
+    },
     metaTitle: "Water Reuse, Wastewater & EV Charging Services | RAS",
     metaDescription:
       "Wastewater management, water reuse and conservation, stormwater, design-build EV charging, remediation and environmental compliance for resilient operations.",

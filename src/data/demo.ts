@@ -383,8 +383,49 @@ const EVENT_RATES = {
   request_service: 0.026,
   form_submit: 0.009,
   email: 0.011,
+  directions: 0.006,
   careers: 0.01,
 };
+
+/** Where sample calls come from (placement and the section label around it). */
+const CALL_SPOTS: [string, string, number][] = [
+  ["Header · Emergency bar", "", 0.34],
+  ["Page · Ways to connect", "Ways to connect", 0.12],
+  ["Footer", "Contact", 0.14],
+  ["Overlay · Main menu", "Main menu", 0.11],
+  ["Page · Get help now", "Get help now", 0.07],
+  ["Page · Offices", "Offices", 0.06],
+  ["Page · Frequently asked questions", "Frequently asked questions", 0.05],
+  ["Page · Send a message", "Send a message", 0.04],
+  ["Page · Emergency response", "Emergency response", 0.07],
+];
+const CITIES: [string, string, string, number][] = [
+  ["US", "CA", "Los Angeles", 0.16],
+  ["US", "CA", "Anaheim", 0.1],
+  ["US", "CA", "Riverside", 0.08],
+  ["US", "TX", "Dallas", 0.1],
+  ["US", "FL", "Orlando", 0.07],
+  ["US", "GA", "Atlanta", 0.07],
+  ["US", "ID", "Twin Falls", 0.05],
+  ["US", "AZ", "Phoenix", 0.06],
+  ["US", "NV", "Las Vegas", 0.05],
+  ["US", "VA", "Arlington", 0.05],
+  ["US", "WA", "Seattle", 0.04],
+  ["US", "IL", "Chicago", 0.04],
+  ["US", "NY", "New York", 0.04],
+  ["CA", "ON", "Toronto", 0.02],
+];
+const pick = <T>(items: [...unknown[], number][], random: () => number) => {
+  const total = items.reduce((sum, item) => sum + (item[item.length - 1] as number), 0);
+  let roll = random() * total;
+  for (const item of items) {
+    roll -= item[item.length - 1] as number;
+    if (roll <= 0) return item as unknown as T;
+  }
+  return items[0] as unknown as T;
+};
+const pickKey = (weights: Record<string, number>, random: () => number) =>
+  pick<[string, number]>(Object.entries(weights), random)[0];
 /** Weekday traffic by hour (Pacific): business hours dominate. */
 const HOUR_WEIGHTS = [
   0.4, 0.3, 0.2, 0.2, 0.3, 0.8, 1.8, 3.2, 4.4, 5, 5.1, 4.8, 4.2, 4.7, 4.9, 4.5, 3.8, 2.8, 2.1, 1.8,
@@ -435,5 +476,80 @@ export function demoDay(date: string): { day: DayStats; visitorCount: number } {
       country: random() > 0.06 ? "US" : "CA",
     }));
   }
+  // Sample call / email / directions log entries that match the counts above.
+  const lastHourForLog = isToday ? pacificHour() : 23;
+  const contactEvents: [string, "call" | "email" | "map"][] = [
+    ["call_emergency", "call"],
+    ["call_office", "call"],
+    ["email", "email"],
+    ["directions", "map"],
+  ];
+  day.contacts = contactEvents
+    .flatMap(([event, kind]) =>
+      Array.from({ length: day.events[event] ?? 0 }, (_, index) => {
+        const [placement, section] = pick<[string, string, number]>(CALL_SPOTS, random);
+        const [country, region, city] = pick<[string, string, string, number]>(CITIES, random);
+        const device = pickKey(DEVICES, random);
+        const mobile = device !== "Desktop";
+        const hour = Math.min(lastHourForLog, 7 + Math.floor(random() * 11));
+        const at = new Date(
+          `${date}T${String(hour).padStart(2, "0")}:${String(Math.floor(random() * 60)).padStart(2, "0")}:00-08:00`,
+        );
+        const path =
+          event === "call_emergency" && random() > 0.5
+            ? "/capabilities/emergency-response"
+            : pickKey(PAGES, random);
+        return {
+          t: at.toISOString(),
+          kind,
+          event,
+          target:
+            kind === "call"
+              ? event === "call_emergency"
+                ? "+18552180440"
+                : "+19519343081"
+              : kind === "email"
+                ? "service@rightanglesolutionsinc.com"
+                : "map",
+          line:
+            event === "call_emergency"
+              ? "24/7 Emergency"
+              : event === "call_office"
+                ? "Office"
+                : kind === "email"
+                  ? "service@rightanglesolutionsinc.com"
+                  : "Corporate office",
+          path,
+          title: "Right Angle Solutions",
+          placement,
+          section,
+          label:
+            kind === "call"
+              ? event === "call_emergency"
+                ? "(855) 218-0440"
+                : "(951) 934-3081"
+              : "",
+          device,
+          browser: pickKey(BROWSERS, random),
+          os: mobile ? (random() > 0.45 ? "iOS" : "Android") : random() > 0.3 ? "Windows" : "macOS",
+          country,
+          region,
+          city,
+          viewport: mobile ? "390×844" : "1440×900",
+          scroll: Math.round(random() * 100),
+          seconds: Math.round(8 + random() * 220),
+          pages: 1 + Math.floor(random() * 5),
+          landing: pickKey(PAGES, random),
+          source: pickKey(SOURCES, random),
+          campaign: "",
+          language: "en-US",
+          input: mobile ? ("touch" as const) : ("mouse" as const),
+          hour,
+          visitor: `demo${index}${Math.floor(random() * 1e6)}`,
+        };
+      }),
+    )
+    .sort((a, b) => b.t.localeCompare(a.t));
+
   return { day, visitorCount };
 }

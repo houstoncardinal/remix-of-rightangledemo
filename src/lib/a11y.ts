@@ -18,8 +18,13 @@ export type A11ySettings = {
   readableFont: boolean;
   spacing: boolean;
   contrast: boolean;
+  /** Dark background, light text (inverted colors, photos kept natural). */
+  darkContrast: boolean;
   grayscale: boolean;
   highlightLinks: boolean;
+  highlightHeadings: boolean;
+  /** Click any text to hear it read aloud. */
+  readAloud: boolean;
   stopMotion: boolean;
   bigCursor: boolean;
   focusRing: boolean;
@@ -32,8 +37,11 @@ export const defaultA11y: A11ySettings = {
   readableFont: false,
   spacing: false,
   contrast: false,
+  darkContrast: false,
   grayscale: false,
   highlightLinks: false,
+  highlightHeadings: false,
+  readAloud: false,
   stopMotion: false,
   bigCursor: false,
   focusRing: false,
@@ -44,8 +52,11 @@ export const defaultA11y: A11ySettings = {
 export type A11yToggle = Exclude<keyof A11ySettings, "textSize">;
 
 /** One-tap presets. Each turns on a set of options; turning it off clears them. */
+export type A11yProfileId =
+  "low-vision" | "blind" | "dyslexia" | "seizure" | "adhd" | "cognitive" | "keyboard";
+
 export const A11Y_PROFILES: {
-  id: string;
+  id: A11yProfileId;
   label: string;
   description: string;
   settings: Partial<A11ySettings>;
@@ -53,31 +64,49 @@ export const A11Y_PROFILES: {
   {
     id: "low-vision",
     label: "Low vision",
-    description: "Larger text, high contrast and a clearer typeface.",
+    description: "Larger text, high contrast, a clearer typeface and a larger cursor.",
     settings: { textSize: 2, contrast: true, readableFont: true, bigCursor: true },
+  },
+  {
+    id: "blind",
+    label: "Blind & screen reader",
+    description: "Click-to-listen reading, strong focus outlines and marked headings and links.",
+    settings: { readAloud: true, focusRing: true, highlightLinks: true, highlightHeadings: true },
   },
   {
     id: "dyslexia",
     label: "Dyslexia friendly",
-    description: "A readable typeface, roomier spacing and a reading guide.",
+    description: "A readable typeface, roomier spacing and a reading mask.",
     settings: { readableFont: true, spacing: true, readingGuide: true },
   },
   {
-    id: "motion",
-    label: "Motion & seizure safe",
-    description: "Stops animation, video-like motion and flashing effects.",
-    settings: { stopMotion: true },
+    id: "seizure",
+    label: "Seizure & motion safe",
+    description: "Stops animation and video motion and softens color.",
+    settings: { stopMotion: true, grayscale: true },
   },
   {
-    id: "focus",
-    label: "Focus & ADHD",
-    description: "Calms motion and guides the eye line by line.",
-    settings: { stopMotion: true, readingGuide: true, highlightLinks: true },
+    id: "adhd",
+    label: "ADHD & focus",
+    description: "Calms motion, marks headings and keeps your place with a reading mask.",
+    settings: { stopMotion: true, readingGuide: true, highlightHeadings: true },
+  },
+  {
+    id: "cognitive",
+    label: "Cognitive & learning",
+    description: "Clear typeface, spacing, marked headings and links, and read-aloud.",
+    settings: {
+      readableFont: true,
+      spacing: true,
+      highlightHeadings: true,
+      highlightLinks: true,
+      readAloud: true,
+    },
   },
   {
     id: "keyboard",
     label: "Keyboard & switch",
-    description: "Strong focus outlines and clearly marked links.",
+    description: "Strong focus outlines and clearly marked links for non-mouse use.",
     settings: { focusRing: true, highlightLinks: true },
   },
 ];
@@ -101,12 +130,17 @@ export function saveA11y(settings: A11ySettings) {
   }
 }
 
-const ATTRS: Record<A11yToggle, string> = {
+/** Settings that act in the browser rather than through CSS. */
+type ScriptedToggle = "readAloud";
+
+const ATTRS: Record<Exclude<A11yToggle, ScriptedToggle>, string> = {
   readableFont: "data-a11y-font",
   spacing: "data-a11y-spacing",
   contrast: "data-a11y-contrast",
+  darkContrast: "data-a11y-dark",
   grayscale: "data-a11y-gray",
   highlightLinks: "data-a11y-links",
+  highlightHeadings: "data-a11y-headings",
   stopMotion: "data-a11y-still",
   bigCursor: "data-a11y-cursor",
   focusRing: "data-a11y-focus",
@@ -124,7 +158,10 @@ export function applyA11y(settings: A11ySettings) {
     root.style.fontSize = `${size}%`;
     root.setAttribute("data-a11y-size", String(size));
   }
-  for (const [key, attr] of Object.entries(ATTRS) as [A11yToggle, string][]) {
+  for (const [key, attr] of Object.entries(ATTRS) as [
+    Exclude<A11yToggle, ScriptedToggle>,
+    string,
+  ][]) {
     if (settings[key]) root.setAttribute(attr, "");
     else root.removeAttribute(attr);
   }

@@ -66,7 +66,9 @@ export function RequestsScreen() {
       "Email",
       "Phone",
       "Business",
+      "Location",
       "Interested in",
+      "Timeline",
       "Message",
       "Notes",
     ];
@@ -78,7 +80,9 @@ export function RequestsScreen() {
       item.fields.email,
       item.fields.phone,
       item.fields.business,
+      item.fields.location ?? "",
       item.fields.interest,
+      item.fields.timeline ?? "",
       item.fields.message,
       item.notes,
     ]);
@@ -241,7 +245,9 @@ function RequestPanel({
     ["Email", item.fields.email],
     ["Phone", item.fields.phone],
     ["Business", item.fields.business],
+    ["Project location", item.fields.location || "—"],
     ["Interested in", item.fields.interest],
+    ["Timeline", item.fields.timeline || "—"],
     ["Sent from", item.page ?? "/contact"],
     ["Received", new Date(item.createdAt).toLocaleString()],
   ];

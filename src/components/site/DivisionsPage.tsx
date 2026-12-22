@@ -14,6 +14,7 @@ import {
 import { coreCapabilities } from "@/data/company";
 import { markets } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
+import { marketDetails } from "@/data/panels";
 import { cn } from "@/lib/utils";
 import {
   BandHeading,
@@ -24,6 +25,7 @@ import {
   PillarBand,
   StatBand,
 } from "./Landing";
+import { SectionNav } from "./Enterprise";
 import { pillars } from "./pillars";
 import { ButtonLink, Reveal } from "./Shared";
 
@@ -71,11 +73,27 @@ export function DivisionsPage() {
         })}
       />
 
+      <SectionNav
+        items={divisions.map((division) => ({
+          id: `division-${division.slug}`,
+          label: division.title,
+        }))}
+        cta={
+          <a
+            href={SERVICE_REQUEST_URL}
+            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
+          >
+            Request Service
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </a>
+        }
+      />
+
       {/* Division detail rows */}
       <section
         id="division-detail"
         aria-labelledby="division-detail-title"
-        className="scroll-mt-28 border-t border-border bg-card"
+        className="scroll-mt-28 border-t border-border bg-tint"
       >
         <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
@@ -89,7 +107,8 @@ export function DivisionsPage() {
               <Reveal
                 as="article"
                 key={division.path}
-                className="overflow-hidden rounded-sm border border-border bg-background"
+                id={`division-${division.slug}`}
+                className="scroll-mt-40 overflow-hidden rounded-lg border border-border bg-white shadow-[0_24px_50px_-36px_rgb(15_24_48/0.55)] transition-shadow duration-300 hover:shadow-[0_30px_60px_-34px_rgb(15_24_48/0.6)]"
               >
                 <div
                   className={cn(
@@ -113,14 +132,22 @@ export function DivisionsPage() {
                       className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_oklab,var(--navy-deep)_85%,transparent))]"
                       aria-hidden="true"
                     />
+                    <span
+                      className="absolute right-4 top-1 font-display text-[5.5rem] font-bold leading-none text-white/30 [text-shadow:0_2px_18px_rgb(0_0_0/0.25)] sm:right-6 sm:text-[7.5rem]"
+                      aria-hidden="true"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     <span className="absolute bottom-0 left-0 flex items-center gap-3 p-4 sm:gap-4 sm:p-6">
-                      <img
-                        src={division.icon.light}
-                        alt=""
-                        width={36}
-                        height={50}
-                        className="h-11 w-auto"
-                      />
+                      <span className="grid size-14 place-items-center rounded-full bg-white shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]">
+                        <img
+                          src={division.icon.dark}
+                          alt=""
+                          width={36}
+                          height={50}
+                          className="h-8 w-auto"
+                        />
+                      </span>
                       <span className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-on-dark">
                         Division {String(index + 1).padStart(2, "0")}
                       </span>
@@ -135,9 +162,17 @@ export function DivisionsPage() {
                     <p className="mt-4 text-[1rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-[1.05rem]">
                       {division.heroText}
                     </p>
-                    <ul className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border sm:mt-6">
-                      {division.capabilities.map((capability) => (
-                        <li key={capability.id} className="bg-card">
+                    <ul className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:mt-6">
+                      {division.capabilities.map((capability, capIndex) => (
+                        <li
+                          key={capability.id}
+                          className={cn(
+                            "bg-white",
+                            division.capabilities.length % 2 === 1 &&
+                              capIndex === division.capabilities.length - 1 &&
+                              "col-span-2",
+                          )}
+                        >
                           <Link
                             to={division.path}
                             hash={capability.id}
@@ -156,7 +191,7 @@ export function DivisionsPage() {
                     </ul>
                     <Link
                       to={division.path}
-                      className="group mt-5 inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand sm:mt-6"
+                      className="group mt-6 inline-flex min-h-12 items-center gap-3 rounded-sm bg-brand px-5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-white shadow-[0_12px_26px_-14px_rgb(51_74_118/0.9)] transition-colors hover:bg-primary-hover"
                     >
                       Explore {division.title}
                       <ArrowRight
@@ -183,10 +218,11 @@ export function DivisionsPage() {
           title: market.title,
           tagline: market.tagline,
           description: `${market.divisions.length} divisions · ${market.description}`,
-          image: market.image,
-          imageAlt: market.imageAlt,
+          image: market.card.image.src,
+          imageAlt: market.card.image.alt,
           to: market.path,
           tag: "Market",
+          details: marketDetails(market),
         }))}
         action={{ label: "View all markets", to: "/markets" }}
       />

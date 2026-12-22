@@ -50,24 +50,22 @@ export const COMPANY = "Right Angle Solutions, Inc.®";
 export const SERVICE_REQUEST_URL =
   "https://clienthub.getjobber.com/hubs/8d2bd3bf-6d2b-4907-80a4-3cd808e2abe4/public/requests/61272/new?source=social_media";
 export const CAREERS_URL = "https://www.indeed.com/cmp/Right-Angle-Solutions,-Inc";
-export const REVIEW_URL = "https://www.google.com/search?q=Right+Angle+Solutions,+Inc+Reviews";
-export const CONTACT_EMAIL = "service@rightanglesolutionsinc.com";
-/** Secondary, general-inquiries address. */
-export const INFO_EMAIL = "info@rightanglesolutionsinc.com";
-
-export const EMERGENCY_PHONE = "(855) 218-0440";
-export const EMERGENCY_TEL = "tel:8552180440";
-export const OFFICE_PHONE = "(951)-934-3081";
-export const OFFICE_TEL = "tel:9519343081";
-
-export const HEADQUARTERS_LINES = [
-  "3818 E Coronado Street",
-  "Ste 100",
-  "Anaheim CA, 92807",
-] as const;
-export const HEADQUARTERS = "3818 E Coronado Street, Ste 100, Anaheim CA, 92807";
-export const MAP_URL =
-  "https://www.google.com/maps/place/3818+E+Coronado+StreetSte+100+Anaheim+CA%2C+92807";
+/** Opens the Google Business Profile "write a review" window (star rating + review). */
+export const REVIEW_URL =
+  "https://search.google.com/local/writereview?placeid=ChIJ9a3gOFS13IARXyylxK5QrWQ";
+export {
+  CONTACT_EMAIL,
+  EMERGENCY_PHONE,
+  EMERGENCY_TEL,
+  HEADQUARTERS,
+  HEADQUARTERS_LINES,
+  HQ_ADDRESS,
+  INFO_EMAIL,
+  MAP_URL,
+  OFFICE_PHONE,
+  OFFICE_TEL,
+  PHONES,
+} from "./contact";
 
 /** Official RAS LinkedIn company page. Leave empty until confirmed — the footer icon only renders when set. */
 export const LINKEDIN_URL = "";
@@ -161,7 +159,7 @@ export type Division = {
   stats: DivisionStat[];
   faqs: Faq[];
   cta: { title: string; text: string; label: string };
-  images: { hero: string; feature: string; card: string };
+  images: { hero: string; feature: string; card: string; featurePosition?: string };
   /** Landing-page capability icon (light for dark backgrounds, dark for light). */
   icon: { light: string; dark: string };
   /** Short, scannable highlights for cards and menus. */
@@ -305,7 +303,8 @@ export const divisions: Division[] = [
     },
     images: {
       hero: img("safety-environmental-team"),
-      feature: field("hazmat-suits"),
+      feature: field("catwalk-work-at-height"),
+      featurePosition: "center 22%",
       card: img("div-safety-card"),
     },
     icon: { light: "/images/pillars/safety-light.svg", dark: "/images/pillars/safety-dark.svg" },
@@ -455,7 +454,7 @@ export const divisions: Division[] = [
     },
     images: {
       hero: field("aerial-lift-ceiling"),
-      feature: img("facility-maintenance-6"),
+      feature: field("pump-alignment"),
       card: img("div-facility-card"),
     },
     icon: {
@@ -606,7 +605,7 @@ export const divisions: Division[] = [
     },
     images: {
       hero: field("welding-fabrication"),
-      feature: img("facility-maintenance-6"),
+      feature: field("new-building-docks"),
       card: img("div-fabrication-card"),
     },
     icon: {
@@ -899,7 +898,7 @@ export const divisions: Division[] = [
     },
     images: {
       hero: field("crew-huddle"),
-      feature: field("crane-mobilization"),
+      feature: field("operator-briefing"),
       card: img("safety-environmental-team"),
     },
     icon: { light: "/images/pillars/support-light.svg", dark: "/images/pillars/support-dark.svg" },
@@ -1094,11 +1093,51 @@ export function getDivision(slug: string): Division {
   return division;
 }
 
-export const certifications = [
-  { name: "National Safety Council", image: "/images/logos/cert-nsc.png" },
-  { name: "TWIC", image: "/images/logos/cert-twic.png" },
-  { name: "ISN", image: "/images/logos/cert-isn.png" },
-  { name: "BCSP", image: "/images/logos/cert-bcsp.png" },
+/**
+ * Safety credentials and memberships, shown as official badges (TrustBadges,
+ * the About menu and Why Choose Us). `shape` sizes each mark so a square
+ * emblem and a wide wordmark carry the same visual weight.
+ */
+export const certifications: {
+  name: string;
+  label: string;
+  image: string;
+  width: number;
+  height: number;
+  shape: "square" | "standard" | "wide";
+}[] = [
+  {
+    name: "National Safety Council",
+    label: "National Safety Council",
+    image: "/images/badges/nsc.svg",
+    width: 135,
+    height: 135,
+    shape: "square",
+  },
+  {
+    name: "TWIC — Transportation Worker Identification Credential",
+    label: "TWIC credential",
+    image: "/images/badges/twic.png",
+    width: 900,
+    height: 343,
+    shape: "standard",
+  },
+  {
+    name: "BCSP — Board of Certified Safety Professionals",
+    label: "BCSP certification",
+    image: "/images/badges/bcsp.png",
+    width: 960,
+    height: 130,
+    shape: "wide",
+  },
+  {
+    name: "ISNetworld member contractor",
+    label: "ISNetworld member",
+    image: "/images/badges/isnetworld-member-contractor.png",
+    width: 300,
+    height: 88,
+    shape: "square",
+  },
 ];
 
 export const searchItems: { title: string; description: string; path: SitePath }[] = [

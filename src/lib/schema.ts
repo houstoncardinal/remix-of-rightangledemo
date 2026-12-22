@@ -22,6 +22,8 @@ import {
   CONTACT_EMAIL,
   INFO_EMAIL,
   MAP_URL,
+  HQ_ADDRESS,
+  HEADQUARTERS_LINES,
   SERVICE_REQUEST_URL,
   SITE_URL,
   divisions,
@@ -71,10 +73,10 @@ const state = (code: string): Node => ({
 
 const address: Node = {
   "@type": "PostalAddress",
-  streetAddress: "3818 E Coronado Street, Ste 100",
-  addressLocality: "Anaheim",
-  addressRegion: "CA",
-  postalCode: "92807",
+  streetAddress: HEADQUARTERS_LINES[0],
+  addressLocality: HQ_ADDRESS.city,
+  addressRegion: HQ_ADDRESS.region,
+  postalCode: HQ_ADDRESS.postal,
   addressCountry: "US",
 };
 

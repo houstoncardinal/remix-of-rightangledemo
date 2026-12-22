@@ -7,6 +7,7 @@
  * Capabilities describe *what* RAS does; divisions (/divisions/…) describe
  * *who* delivers it. Each capability names the division that leads it.
  */
+import { EMERGENCY_PHONE } from "./contact";
 import {
   AlarmClock,
   Anchor,
@@ -247,12 +248,15 @@ export const capabilities: Capability[] = [
       "Commercial and institutional construction, design-build facility improvements, tenant improvements and construction management. NAICS 236220.",
     images: {
       hero: field(
-        "new-building-formwork",
-        "Formwork set beside a new pre-engineered building at sunset",
+        "new-building-docks",
+        "A newly completed building with loading docks and a fresh concrete apron",
       ),
       gallery: [
         field("loading-ramp", "A new concrete loading ramp with yellow safety rails"),
-        field("warehouse-striping", "A finished warehouse interior with new floor striping"),
+        field(
+          "new-building-formwork",
+          "Formwork set beside a new pre-engineered building at sunset",
+        ),
       ],
     },
     overview: {
@@ -489,7 +493,10 @@ export const capabilities: Capability[] = [
           "membrane-module-lift",
           "RAS crew guiding a used membrane module out of a treatment basin from an aerial lift",
         ),
-        field("pump-containment", "Two process pumps installed on a yellow spill-containment pad"),
+        field(
+          "pump-install-crew",
+          "RAS crews rigging and installing a process pump at a treatment facility",
+        ),
       ],
     },
     overview: {
@@ -600,8 +607,7 @@ export const capabilities: Capability[] = [
       "24/7/365 emergency response, disaster recovery, and infrastructure failure response—one call mobilizes the people, equipment, and expertise to stabilize the situation and restore operations.",
     statement: ["Call.", "Mobilize.", "Stabilize.", "Restore."],
     metaTitle: "24/7 Emergency Response & Disaster Recovery | RAS",
-    metaDescription:
-      "24/7/365 emergency response, disaster recovery and infrastructure failure response. HAZWOPER 40 and FEMA incident management–trained crews. Call (855) 218-0440.",
+    metaDescription: `24/7/365 emergency response, disaster recovery and infrastructure failure response. HAZWOPER 40 and FEMA incident management–trained crews. Call ${EMERGENCY_PHONE}.`,
     images: {
       hero: field(
         "bypass-pump-night",
@@ -619,7 +625,7 @@ export const capabilities: Capability[] = [
       title: "When something fails, one call does the rest.",
       paragraphs: [
         "A burst line, a flooded building, a spill, a collapsed drain—failures do not wait for business hours, and every hour of downtime costs. RAS provides 24/7/365 emergency response for disaster recovery and infrastructure failure, so you are never left searching for help in the middle of an event.",
-        "One call to (855) 218-0440 mobilizes labor, equipment, and resources. Our crews hold 40-hour HAZWOPER certification and FEMA incident management training, are confined space qualified, and arrive with vacuum trucks and response equipment to stabilize the situation, protect people and property, and restore operations.",
+        `One call to ${EMERGENCY_PHONE} mobilizes labor, equipment, and resources. Our crews hold 40-hour HAZWOPER certification and FEMA incident management training, are confined space qualified, and arrive with vacuum trucks and response equipment to stabilize the situation, protect people and property, and restore operations.`,
         "Because the same team that responds also maintains and builds, recovery doesn’t stop at the emergency. We document what happened, repair the root cause, and help you reduce the risk of it happening again.",
       ],
     },
@@ -690,8 +696,7 @@ export const capabilities: Capability[] = [
     faqs: [
       {
         question: "How do I reach RAS in an emergency?",
-        answer:
-          "Call the RAS 24-hour emergency line at (855) 218-0440, any day of the year. You can also submit a service request online through the RAS client hub.",
+        answer: `Call the RAS 24-hour emergency line at ${EMERGENCY_PHONE}, any day of the year. You can also submit a service request online through the RAS client hub.`,
       },
       {
         question: "What emergencies does RAS respond to?",
@@ -738,7 +743,10 @@ export const capabilities: Capability[] = [
           "membrane-cassette",
           "A technician on a yellow catwalk beside a membrane cassette at a treatment tank",
         ),
-        field("safety-guardrails", "New yellow guardrails installed inside a warehouse"),
+        field(
+          "pump-crew-rigging",
+          "An RAS crew rigging a pump assembly into place during a planned maintenance outage",
+        ),
       ],
     },
     overview: {
@@ -817,8 +825,7 @@ export const capabilities: Capability[] = [
       },
       {
         question: "Does RAS provide reactive maintenance after hours?",
-        answer:
-          "Yes. RAS services are available on a planned or emergency basis, backed by a 24/7/365 emergency line at (855) 218-0440.",
+        answer: `Yes. RAS services are available on a planned or emergency basis, backed by a 24/7/365 emergency line at ${EMERGENCY_PHONE}.`,
       },
       {
         question: "How does maintenance connect to capital planning?",
@@ -857,7 +864,10 @@ export const capabilities: Capability[] = [
       ),
       gallery: [
         field("telehandler-operator", "An RAS operator at the controls of a telehandler"),
-        field("ras-truck-sunrise", "An RAS service truck on site at sunrise"),
+        field(
+          "crane-truck-arrival",
+          "An oversize-load crane arriving on site as RAS crews stage equipment",
+        ),
       ],
     },
     overview: {

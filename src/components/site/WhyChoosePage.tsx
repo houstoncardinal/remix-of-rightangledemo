@@ -13,12 +13,15 @@ import {
   ShieldCheck,
   Target,
   Truck,
+  ArrowUpRight,
+  Star,
 } from "lucide-react";
 
 import { credentials, federalReasons, pastPerformance } from "@/data/company";
 import { industries, offices, supplierPartners, testimonials, why } from "@/data/content";
 import { markets } from "@/data/markets";
-import { certifications, registrations } from "@/data/site";
+import { REVIEW_URL, registrations } from "@/data/site";
+import { projectDetails, projectLink } from "@/data/panels";
 import {
   BandHeading,
   BandIcon,
@@ -29,7 +32,7 @@ import {
   StatBand,
 } from "./Landing";
 import { industryIcon } from "./MarketPage";
-import { ButtonLink, LogoWall, Reveal } from "./Shared";
+import { ButtonLink, LogoWall, Reveal, TrustBadges } from "./Shared";
 
 const reasonDetail: Record<(typeof federalReasons)[number], { icon: typeof Target; text: string }> =
   {
@@ -138,17 +141,17 @@ export function WhyChoosePage() {
               {credentials.map((credential) => (
                 <li
                   key={credential.short + credential.title}
-                  className="flex flex-col items-center justify-center bg-background px-2 py-4 text-center"
+                  className="flex flex-col items-center justify-center bg-tint px-2 py-4 text-center"
                 >
                   <span className="font-display text-base font-bold uppercase leading-none text-brand">
                     {credential.short}
                   </span>
-                  <span className="mt-1 font-display text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.1em] text-brand-ink">
+                  <span className="mt-1 font-display text-[0.78rem] font-semibold uppercase leading-tight tracking-[0.1em] text-brand-ink">
                     {credential.title}
                   </span>
                 </li>
               ))}
-              <li className="bg-background" aria-hidden="true" />
+              <li className="bg-tint" aria-hidden="true" />
             </ul>
 
             <p className="mt-8 font-display text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -158,7 +161,7 @@ export function WhyChoosePage() {
               {registrations.map((registration) => (
                 <li
                   key={registration.label}
-                  className="rounded-sm border border-border bg-background px-3 py-4 text-center"
+                  className="rounded-sm border border-border bg-tint px-3 py-4 text-center"
                 >
                   <span className="block font-display text-2xl font-bold leading-none text-brand">
                     {registration.label}
@@ -170,25 +173,18 @@ export function WhyChoosePage() {
               ))}
             </ul>
           </Reveal>
-          <Reveal delay={120} className="relative pb-10">
+          <Reveal delay={120} className="relative">
             <img
               src={why.images.safety}
               alt="Right Angle Solutions crew member in high-visibility safety gear on site"
               loading="lazy"
               className="aspect-[4/3] w-full rounded-sm object-cover shadow-card"
             />
-            <ul className="absolute bottom-0 left-6 right-6 grid grid-cols-4 gap-2 rounded-sm bg-card p-3 shadow-card">
-              {certifications.map((certification) => (
-                <li key={certification.name} className="flex h-16 items-center justify-center">
-                  <img
-                    src={certification.image}
-                    alt={certification.name}
-                    loading="lazy"
-                    className="max-h-full w-auto object-contain"
-                  />
-                </li>
-              ))}
-            </ul>
+            <TrustBadges
+              layout="card"
+              className="relative -mt-14 mx-4 sm:mx-6"
+              eyebrow="Credentials & memberships"
+            />
           </Reveal>
         </div>
       </section>
@@ -206,6 +202,8 @@ export function WhyChoosePage() {
           image: item.image,
           metric: item.metric,
           tag: "Project",
+          details: projectDetails(item),
+          ...projectLink(item),
         }))}
         action={{ label: "View capabilities", to: "/capabilities" }}
       />
@@ -289,7 +287,7 @@ export function WhyChoosePage() {
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {testimonials.map((testimonial, index) => (
               <Reveal key={testimonial.name} delay={(index % 2) * 100} className="h-full">
-                <figure className="relative flex h-full flex-col rounded-sm border border-border bg-background p-8 sm:p-10">
+                <figure className="relative flex h-full flex-col rounded-sm border border-border bg-tint p-8 sm:p-10">
                   <Quote
                     className="size-10 text-brand/25"
                     fill="currentColor"
@@ -315,6 +313,28 @@ export function WhyChoosePage() {
                 </figure>
               </Reveal>
             ))}
+          </div>
+          <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-lg border border-border bg-tint px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+            <p className="flex items-center gap-3 text-[0.95rem] text-brand-ink">
+              <span className="flex text-[#f5a623]" aria-hidden="true">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <Star key={index} className="size-4 fill-current" strokeWidth={0} />
+                ))}
+              </span>
+              <span>
+                <span className="font-semibold">Worked with RAS?</span> Share your experience on
+                Google—it helps other organizations choose with confidence.
+              </span>
+            </p>
+            <a
+              href={REVIEW_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm border border-brand/40 bg-white px-4 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white"
+            >
+              Leave us a review
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>

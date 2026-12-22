@@ -22,6 +22,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { creditLine } from "@/data/credits";
+import type { PanelDetails } from "@/data/panels";
 import { SERVICE_REQUEST_URL, type SitePath } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { FaqAccordion } from "./Enterprise";
@@ -36,7 +37,7 @@ export function PhotoCredit({ src, className }: { src: string; className?: strin
   return (
     <span
       className={cn(
-        "pointer-events-none absolute z-10 rounded-sm bg-black/45 px-1.5 py-0.5 text-[0.72rem] leading-none text-white/85 backdrop-blur-sm",
+        "pointer-events-none absolute z-10 rounded-sm bg-black/45 px-1.5 py-0.5 text-[0.78rem] leading-none text-white/85 backdrop-blur-sm",
         className ?? "right-2 top-2",
       )}
     >
@@ -111,6 +112,7 @@ export function LandingHero({
   crumbs,
   icon,
   titleClassName,
+  compact = false,
   children,
 }: {
   /** Two short uppercase lines above the title, e.g. ["Complex challenges.", "Real solutions."] */
@@ -125,10 +127,19 @@ export function LandingHero({
   /** Division icon (light variant). */
   icon?: string;
   titleClassName?: string;
+  /** A shorter, calmer hero (detail pages): less height, tighter rhythm. */
+  compact?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <section className="surface-dark relative isolate flex min-h-[480px] items-center overflow-hidden bg-navy-deep py-12 sm:min-h-[540px] sm:py-16 lg:min-h-[580px] 2xl:min-h-[620px]">
+    <section
+      className={cn(
+        "surface-dark relative isolate flex items-center overflow-hidden bg-navy-deep",
+        compact
+          ? "min-h-[420px] py-10 sm:min-h-[460px] sm:py-12 lg:min-h-[500px]"
+          : "min-h-[480px] py-12 sm:min-h-[540px] sm:py-16 lg:min-h-[580px] 2xl:min-h-[620px]",
+      )}
+    >
       <div className="absolute inset-0 -z-20 overflow-hidden">
         <img
           src={image}
@@ -149,8 +160,11 @@ export function LandingHero({
       <div className="site-container relative">
         <div className="max-w-[44rem] xl:max-w-[46rem]">
           {crumbs ? (
-            <nav aria-label="Breadcrumb" className="mb-7 animate-in fade-in duration-700">
-              <ol className="flex flex-wrap items-center gap-2 font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-on-dark-muted">
+            <nav
+              aria-label="Breadcrumb"
+              className={cn("animate-in fade-in duration-700", compact ? "mb-5" : "mb-7")}
+            >
+              <ol className="flex flex-wrap items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-on-dark-muted">
                 <li>
                   <Link to="/" className="transition-colors hover:text-on-dark">
                     Home
@@ -196,14 +210,27 @@ export function LandingHero({
             {title}
           </h1>
           <div
-            className="mt-7 h-1 w-14 bg-mist animate-in fade-in delay-300 duration-700 fill-mode-both"
+            className={cn(
+              "h-1 w-14 bg-mist animate-in fade-in delay-300 duration-700 fill-mode-both",
+              compact ? "mt-5" : "mt-7",
+            )}
             aria-hidden="true"
           />
-          <div className="mt-7 max-w-xl text-lg leading-relaxed text-on-dark/90 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.15rem]">
+          <div
+            className={cn(
+              "max-w-xl leading-relaxed text-on-dark/90 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both",
+              compact ? "mt-5 text-[1.05rem] sm:text-[1.1rem]" : "mt-7 text-lg sm:text-[1.15rem]",
+            )}
+          >
             {text}
           </div>
           {actions ? (
-            <div className="mt-9 flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both sm:flex-row sm:flex-wrap sm:gap-4">
+            <div
+              className={cn(
+                "hero-cta flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both sm:flex-row sm:flex-wrap sm:gap-4",
+                compact ? "mt-7" : "mt-9",
+              )}
+            >
               {actions}
             </div>
           ) : null}
@@ -280,6 +307,7 @@ export function PillarBand({
   footer,
   className,
   cellClassName,
+  variant = "cells",
 }: {
   id?: string | undefined;
   eyebrow: string;
@@ -289,8 +317,25 @@ export function PillarBand({
   footer?: ReactNode;
   className?: string | undefined;
   cellClassName?: string;
+  /** "cells": divided icon cells (default). "cards": lifted link cards. "steps": numbered timeline. */
+  variant?: "cells" | "cards" | "steps";
 }) {
   const headingId = id ? `${id}-title` : undefined;
+  if (variant !== "cells") {
+    return (
+      <section
+        id={id}
+        aria-labelledby={headingId}
+        className={cn("scroll-mt-28 bg-background", className)}
+      >
+        <div className="site-container py-11 sm:py-12 lg:py-16">
+          <BandHeading eyebrow={eyebrow} title={title} lead={lead} id={headingId} />
+          {variant === "steps" ? <StepList items={items} /> : <CardGrid items={items} />}
+          {footer ? <div className="mt-10">{footer}</div> : null}
+        </div>
+      </section>
+    );
+  }
   return (
     <section
       id={id}
@@ -346,7 +391,7 @@ export function PillarBand({
                   </div>
                 ) : null}
                 {item.meta ? (
-                  <p className="mt-3 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand/70">
+                  <p className="mt-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-brand/70">
                     {item.meta}
                   </p>
                 ) : null}
@@ -372,7 +417,7 @@ export function PillarBand({
               </>
             );
             const cellClass = cn(
-              "group relative flex h-full flex-col items-center bg-background px-3 pb-6 pt-6 text-center transition-colors duration-300 hover:bg-card focus-visible:bg-card sm:px-4 sm:pb-7 sm:pt-8",
+              "group relative flex h-full flex-col items-center bg-white px-3 pb-6 pt-6 text-center transition-colors duration-300 hover:bg-tint focus-visible:bg-tint sm:px-4 sm:pb-7 sm:pt-8",
               cellClassName,
               emergency && "bg-[#fdf2f4] hover:bg-[#fbe6ea] focus-visible:bg-[#fbe6ea]",
             );
@@ -403,7 +448,7 @@ export function PillarBand({
                     {body}
                   </a>
                 ) : (
-                  <div className={cn(cellClass, "hover:bg-background")}>{body}</div>
+                  <div className={cn(cellClass, "hover:bg-tint")}>{body}</div>
                 )}
               </Reveal>
             );
@@ -415,6 +460,125 @@ export function PillarBand({
   );
 }
 
+const cardCols: Record<number, string> = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+  5: "sm:grid-cols-2 lg:grid-cols-5",
+  6: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6",
+};
+
+/** PillarBand "cards": each item a lifted white card that links onward. */
+function CardGrid({ items }: { items: PillarItem[] }) {
+  return (
+    <ul
+      className={cn(
+        "mt-8 grid gap-3 sm:gap-4 lg:mt-10",
+        cardCols[items.length] ?? "sm:grid-cols-2",
+      )}
+    >
+      {items.map((item, index) => {
+        const body = (
+          <>
+            <span
+              className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 rounded-t-lg bg-brand transition-transform duration-300 group-hover:scale-x-100"
+              aria-hidden="true"
+            />
+            <span className="grid size-14 place-items-center rounded-lg bg-tint transition-colors duration-300 group-hover:bg-mist-soft [&>svg]:size-9">
+              {item.icon}
+            </span>
+            <h3 className="mt-5 font-display text-[1.3rem] font-semibold uppercase leading-[1.08] text-brand-ink transition-colors group-hover:text-brand">
+              {item.title}
+            </h3>
+            {item.lines ? (
+              <p className="mt-2 text-[0.93rem] leading-snug text-muted-foreground">
+                {item.lines[0]} {item.lines[1]}
+              </p>
+            ) : null}
+            {item.text ? (
+              <div className="mt-2 text-[0.93rem] leading-snug text-muted-foreground">
+                {item.text}
+              </div>
+            ) : null}
+            {item.meta ? (
+              <span className="mt-4 inline-flex w-fit items-center rounded-full bg-mist-soft px-2.5 py-1 font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-brand">
+                {item.meta}
+              </span>
+            ) : null}
+            {item.to || item.href ? <span className="min-h-5 flex-1" aria-hidden="true" /> : null}
+            {item.to || item.href ? (
+              <span className="flex items-center justify-between gap-3 border-t border-border pt-4 font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-brand-ink transition-colors group-hover:text-brand">
+                {item.cta ?? "Explore"}
+                <span className="grid size-8 place-items-center rounded-full border border-border text-brand transition-all duration-300 group-hover:translate-x-0.5 group-hover:border-brand group-hover:bg-brand group-hover:text-white">
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </span>
+              </span>
+            ) : null}
+          </>
+        );
+        const className =
+          "group relative flex h-full flex-col rounded-lg border border-border bg-white p-6 text-left shadow-[0_1px_2px_rgb(15_25_55/0.04)] transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand/35 hover:shadow-[0_22px_44px_-26px_rgb(15_25_55/0.5)]";
+        return (
+          <Reveal as="li" key={item.key} delay={index * 60} className="h-full">
+            {item.to ? (
+              <Link to={item.to} className={className} aria-label={item.ariaLabel}>
+                {body}
+              </Link>
+            ) : item.href ? (
+              <a href={item.href} className={className} aria-label={item.ariaLabel}>
+                {body}
+              </a>
+            ) : (
+              <div className={className}>{body}</div>
+            )}
+          </Reveal>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** PillarBand "steps": a numbered timeline joined by a line on desktop. */
+function StepList({ items }: { items: PillarItem[] }) {
+  return (
+    <ol
+      className={cn(
+        "relative mt-8 grid gap-6 sm:grid-cols-2 sm:gap-8 lg:mt-12",
+        items.length === 4 && "lg:grid-cols-4",
+        items.length === 3 && "lg:grid-cols-3",
+      )}
+    >
+      {/* Joins the step badges: from the first badge's centre to the last one's. */}
+      <span
+        className={cn(
+          "absolute left-7 top-7 hidden h-px bg-[linear-gradient(90deg,var(--brand),color-mix(in_oklab,var(--brand)_35%,transparent))] lg:block",
+          items.length === 4 && "right-[calc(25%-3.25rem)]",
+          items.length === 3 && "right-[calc(33.333%-3.083rem)]",
+          items.length !== 3 && items.length !== 4 && "right-7",
+        )}
+        aria-hidden="true"
+      />
+      {items.map((item, index) => (
+        <Reveal as="li" key={item.key} delay={index * 90} className="relative flex gap-4 lg:block">
+          <span className="relative z-10 grid size-14 shrink-0 place-items-center rounded-full bg-brand font-display text-xl font-bold tabular-nums text-white shadow-[0_12px_24px_-12px_rgb(51_74_118/0.9)] ring-8 ring-white">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="block min-w-0 lg:mt-6">
+            <h3 className="font-display text-[1.3rem] font-semibold uppercase leading-tight text-brand-ink">
+              {item.title}
+            </h3>
+            {item.text ? (
+              <span className="mt-2 block text-[0.95rem] leading-relaxed text-muted-foreground">
+                {item.text}
+              </span>
+            ) : null}
+          </span>
+        </Reveal>
+      ))}
+    </ol>
+  );
+}
+
 /* --------------------------------------------------------- Panel strip -- */
 
 export type Panel = {
@@ -422,10 +586,9 @@ export type Panel = {
   title: string;
   tagline: string;
   description?: string | undefined;
+  /** One photo, highly relevant to the card. */
   image: string;
   imageAlt?: string | undefined;
-  /** Two photos split on a diagonal (homepage market cards); replaces `image`. */
-  images?: [{ src: string; alt: string }, { src: string; alt: string }] | undefined;
   to?: SitePath | undefined;
   /** In-page anchor on the `to` page, e.g. "water-wastewater-reuse". */
   hash?: string | undefined;
@@ -435,11 +598,21 @@ export type Panel = {
   /** Large figure shown in the bar, e.g. { value: "13+", label: "Years of support" }. */
   metric?: { value: string; label: string } | undefined;
   cta?: string | undefined;
+  /** "At a glance" details shown when the card is opened (desktop). */
+  details?: PanelDetails | undefined;
 };
 
+const pad = (index: number) => String(index + 1).padStart(2, "0");
+
 /**
- * The homepage's dark "Our markets" band: heading row, then image panels that
- * meet on diagonals with a full-width CTA bar across the bottom of each.
+ * A row of photo cards. Phones: one column; tablets: two. On desktop the row
+ * is cut on a shared diagonal and hovering (or focusing) a card opens it to
+ * about half the row: a light "at a glance" card rises over the photo with a
+ * clear button into the detail page, while the other cards narrow beside it.
+ *
+ * Each state (resting, narrowed, open) has its own layer laid out at that
+ * state's final width, so text never reflows while the cards animate — the
+ * outgoing layer fades away and the incoming one fades in once there is room.
  */
 export function PanelStrip({
   id,
@@ -452,6 +625,7 @@ export function PanelStrip({
   label,
   tone = "dark",
   footer,
+  accent,
 }: {
   id?: string | undefined;
   eyebrow: string;
@@ -461,32 +635,78 @@ export function PanelStrip({
   action?: { label: string; to?: SitePath; href?: string };
   background?: string;
   label?: string;
-  /** "light" sets the same cards on a white band (to alternate with dark sections). */
+  /** "light" sets the same dark cards on a light band (to alternate sections). */
   tone?: "dark" | "light";
   /** Rendered under the cards, e.g. an index of related links. */
   footer?: ReactNode;
+  /** The RAS droplet set softly into the band's lower-right corner. */
+  accent?: boolean;
 }) {
   const headingId = id ? `${id}-title` : undefined;
   const light = tone === "light";
-  // Two-photo cards credit their photos in one caption under the strip.
-  const splitCredits = [
-    ...new Set(
-      panels
-        .flatMap((panel) => panel.images?.map((image) => image.src) ?? [])
-        .map(creditLine)
-        .filter(Boolean),
-    ),
-  ]
-    .join("; ")
-    .replaceAll("Photo: ", "");
-  const creditCaption = splitCredits ? `Photos: ${splitCredits}` : "";
+
+  const [active, setActive] = useState<number | null>(null);
+  const stripRef = useRef<HTMLUListElement>(null);
+  const enterTimer = useRef<number | undefined>(undefined);
+
+  // Desktop: every resting card's title bar matches the tallest one in the
+  // row, so headlines line up and nothing has to be cut short.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    let raf = 0;
+    const measure = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        strip.style.removeProperty("--rest-bar");
+        if (!desktop.matches) return;
+        const bars = strip.querySelectorAll<HTMLElement>(".market-layer-rest > .market-bar");
+        const tallest = Math.max(0, ...Array.from(bars, (bar) => bar.offsetHeight));
+        if (tallest) strip.style.setProperty("--rest-bar", `${Math.ceil(tallest)}px`);
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(strip);
+    desktop.addEventListener("change", measure);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      desktop.removeEventListener("change", measure);
+    };
+  }, [panels]);
+  const leaveTimer = useRef<number | undefined>(undefined);
+  const canExpand = () =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+  const onEnter = (index: number, pointerType: string) => {
+    if (pointerType !== "mouse" || !canExpand()) return;
+    window.clearTimeout(leaveTimer.current);
+    window.clearTimeout(enterTimer.current);
+    if (index === active) return;
+    enterTimer.current = window.setTimeout(() => setActive(index), active === null ? 90 : 170);
+  };
+  const onLeaveCard = () => window.clearTimeout(enterTimer.current);
+  const onLeaveStrip = () => {
+    window.clearTimeout(enterTimer.current);
+    leaveTimer.current = window.setTimeout(() => setActive(null), 220);
+  };
+  useEffect(
+    () => () => {
+      window.clearTimeout(enterTimer.current);
+      window.clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
+
   return (
     <section
       id={id}
       aria-labelledby={headingId}
       className={cn(
         "relative isolate scroll-mt-28 overflow-hidden",
-        light ? "border-y border-border bg-card" : "surface-dark bg-navy-deep",
+        light ? "border-y border-border bg-white" : "surface-dark bg-navy-deep",
       )}
     >
       {light ? null : (
@@ -504,6 +724,9 @@ export function PanelStrip({
         </>
       )}
 
+      {accent ? (
+        <DropletAccent className="pointer-events-none absolute bottom-[3.5rem] right-3 z-[1] w-36 select-none mix-blend-multiply sm:bottom-16 sm:right-6 sm:w-52 lg:bottom-[7.5rem] lg:right-[max(1.5rem,calc((100vw-86rem)/2-5rem))] lg:w-[19rem] xl:w-[22rem]" />
+      ) : null}
       <div className="site-container py-11 sm:py-12 lg:py-16">
         <Reveal className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:gap-12 xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)] xl:gap-16">
           <div className="max-w-3xl">
@@ -534,185 +757,44 @@ export function PanelStrip({
 
         <Reveal delay={120} className="mt-10">
           <ul
+            ref={stripRef}
             className={cn("market-strip", panels.length % 2 === 1 && "market-strip-odd")}
+            style={{ ["--n" as string]: panels.length }}
+            data-metrics={panels.some((panel) => panel.metric) ? "" : undefined}
+            data-dense={panels.length >= 5 ? "" : undefined}
             aria-label={label ?? (typeof title === "string" ? title : eyebrow)}
+            data-expanded={active !== null ? "" : undefined}
+            onPointerLeave={onLeaveStrip}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                setActive(null);
+            }}
           >
-            {panels.map((panel, index) => {
-              const split = panel.images;
-              const credits = (split ? split.map((image) => image.src) : [panel.image])
-                .map(creditLine)
-                .filter(Boolean)
-                .join(" / ");
-              const inner = (
-                <>
-                  {split ? (
-                    <span className="market-split absolute inset-x-0 top-0 block">
-                      {split.map((image, half) => (
-                        <span
-                          key={image.src}
-                          className={cn(
-                            "absolute inset-x-0 block overflow-hidden",
-                            half === 0 ? "market-split-top" : "market-split-bottom",
-                          )}
-                        >
-                          <img
-                            src={image.src}
-                            alt={image.alt}
-                            className="size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.07]"
-                            loading="lazy"
-                          />
-                        </span>
-                      ))}
-                      <svg
-                        className="pointer-events-none absolute inset-0 size-full"
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
-                        <line
-                          x1="0"
-                          y1="66"
-                          x2="100"
-                          y2="44"
-                          className="market-split-seam"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                      </svg>
-                    </span>
-                  ) : (
-                    <img
-                      src={panel.image}
-                      alt={panel.imageAlt ?? ""}
-                      className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.07]"
-                      loading="lazy"
-                    />
-                  )}
-                  <span
-                    className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_35%,transparent)_0%,transparent_30%,transparent_45%,color-mix(in_oklab,var(--navy-deep)_70%,transparent)_100%)]"
-                    aria-hidden="true"
-                  />
-                  {credits && !split ? (
-                    <span className="pointer-events-none absolute right-3 top-12 z-10 max-w-[70%] rounded-sm bg-black/45 px-1.5 py-0.5 text-right text-[0.72rem] leading-tight text-white/85 backdrop-blur-sm sm:right-5 sm:top-14 lg:right-[calc(var(--skew)+0.5rem)]">
-                      {credits}
-                    </span>
-                  ) : null}
-                  <span className="market-tag absolute inset-x-0 top-0 flex items-center gap-3 pt-3.5 font-display text-xs font-semibold uppercase tracking-[0.22em] text-on-dark/90 max-lg:px-3.5 sm:pt-6 sm:text-sm sm:max-lg:px-6">
-                    <span className="tabular-nums text-on-dark [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {panel.tag ? (
-                      <>
-                        <span
-                          className="hidden h-px w-8 bg-on-dark/40 sm:block"
-                          aria-hidden="true"
-                        />
-                        <span className="hidden [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] sm:inline">
-                          {panel.tag}
-                        </span>
-                      </>
-                    ) : null}
-                  </span>
-
-                  <span
-                    className={cn(
-                      "market-bar absolute inset-x-0 bottom-0 block backdrop-blur-md transition-colors duration-500 group-hover:bg-[linear-gradient(180deg,color-mix(in_oklab,var(--brand)_88%,transparent),color-mix(in_oklab,var(--navy)_96%,transparent))]",
-                      split
-                        ? "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_94%,transparent),var(--navy-deep))]"
-                        : "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_72%,transparent),color-mix(in_oklab,var(--navy-deep)_92%,transparent))]",
-                    )}
-                  >
-                    <span
-                      className="absolute inset-x-0 top-0 hidden h-0.5 bg-mist/70 transition-colors group-hover:bg-mist lg:block"
-                      aria-hidden="true"
-                    />
-                    <span className="market-bar-inner block pb-3.5 max-lg:px-3.5 sm:pb-6 sm:max-lg:px-6">
-                      {panel.metric ? (
-                        <span className="mb-1.5 flex items-baseline gap-2 sm:mb-2">
-                          <span className="font-display text-[1.25rem] font-bold leading-none text-mist sm:text-[1.9rem]">
-                            {panel.metric.value}
-                          </span>
-                          <span className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-on-dark/75 sm:text-[0.72rem]">
-                            {panel.metric.label}
-                          </span>
-                        </span>
-                      ) : null}
-                      <span className="block font-display text-[1.02rem] font-semibold uppercase leading-[1.05] tracking-[0.01em] text-on-dark sm:text-[1.45rem] xl:text-[1.55rem]">
-                        {panel.title}
-                      </span>
-                      <span className="mt-1 block text-[0.72rem] leading-snug text-on-dark/80 sm:mt-1.5 sm:text-[0.92rem]">
-                        {panel.tagline}
-                      </span>
-                      {panel.description ? (
-                        <span className="hidden transition-[grid-template-rows,opacity] duration-500 sm:grid lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-visible:grid-rows-[1fr] lg:group-focus-visible:opacity-100">
-                          <span className="overflow-hidden">
-                            <span className="block pt-3 text-sm leading-relaxed text-on-dark/80">
-                              {panel.description}
-                            </span>
-                          </span>
-                        </span>
-                      ) : null}
-                      {panel.to || panel.href ? (
-                        <span className="mt-2.5 flex items-center justify-between gap-3 border-t border-on-dark/15 pt-2.5 sm:mt-4 sm:pt-3.5">
-                          <span className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-mist transition-colors group-hover:text-on-dark sm:text-[0.78rem] sm:tracking-[0.2em]">
-                            {panel.cta ?? "Explore"}
-                          </span>
-                          <span className="grid size-7 shrink-0 place-items-center rounded-full border border-on-dark/30 text-on-dark transition-all duration-300 group-hover:translate-x-1 group-hover:border-on-dark group-hover:bg-on-dark group-hover:text-navy-deep sm:size-9">
-                            <ArrowRight className="size-3.5 sm:size-4" aria-hidden="true" />
-                          </span>
-                        </span>
-                      ) : null}
-                    </span>
-                  </span>
-                </>
-              );
-              const linkClass = "absolute inset-0 block bg-navy outline-offset-[-6px]";
-              const aria = `${panel.title}: ${panel.tagline}`;
-              return (
-                <li
-                  key={panel.key}
-                  className={cn(
-                    "market-panel group",
-                    panel.images
-                      ? "h-[24rem] sm:h-[30rem] lg:h-[33rem]"
-                      : "h-[15.5rem] sm:h-[26rem] lg:h-[26rem]",
-                  )}
-                >
-                  {panel.to ? (
-                    <Link
-                      to={panel.to}
-                      {...(panel.hash ? { hash: panel.hash } : {})}
-                      className={linkClass}
-                      aria-label={aria}
-                    >
-                      {inner}
-                    </Link>
-                  ) : panel.href ? (
-                    <a
-                      href={panel.href}
-                      className={linkClass}
-                      aria-label={aria}
-                      {...(panel.href.startsWith("http")
-                        ? { target: "_blank", rel: "noreferrer" }
-                        : {})}
-                    >
-                      {inner}
-                    </a>
-                  ) : (
-                    <div className={linkClass}>{inner}</div>
-                  )}
-                </li>
-              );
-            })}
+            {panels.map((panel, index) => (
+              <StripPanel
+                key={panel.key}
+                panel={panel}
+                index={index}
+                state={active === null ? "rest" : active === index ? "open" : "narrow"}
+                onPointerEnter={(pointerType) => onEnter(index, pointerType)}
+                onPointerLeave={onLeaveCard}
+                onFocus={() => {
+                  if (canExpand()) setActive(index);
+                }}
+              />
+            ))}
           </ul>
 
-          {creditCaption ? (
+          {panels.length > 1 ? (
             <p
               className={cn(
-                "mt-3 text-[0.7rem] leading-snug",
-                light ? "text-muted-foreground" : "text-on-dark/55",
+                "mt-3 flex items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] sm:hidden",
+                light ? "text-muted-foreground" : "text-on-dark-muted",
               )}
+              aria-hidden="true"
             >
-              {creditCaption}
+              Swipe to see all {panels.length}
+              <ArrowRight className="size-3.5" />
             </p>
           ) : null}
           {action ? (
@@ -720,7 +802,7 @@ export function PanelStrip({
               <ButtonLink
                 to={action.to}
                 href={action.href}
-                variant="outline"
+                variant={light ? "dark" : "outline"}
                 className="w-full sm:w-auto"
               >
                 {action.label}
@@ -731,6 +813,175 @@ export function PanelStrip({
         {footer}
       </div>
     </section>
+  );
+}
+
+function StripPanel({
+  panel,
+  index,
+  state,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+}: {
+  panel: Panel;
+  index: number;
+  state: "rest" | "open" | "narrow";
+  onPointerEnter: (pointerType: string) => void;
+  onPointerLeave: () => void;
+  onFocus: () => void;
+}) {
+  const details = panel.details ?? (panel.description ? { summary: panel.description } : undefined);
+  const linked = Boolean(panel.to || panel.href);
+  // The resting card keeps a short cue; long labels ("Explore the Services
+  // division") stay on the open card, where there is room for them.
+  const cta = panel.cta && panel.cta.length <= 18 ? panel.cta : "Explore";
+
+  const inner = (
+    <>
+      <span className="market-media">
+        <img
+          src={panel.image}
+          alt={panel.imageAlt ?? ""}
+          className="market-photo absolute inset-0 size-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+        <span className="market-scrim absolute inset-0" aria-hidden="true" />
+
+        <span className="market-tag absolute inset-x-0 top-0 z-[5] flex items-center gap-3 pt-4 font-display text-xs font-semibold uppercase tracking-[0.22em] text-on-dark/90 sm:pt-6 sm:text-sm">
+          <span className="tabular-nums text-on-dark [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
+            {pad(index)}
+          </span>
+          {panel.tag ? (
+            <>
+              <span className="block h-px w-8 bg-on-dark/40" aria-hidden="true" />
+              <span className="market-tag-label truncate [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
+                {panel.tag}
+              </span>
+            </>
+          ) : null}
+        </span>
+      </span>
+
+      {/* Resting card (every device). */}
+      <span className="market-layer market-layer-rest">
+        <span className="market-bar block">
+          <span className="market-pad block">
+            {panel.metric ? (
+              <span className="market-metric mb-1.5 flex items-baseline gap-2 sm:mb-2 lg:flex-col lg:items-start lg:gap-1">
+                <span className="font-display text-[1.6rem] font-bold leading-none text-mist sm:text-[1.9rem]">
+                  {panel.metric.value}
+                </span>
+                <span className="market-metric-label font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-on-dark/75 lg:min-h-[2.5em] lg:leading-[1.25]">
+                  {panel.metric.label}
+                </span>
+              </span>
+            ) : null}
+            <span className="market-rest-title font-display text-[1.4rem] font-semibold uppercase leading-[1.05] tracking-[0.01em] text-on-dark sm:text-[1.45rem] xl:text-[1.55rem]">
+              {panel.title}
+            </span>
+            <span className="market-rest-tagline mb-4 mt-1.5 line-clamp-3 text-[0.92rem] leading-snug text-on-dark/80">
+              {panel.tagline}
+            </span>
+            {linked ? (
+              <span className="mt-auto flex min-h-11 items-center justify-between gap-2.5 border-t border-on-dark/20 pt-3.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-on-dark transition-colors group-hover:text-mist">
+                {cta}
+                <ArrowRight
+                  className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </span>
+            ) : null}
+          </span>
+        </span>
+      </span>
+
+      {/* Desktop: narrowed beside the open card — title first, nothing cramped. */}
+      <span className="market-layer market-layer-narrow" aria-hidden="true">
+        <span className="market-bar block">
+          <span className="market-pad block">
+            <span className="block font-display text-[1.05rem] font-semibold uppercase leading-[1.1] tracking-[0.02em] text-on-dark [hyphens:auto]">
+              {panel.title}
+            </span>
+            <span className="mt-1.5 line-clamp-2 text-[0.82rem] leading-snug text-on-dark/75">
+              {panel.tagline}
+            </span>
+            {linked ? (
+              <span className="mt-3 flex items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                View
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </span>
+            ) : null}
+          </span>
+        </span>
+      </span>
+
+      {/* Desktop: the open card — headline, an excerpt from the page itself
+          and one clear way in. Nothing else competes for attention. */}
+      <span className="market-layer market-layer-open" aria-hidden="true">
+        <span className="market-card surface-light block overflow-hidden rounded-md bg-white text-left shadow-[0_30px_60px_-24px_rgb(5_10_25/0.65)]">
+          <span className="block p-6 xl:p-7">
+            {panel.tag ? (
+              <span className="flex items-center gap-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand">
+                <span className="h-0.5 w-6 bg-brand" />
+                {panel.tag}
+              </span>
+            ) : null}
+            <span className="mt-2 block font-display text-[1.75rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-brand-ink xl:text-[1.95rem]">
+              {panel.title}
+            </span>
+            <span className="mt-3 line-clamp-3 text-[1rem] leading-relaxed text-foreground/75">
+              {details?.summary ?? panel.tagline}
+            </span>
+            {linked ? (
+              <span className="mt-5 flex w-full items-center justify-between gap-3 rounded-sm bg-brand px-5 py-3.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_12px_26px_-14px_rgb(51_74_118/0.95)] transition-colors group-hover:bg-primary-hover">
+                <span className="min-w-0 truncate">{panel.cta ?? `Explore ${panel.title}`}</span>
+                <ArrowRight
+                  className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </span>
+            ) : null}
+          </span>
+        </span>
+      </span>
+    </>
+  );
+
+  const linkClass =
+    "group relative flex h-full flex-col bg-navy outline-offset-[-6px] lg:absolute lg:inset-0 lg:block";
+  const aria = `${panel.title}: ${panel.tagline}`;
+  return (
+    <li
+      data-state={state}
+      onPointerEnter={(event) => onPointerEnter(event.pointerType)}
+      onPointerLeave={onPointerLeave}
+      onFocus={onFocus}
+      className="market-panel lg:h-[28rem]"
+    >
+      {panel.to ? (
+        <Link
+          to={panel.to}
+          {...(panel.hash ? { hash: panel.hash } : {})}
+          className={linkClass}
+          aria-label={aria}
+        >
+          {inner}
+        </Link>
+      ) : panel.href ? (
+        <a
+          href={panel.href}
+          className={linkClass}
+          aria-label={aria}
+          {...(panel.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+        >
+          {inner}
+        </a>
+      ) : (
+        <div className={linkClass}>{inner}</div>
+      )}
+    </li>
   );
 }
 
@@ -881,7 +1132,7 @@ export function PartnerBand({
   eyebrow?: string;
   title?: ReactNode;
   text?: ReactNode | undefined;
-  primary?: { label: string; to?: SitePath; href?: string };
+  primary?: { label: string; to?: SitePath; hash?: string; href?: string };
   promises?: PartnerPromise[];
   image?: string;
 }) {
@@ -915,7 +1166,7 @@ export function PartnerBand({
             {text}
           </div>
           <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4">
-            <ButtonLink to={primary.to} href={primary.href}>
+            <ButtonLink to={primary.to} hash={primary.hash} href={primary.href}>
               {primary.label}
             </ButtonLink>
             <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
@@ -990,11 +1241,16 @@ export function FaqBand({
   title = "Frequently asked questions.",
   lead,
   aside,
+  limit,
+  asideClassName,
 }: {
   faqs: { question: string; answer: string }[];
   title?: string;
   lead?: ReactNode | undefined;
   aside?: ReactNode;
+  /** Questions shown before "Show all". */
+  limit?: number;
+  asideClassName?: string;
 }) {
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-28 bg-background">
@@ -1012,12 +1268,149 @@ export function FaqBand({
               {lead}
             </p>
           ) : null}
-          {aside ? <div className="mt-8">{aside}</div> : null}
+          {aside ? <div className={cn("mt-8", asideClassName)}>{aside}</div> : null}
         </Reveal>
         <Reveal delay={120}>
-          <FaqAccordion faqs={faqs} />
+          <FaqAccordion faqs={faqs} limit={limit} />
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/* ------------------------------------------------------ Explore navigator -- */
+
+export type NavigatorItem = { to: SitePath; title: string; icon: LucideIcon; tag?: string };
+
+/**
+ * The last section on market and capability pages: every sibling page in one
+ * compact grid (the current one marked), so visitors can move on without
+ * scrolling back up — the same pattern as the divisions navigator.
+ */
+export function ExploreNavigator({
+  id,
+  eyebrow,
+  title,
+  all,
+  items,
+  current,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  all: { to: SitePath; label: string };
+  items: NavigatorItem[];
+  current: string;
+}) {
+  const many = items.length > 6;
+  return (
+    <section aria-labelledby={`${id}-title`} className="border-t border-border bg-white">
+      <div className="site-container py-9 lg:py-11">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <p className="eyebrow tracking-[0.24em]">{eyebrow}</p>
+            <h2
+              id={`${id}-title`}
+              className="mt-1.5 font-display text-[1.75rem] font-semibold uppercase leading-tight text-brand-ink sm:text-[2rem]"
+            >
+              {title}
+            </h2>
+          </div>
+          <Link
+            to={all.to}
+            className="group inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
+          >
+            {all.label}
+            <ArrowRight
+              className="size-4 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+        <ul
+          className={cn(
+            "mt-5 grid gap-2.5",
+            many ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" : "grid-cols-2 lg:grid-cols-4",
+          )}
+        >
+          {items.map((item) => {
+            const active = item.to === current;
+            const Icon = item.icon;
+            return (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group flex h-full items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] duration-200 sm:p-3.5",
+                    active
+                      ? "border-brand bg-brand text-white"
+                      : "border-border bg-white hover:border-brand/40 hover:shadow-[0_12px_28px_-20px_rgb(15_25_55/0.6)]",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-10 shrink-0 place-items-center rounded-md",
+                      active ? "bg-white text-brand" : "bg-tint text-brand",
+                    )}
+                  >
+                    <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span
+                      className={cn(
+                        "block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.03em]",
+                        active ? "text-white" : "text-brand-ink group-hover:text-brand",
+                      )}
+                    >
+                      {item.title}
+                    </span>
+                    {active ? (
+                      <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-mist">
+                        You’re here
+                      </span>
+                    ) : item.tag ? (
+                      <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-brand/75">
+                        {item.tag}
+                      </span>
+                    ) : null}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The RAS droplet as a background accent: the mark in faint logo navy and its
+ * soft "shadow" ellipse a touch stronger, so the whole shape reads — fully in
+ * view — without competing with the content over it.
+ */
+function DropletAccent({ className }: { className?: string }) {
+  return (
+    <svg viewBox="52 -1 72.5 73" aria-hidden="true" focusable="false" className={className}>
+      <g transform="translate(-1701.105 336.221)">
+        <path
+          d="M105.568,68.949a24.885,24.885,0,0,1-25.049,0c-13.19.558-22.555,1.969-22.555,3.621,0,2.141,15.724,3.876,35.12,3.876S128.2,74.715,128.2,72.574c0-1.656-9.4-3.07-22.635-3.625"
+          transform="translate(1696.172 -342.089)"
+          fill="#b9c0d8"
+          fillOpacity="0.55"
+        />
+        <g fill="#334a76" fillOpacity="0.1">
+          <path
+            d="M79.718,49.789c3.058-10.4,7.511-9.112,23.643-9.112-10.836,2.894-17.424,2.709-23.643,9.112"
+            transform="translate(1694.321 -339.678)"
+          />
+          <path
+            d="M94.146,0h0l0,.006V.189h0V.006l0-.006C65.432,35.551,66.8,49.058,77.53,59.6h0c-7.693-9.56,1.844-25.618,9.564-36.864,2.984-4.348,5.7-8.175,7.037-10.232h.007v0h0v0h.007c1.337,2.058,4.053,5.885,7.037,10.232,7.72,11.246,17.258,27.3,9.564,36.864h0c10.733-10.544,12.1-24.051-16.606-59.6"
+            transform="translate(1695.108 -336.221)"
+          />
+        </g>
+      </g>
+    </svg>
   );
 }

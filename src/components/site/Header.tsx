@@ -20,16 +20,18 @@ import {
   INFO_EMAIL,
   OFFICE_PHONE,
   OFFICE_TEL,
+  certifications,
   divisions,
   searchItems,
   type SitePath,
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { markets } from "@/data/markets";
-import { capabilityStatement, companyInfo, coreCapabilities } from "@/data/company";
+import { coreCapabilities } from "@/data/company";
 import { pillars } from "./pillars";
-import { BandIcon } from "./Landing";
 import { AccessibilityButton, AccessibilityPanel } from "./AccessibilityPanel";
+import { ServiceRequestDialog } from "./ServiceRequestDialog";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { EmergencyBanner } from "./Shared";
 import { getPublicSettings } from "@/lib/admin-api";
 import { useQuery } from "@tanstack/react-query";
@@ -111,12 +113,28 @@ export function Header() {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [openMenu]);
 
+  // Lock page scrolling while the mobile menu or search is open (shared lock).
   useEffect(() => {
-    document.body.style.overflow = searchOpen || menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
+    if (menuOpen) lockScroll("mobile-menu");
+    else unlockScroll("mobile-menu");
+    return () => unlockScroll("mobile-menu");
+  }, [menuOpen]);
+  useEffect(() => {
+    if (searchOpen) lockScroll("search");
+    else unlockScroll("search");
+    return () => unlockScroll("search");
+  }, [searchOpen]);
+
+  // Opening Request Service closes every header overlay first.
+  useEffect(() => {
+    const closeAll = () => {
+      setMenuOpen(false);
+      setSearchOpen(false);
+      setOpenMenu(null);
     };
-  }, [searchOpen, menuOpen]);
+    window.addEventListener("ras-request-opened", closeAll);
+    return () => window.removeEventListener("ras-request-opened", closeAll);
+  }, []);
 
   const hover = (id: MenuId) => ({
     onMouseEnter: () => {
@@ -143,11 +161,13 @@ export function Header() {
       >
         <EmergencyBanner />
         <AccessibilityPanel />
+        <ServiceRequestDialog />
         <AnnouncementBar />
         <div
           className={cn(
-            "header-main site-container grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 transition-[height] duration-300 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-8",
-            scrolled ? "h-[4.25rem] lg:h-[4.75rem]" : "h-[4.75rem] lg:h-[5.75rem]",
+            // A fixed height: the header never resizes on scroll, so the page
+            // underneath never shifts.
+            "header-main site-container grid h-[4.5rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 lg:h-20 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-8",
           )}
         >
           <Link to="/" aria-label="Right Angle Solutions home" className="shrink-0">
@@ -156,10 +176,7 @@ export function Header() {
               alt="RAS — Right Angle Solutions"
               width={176}
               height={87}
-              className={cn(
-                "w-auto transition-[height] duration-300",
-                scrolled ? "h-11 lg:h-[3.3rem]" : "h-12 lg:h-[3.9rem]",
-              )}
+              className="h-11 w-auto lg:h-[3.4rem]"
             />
           </Link>
 
@@ -178,55 +195,35 @@ export function Header() {
               hover={hover("about")}
               onClose={() => setOpenMenu(null)}
             >
-              <MegaPanel
-                feature={
-                  <MegaFeature
-                    eyebrow="Our objective"
-                    title={capabilityStatement.motto.join(" ")}
-                    links={[
-                      { to: "/contact", label: "Contact our team" },
-                      { to: "/why-choose-us", label: "Why choose RAS" },
-                    ]}
-                  />
-                }
-              >
-                <div className="grid grid-cols-2 gap-5">
-                  {[
-                    {
-                      to: "/about-us" as const,
-                      title: "Who We Are",
-                      text: "Our story, values, leadership and community.",
-                      image: "/images/hero-site-lead.jpg",
-                    },
-                    {
-                      to: "/why-choose-us" as const,
-                      title: "Why Choose Us",
-                      text: "Safety, certifications, coverage and client perspectives.",
-                      image: "/images/ras/safety-environmental-team.jpg",
-                    },
-                  ].map((item) => (
-                    <Link key={item.to} to={item.to} className="group block">
-                      <span className="block aspect-[16/8] overflow-hidden rounded-sm bg-navy">
-                        <img
-                          src={item.image}
-                          alt=""
-                          className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      </span>
-                      <span className="mt-4 flex items-center justify-between font-display text-xl font-semibold uppercase leading-tight text-foreground group-hover:text-brand">
-                        {item.title}
-                        <ArrowRight
-                          className="size-4 text-brand transition-transform group-hover:translate-x-1"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span className="mt-1 block text-sm leading-snug text-muted-foreground">
-                        {item.text}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </MegaPanel>
+              <MegaMenu
+                group="About RAS"
+                columns={2}
+                pathname={pathname}
+                items={[
+                  {
+                    to: "/about-us",
+                    title: "Who We Are",
+                    text: "Our story, mission, values and leadership—and the long-term partner we’ve become.",
+                  },
+                  {
+                    to: "/why-choose-us",
+                    title: "Why Choose Us",
+                    text: "Safety, credentials, client testimonials and the coverage behind every project.",
+                  },
+                ]}
+                quick={{
+                  label: "Quick links",
+                  columns: 2,
+                  links: [
+                    { to: "/about-us", hash: "values", label: "Our values" },
+                    { to: "/about-us", hash: "leadership", label: "Leadership" },
+                    { to: "/why-choose-us", hash: "testimonials", label: "Client testimonials" },
+                    { href: CAREERS_URL, label: "Careers" },
+                  ],
+                }}
+                summary="More than a contractor—a long-term partner for the most demanding organizations."
+                all={{ to: "/about-us", label: "About RAS" }}
+              />
             </NavDropdown>
 
             <NavDropdown
@@ -241,49 +238,31 @@ export function Header() {
               hover={hover("divisions")}
               onClose={() => setOpenMenu(null)}
             >
-              <MegaPanel
-                feature={
-                  <MegaFeature
-                    eyebrow="One relationship."
-                    title="Six divisions. One accountable partner."
-                    text="A multidisciplinary platform built to solve complex challenges and deliver lasting value."
-                    links={[
-                      { to: "/divisions", label: "All six divisions" },
-                      { to: "/capabilities", label: "Core capabilities" },
-                    ]}
-                  />
-                }
-              >
-                <div className="grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-border bg-border">
-                  {pillars.map((pillar) => {
-                    const Icon = pillar.icon;
-                    const current = pathname === pillar.path;
-                    return (
-                      <Link
-                        key={pillar.path}
-                        to={pillar.path}
-                        aria-current={current ? "page" : undefined}
-                        className={cn(
-                          "group relative flex flex-col gap-3 bg-popover p-5 transition-colors hover:bg-mist-soft/50",
-                          current && "bg-mist-soft/50",
-                        )}
-                      >
-                        <span
-                          className="absolute inset-x-5 top-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100"
-                          aria-hidden="true"
-                        />
-                        <Icon className="size-10" />
-                        <span className="font-display text-xl font-semibold uppercase leading-none text-foreground group-hover:text-brand">
-                          {pillar.title}
-                        </span>
-                        <span className="text-sm leading-snug text-muted-foreground">
-                          {pillar.lines[0]} {pillar.lines[1]}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </MegaPanel>
+              <MegaMenu
+                group="Our divisions"
+                columns={3}
+                pathname={pathname}
+                items={pillars.map((pillar) => ({
+                  to: pillar.path,
+                  title: pillar.title,
+                  text: pillar.lines.join(" "),
+                }))}
+                quick={{
+                  label: "Explore",
+                  links: [
+                    {
+                      to: "/divisions",
+                      hash: "one-partner",
+                      label: "How our divisions work together",
+                    },
+                    { to: "/divisions", hash: "division-detail", label: "Compare divisions" },
+                    { to: "/divisions", hash: "markets", label: "Markets each division serves" },
+                    { to: "/capabilities", label: "Core capabilities" },
+                  ],
+                }}
+                summary="Six divisions. One accountable partner—built to solve complex challenges."
+                all={{ to: "/divisions", label: "All divisions" }}
+              />
             </NavDropdown>
 
             <NavDropdown
@@ -296,39 +275,32 @@ export function Header() {
               hover={hover("markets")}
               onClose={() => setOpenMenu(null)}
             >
-              <MegaPanel
-                feature={
-                  <MegaFeature
-                    eyebrow="Our markets"
-                    title="Solutions for a more resilient tomorrow."
-                    text="See which divisions serve each market—and the evidence behind every one."
-                    links={[
-                      { to: "/markets", label: "All markets & coverage" },
-                      { to: "/why-choose-us", label: "Industries we serve" },
-                    ]}
-                  />
-                }
-              >
-                <div className="grid grid-cols-4 gap-4">
-                  {markets.map((market) => (
-                    <Link key={market.path} to={market.path} className="group block">
-                      <span className="block aspect-[4/3] overflow-hidden rounded-sm bg-navy">
-                        <img
-                          src={market.image}
-                          alt=""
-                          className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      </span>
-                      <span className="mt-3 block font-display text-lg font-semibold uppercase leading-tight text-foreground group-hover:text-brand">
-                        {market.title}
-                      </span>
-                      <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
-                        {market.tagline}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </MegaPanel>
+              <MegaMenu
+                group="Markets we serve"
+                columns={2}
+                pathname={pathname}
+                items={markets.map((market) => ({
+                  to: market.path,
+                  title: market.title,
+                  text: market.card.summary,
+                  meta: `${market.divisions.length} divisions · ${market.tagline.replace(/\.$/, "")}`,
+                }))}
+                quick={{
+                  label: "Explore",
+                  links: [
+                    { to: "/markets", hash: "industries", label: "Industries we serve" },
+                    { to: "/markets", hash: "proven-results", label: "Proven results" },
+                    { to: "/markets", hash: "coverage", label: "Nationwide coverage" },
+                    {
+                      to: "/capabilities",
+                      hash: "company-information",
+                      label: "Government contracting",
+                    },
+                  ],
+                }}
+                summary="Solutions for a more resilient tomorrow—from federal installations to active plants."
+                all={{ to: "/markets", label: "All markets" }}
+              />
             </NavDropdown>
 
             <NavDropdown
@@ -343,42 +315,36 @@ export function Header() {
               hover={hover("capabilities")}
               onClose={() => setOpenMenu(null)}
             >
-              <MegaPanel
-                feature={
-                  <MegaFeature
-                    eyebrow="Government contracting"
-                    title="Contract-ready."
-                    facts={[
-                      { label: "UEI", value: companyInfo.uei },
-                      { label: "CAGE", value: companyInfo.cage },
-                      { label: "CMMC", value: companyInfo.cmmc },
-                      { label: "SAM", value: companyInfo.sam },
-                    ]}
-                    links={[
-                      { to: "/capabilities", label: "Capabilities overview" },
-                      { to: "/markets/federal-defense", label: "Government & defense" },
-                    ]}
-                  />
-                }
-              >
-                <div className="grid grid-cols-4 gap-px overflow-hidden rounded-sm border border-border bg-border">
-                  {coreCapabilities.map((capability) => (
-                    <Link
-                      key={capability.id}
-                      to={capability.path}
-                      className="group flex flex-col gap-2.5 bg-popover p-4 transition-colors hover:bg-mist-soft/50"
-                    >
-                      <BandIcon icon={capability.icon} className="size-8" />
-                      <span className="font-display text-[1.05rem] font-semibold uppercase leading-tight text-foreground group-hover:text-brand">
-                        {capability.title}
-                      </span>
-                      <span className="text-[0.8rem] leading-snug text-muted-foreground">
-                        {capability.summary}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </MegaPanel>
+              <MegaMenu
+                group="Core capabilities"
+                columns={2}
+                pathname={pathname}
+                items={coreCapabilities.map((capability) => ({
+                  to: capability.path,
+                  title: capability.title,
+                  text: capability.summary,
+                }))}
+                quick={{
+                  label: "Contracting",
+                  links: [
+                    {
+                      to: "/capabilities",
+                      hash: "company-information",
+                      label: "Company information",
+                    },
+                    {
+                      to: "/capabilities",
+                      hash: "company-information",
+                      label: "NAICS codes & registrations",
+                    },
+                    { to: "/capabilities", hash: "past-performance", label: "Past performance" },
+                    { to: "/capabilities", hash: "catalog", label: "Full capability catalog" },
+                    { href: SERVICE_REQUEST_URL, label: "Request service" },
+                  ],
+                }}
+                summary="Self-performed services, contract-ready for active operational environments."
+                all={{ to: "/capabilities", label: "All capabilities" }}
+              />
             </NavDropdown>
             <a href={CAREERS_URL} target="_blank" rel="noreferrer" className={navLinkClass}>
               Careers
@@ -411,7 +377,7 @@ export function Header() {
             >
               <Search className="size-[1.35rem]" strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <AccessibilityButton className="size-11 rounded-full text-foreground transition-colors hover:bg-mist-soft hover:text-brand" />
+            <AccessibilityButton className="size-11 text-brand-ink transition-colors hover:text-brand" />
             <a
               href={SERVICE_REQUEST_URL}
               target="_blank"
@@ -427,7 +393,7 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-0.5 lg:hidden">
-            <AccessibilityButton className="size-11 rounded-full text-brand-ink transition-colors hover:bg-mist-soft" />
+            <AccessibilityButton className="size-11 text-brand-ink transition-colors hover:text-brand" />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -475,7 +441,7 @@ export function Header() {
   );
 }
 
-type MobileGroup = "divisions" | "markets" | "capabilities";
+type MobileGroup = "about" | "divisions" | "markets" | "capabilities";
 
 /**
  * Full-screen mobile navigation that always fits the viewport (no scrolling):
@@ -494,17 +460,33 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
     MobileGroup,
     {
       label: string;
-      links: { to: SitePath; label: string; meta?: string; icon?: string; image?: string }[];
+      links: {
+        to: SitePath;
+        hash?: string;
+        label: string;
+        meta?: string;
+      }[];
       all: { to: SitePath; label: string };
     }
   > = {
+    about: {
+      label: "About",
+      links: [
+        { to: "/about-us", label: "Who We Are", meta: "Our story, mission and leadership" },
+        {
+          to: "/why-choose-us",
+          label: "Why Choose Us",
+          meta: "Safety, credentials and testimonials",
+        },
+      ],
+      all: { to: "/about-us", label: "About RAS" },
+    },
     divisions: {
       label: "Divisions",
       links: divisions.map((division) => ({
         to: division.path,
         label: division.title,
         meta: division.lines.join(" "),
-        icon: division.icon.dark,
       })),
       all: { to: "/divisions", label: "All divisions" },
     },
@@ -514,7 +496,6 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
         to: market.path,
         label: market.title,
         meta: market.tagline,
-        image: market.image,
       })),
       all: { to: "/markets", label: "All markets" },
     },
@@ -533,7 +514,12 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
     | { kind: "link"; to: SitePath; label: string }
     | { kind: "external"; href: string; label: string }
   )[] = [
-    { kind: "link", to: "/about-us", label: "About Us" },
+    {
+      kind: "group",
+      id: "about",
+      label: "About Us",
+      active: pathname === "/about-us" || pathname === "/why-choose-us",
+    },
     {
       kind: "group",
       id: "divisions",
@@ -547,7 +533,6 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
       label: "Capabilities",
       active: pathname.startsWith("/capabilities"),
     },
-    { kind: "link", to: "/why-choose-us", label: "Why Choose Us" },
     { kind: "external", href: CAREERS_URL, label: "Careers" },
     { kind: "link", to: "/contact", label: "Contact" },
   ];
@@ -617,48 +602,34 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             </p>
             <ul className="mt-3 flex min-h-0 flex-1 flex-col divide-y divide-border border-t border-border pb-3">
               {current.links.map((link) => {
-                const active = pathname === link.to;
+                const active = pathname === link.to && !link.hash;
                 return (
-                  <li key={link.to} className="flex max-h-[5.25rem] min-h-11 flex-1">
+                  <li
+                    key={`${link.to}#${link.hash ?? ""}`}
+                    className="flex max-h-[5.25rem] min-h-11 flex-1"
+                  >
                     <Link
                       to={link.to}
+                      {...(link.hash ? { hash: link.hash } : {})}
                       onClick={onClose}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex w-full items-center gap-3.5 py-1.5 transition-colors active:bg-mist-soft/50",
-                        active ? "text-brand" : "text-brand-ink",
+                        "relative flex w-full items-center py-1.5 pl-4 transition-colors active:bg-mist-soft/50",
+                        active
+                          ? "text-brand before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-brand"
+                          : "text-brand-ink",
                       )}
                     >
-                      {link.icon ? (
-                        <img
-                          src={link.icon}
-                          alt=""
-                          width={36}
-                          height={50}
-                          className="h-7 w-6 shrink-0 object-contain"
-                        />
-                      ) : null}
-                      {link.image ? (
-                        <img
-                          src={link.image}
-                          alt=""
-                          className="size-10 shrink-0 rounded-sm object-cover"
-                        />
-                      ) : null}
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display text-[1.02rem] font-semibold uppercase leading-tight tracking-[0.03em]">
+                        <span className="block font-display text-[1.12rem] font-semibold uppercase leading-tight tracking-[0.04em]">
                           {link.label}
                         </span>
                         {link.meta ? (
-                          <span className="mt-0.5 block truncate text-[0.8rem] text-muted-foreground">
+                          <span className="mt-0.5 block truncate text-[0.88rem] text-foreground/65">
                             {link.meta}
                           </span>
                         ) : null}
                       </span>
-                      <ArrowRight
-                        className={cn("size-4 shrink-0", active ? "text-brand" : "text-brand/40")}
-                        aria-hidden="true"
-                      />
                     </Link>
                   </li>
                 );
@@ -702,43 +673,36 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                       >
                         {number}
                         <span className="flex-1">{item.label}</span>
-                        <ArrowRight className="size-5 shrink-0 text-brand/40" aria-hidden="true" />
                       </Link>
                     ) : (
                       <a href={item.href} target="_blank" rel="noreferrer" className={rowClass}>
                         {number}
                         <span className="flex-1">{item.label}</span>
-                        <ArrowUpRight
-                          className="size-5 shrink-0 text-brand/40"
-                          aria-hidden="true"
-                        />
                       </a>
                     )}
                   </li>
                 );
               })}
             </ul>
-            {/* Brand card — only when the screen has room to spare. */}
+            {/* Credentials — only when the screen has room to spare. */}
             <Link
-              to="/about-us"
+              to="/why-choose-us"
+              hash="safety"
               onClick={onClose}
-              className="surface-dark relative isolate mb-4 mt-2 hidden shrink-0 overflow-hidden rounded-sm bg-navy-deep p-5 [@media(min-height:780px)]:block"
+              className="mb-4 mt-2 hidden shrink-0 rounded-sm border border-border bg-tint px-4 py-3.5 [@media(min-height:780px)]:block"
             >
-              <img
-                src="/images/field/crew-briefing-sunrise.jpg"
-                alt=""
-                className="absolute inset-0 -z-10 size-full object-cover opacity-45"
-              />
-              <span
-                className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_30%,transparent)]"
-                aria-hidden="true"
-              />
-              <span className="block font-display text-xl font-semibold uppercase leading-tight text-on-dark">
-                People. Solutions.
-                <br />A stronger tomorrow.
+              <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand">
+                Credentialed &amp; verified · 17+ years · 24/7/365
               </span>
-              <span className="mt-2 block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
-                17+ years · 20 states · 24/7/365
+              <span className="mt-3 grid grid-cols-4 items-center gap-3">
+                {certifications.map((badge) => (
+                  <img
+                    key={badge.name}
+                    src={badge.image}
+                    alt={badge.name}
+                    className="mx-auto max-h-8 w-auto max-w-full object-contain"
+                  />
+                ))}
               </span>
             </Link>
           </div>
@@ -746,7 +710,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
       </nav>
 
       {/* Actions */}
-      <div className="shrink-0 border-t border-border bg-background pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="shrink-0 border-t border-border bg-tint pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-3">
         <div className="site-container grid grid-cols-2 gap-2.5">
           <a
             href={SERVICE_REQUEST_URL}
@@ -760,7 +724,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             href={EMERGENCY_TEL}
             className="flex min-h-12 flex-col items-center justify-center rounded-sm bg-safety-red px-3 text-white"
           >
-            <span className="font-display text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/85">
+            <span className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-white/85">
               24/7 Emergency
             </span>
             <span className="whitespace-nowrap font-display text-[0.98rem] font-bold leading-tight tracking-[0.03em]">
@@ -838,100 +802,204 @@ function NavDropdown({
           if ((event.target as HTMLElement).closest("a")) onClose();
         }}
         className={cn(
-          "absolute inset-x-0 top-full transition-[opacity,transform,visibility] duration-200",
-          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
+          "absolute inset-x-0 top-full transition-[opacity,transform,visibility] duration-200 ease-out",
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1.5 opacity-0",
         )}
       >
-        <div className="border-t-4 border-brand bg-popover shadow-[0_30px_60px_-25px_rgb(15_25_55/0.45)]">
+        <div className="relative border-t border-border bg-white shadow-[0_28px_56px_-24px_rgb(15_25_55/0.4)]">
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-brand" aria-hidden="true" />
           {children}
         </div>
       </div>
+      {/* A soft dim over the page keeps attention on the open menu. */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none fixed inset-x-0 bottom-0 top-[var(--header-h,7.5rem)] -z-10 bg-navy-deep/25 transition-opacity duration-300",
+          open ? "opacity-100" : "opacity-0",
+        )}
+      />
     </div>
   );
 }
 
-function MegaPanel({ children, feature }: { children: ReactNode; feature: ReactNode }) {
-  return (
-    <div className="site-container grid grid-cols-[minmax(0,1fr)_19rem] gap-8 py-8 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-14">
-      <div>{children}</div>
-      {feature}
-    </div>
-  );
-}
-
-type MegaLink = { label: string; to?: SitePath; href?: string };
-
-function MegaFeature({
-  eyebrow,
-  title,
-  text,
-  facts,
-  links,
-}: {
-  eyebrow: string;
+type MegaItem = {
   title: string;
-  text?: string;
-  facts?: { label: string; value: string }[];
-  links: MegaLink[];
+  text: string;
+  to?: SitePath;
+  hash?: string;
+  href?: string;
+  meta?: string;
+};
+
+type MegaLink = { label: string; to?: SitePath; hash?: string; href?: string };
+
+/**
+ * Desktop mega menu — text only, built for scanning. Main area: the section's
+ * pages as clear, generous links (title + one-line description). Optional
+ * right column: a tinted "quick links" list. Optional footer: a one-line
+ * summary and a "view all" button.
+ */
+function MegaMenu({
+  group,
+  items,
+  columns,
+  quick,
+  summary,
+  all,
+  pathname,
+}: {
+  group: string;
+  items: MegaItem[];
+  columns: 2 | 3;
+  /** Two columns suits a short list beside a short menu (About). */
+  quick?: { label: string; links: MegaLink[]; columns?: 2 };
+  summary?: string;
+  all?: { to: SitePath; label: string };
+  pathname: string;
 }) {
+  const heading =
+    "flex items-center gap-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand";
   return (
-    <div className="surface-dark relative isolate flex flex-col overflow-hidden rounded-sm bg-navy-deep p-6">
-      <div className="diagonal-lines absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
-      <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-mist">
-        {eyebrow}
-      </p>
-      <p className="mt-2 font-display text-[1.45rem] font-semibold uppercase leading-[1.1] text-on-dark">
-        {title}
-      </p>
-      {text ? <p className="mt-3 text-sm leading-snug text-on-dark-muted">{text}</p> : null}
-      {facts ? (
-        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-sm bg-on-dark/15">
-          {facts.map((fact) => (
-            <div key={fact.label} className="bg-navy-deep px-3 py-2">
-              <dt className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
-                {fact.label}
-              </dt>
-              <dd className="break-all font-display text-[0.85rem] font-bold tracking-[0.04em] text-on-dark">
-                {fact.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      <ul className="mt-auto space-y-1 pt-5">
-        {links.map((link) => {
-          const className =
-            "group flex items-center justify-between gap-3 border-t border-on-dark/10 pt-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-on-dark transition-colors hover:text-mist";
-          const icon = (
-            <ArrowRight
-              className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          );
-          return (
-            <li key={link.label}>
-              {link.to ? (
-                <Link to={link.to} className={className}>
-                  {link.label}
-                  {icon}
-                </Link>
-              ) : (
-                <a href={link.href} className={className} target="_blank" rel="noreferrer">
-                  {link.label}
-                  {icon}
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <a
-        href={EMERGENCY_TEL}
-        className="mt-4 inline-flex items-center gap-2 rounded-sm bg-safety-red px-3 py-2 font-display text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-safety-red-hover"
+    <>
+      <div
+        className={cn(
+          "site-container grid gap-8 py-6 xl:gap-12",
+          quick &&
+            (quick.columns === 2
+              ? "grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_27rem]"
+              : "grid-cols-[minmax(0,1fr)_15rem] xl:grid-cols-[minmax(0,1fr)_17rem]"),
+        )}
       >
-        <Phone className="size-3.5" aria-hidden="true" /> 24/7 Emergency {EMERGENCY_PHONE}
-      </a>
-    </div>
+        <div className="min-w-0">
+          <p className={heading}>
+            <span className="h-0.5 w-6 bg-brand" aria-hidden="true" />
+            {group}
+          </p>
+          <ul
+            className={cn(
+              "mt-3 grid gap-x-4 gap-y-1",
+              columns === 3 ? "grid-cols-3" : "grid-cols-2",
+              !quick && "max-w-4xl",
+            )}
+          >
+            {items.map((item) => {
+              const current = Boolean(item.to && pathname === item.to && !item.hash);
+              const body = (
+                <>
+                  <span
+                    className={cn(
+                      "absolute inset-y-3 left-0 w-[3px] rounded-full bg-brand transition-opacity duration-200",
+                      current
+                        ? "opacity-100"
+                        : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={cn(
+                      "block font-display text-[1.12rem] font-semibold uppercase leading-tight tracking-[0.04em] transition-colors",
+                      current ? "text-brand" : "text-brand-ink group-hover:text-brand",
+                    )}
+                  >
+                    {item.title}
+                  </span>
+                  <span className="mt-1 block text-[0.92rem] leading-snug text-foreground/70">
+                    {item.text}
+                  </span>
+                  {item.meta ? (
+                    <span className="mt-1.5 block text-[0.82rem] font-semibold text-brand">
+                      {item.meta}
+                    </span>
+                  ) : null}
+                </>
+              );
+              const className = cn(
+                "group relative block h-full rounded-md py-3 pl-5 pr-4 outline-offset-2 transition-colors duration-200",
+                current ? "bg-tint" : "hover:bg-tint focus-visible:bg-tint",
+              );
+              return (
+                <li key={`${item.title}-${item.hash ?? ""}`}>
+                  {item.href ? (
+                    <a href={item.href} target="_blank" rel="noreferrer" className={className}>
+                      {body}
+                    </a>
+                  ) : (
+                    <Link
+                      to={item.to!}
+                      {...(item.hash ? { hash: item.hash } : {})}
+                      aria-current={current ? "page" : undefined}
+                      className={className}
+                    >
+                      {body}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {quick ? (
+          <nav
+            aria-label={`${group}: quick links`}
+            className="self-start rounded-lg border border-border bg-tint px-5 py-4"
+          >
+            <p className={heading}>
+              <span className="h-0.5 w-6 bg-brand" aria-hidden="true" />
+              {quick.label}
+            </p>
+            <ul
+              className={cn(
+                "mt-2",
+                quick.columns === 2
+                  ? "grid grid-cols-2 gap-x-6 [&>li]:border-b [&>li]:border-border [&>li:nth-last-child(-n+2)]:border-b-0"
+                  : "divide-y divide-border",
+              )}
+            >
+              {quick.links.map((link) => {
+                const className =
+                  "flex min-h-11 items-center text-[0.95rem] font-medium text-brand-ink underline-offset-4 transition-colors hover:text-brand hover:underline";
+                return (
+                  <li key={link.label}>
+                    {link.href ? (
+                      <a href={link.href} target="_blank" rel="noreferrer" className={className}>
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        to={link.to!}
+                        {...(link.hash ? { hash: link.hash } : {})}
+                        className={className}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
+      </div>
+
+      {summary && all ? (
+        <div className="border-t border-border bg-tint">
+          <div className="site-container flex items-center justify-between gap-6 py-3">
+            <p className="flex min-w-0 items-center gap-3 text-[0.92rem] text-foreground/70">
+              <span className="h-4 w-0.5 shrink-0 bg-brand" aria-hidden="true" />
+              {summary}
+            </p>
+            <Link
+              to={all.to}
+              className="inline-flex min-h-10 shrink-0 items-center rounded-sm bg-brand px-5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
+            >
+              {all.label}
+            </Link>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
 

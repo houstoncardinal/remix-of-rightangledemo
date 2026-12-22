@@ -12,7 +12,11 @@ export type ContactFields = {
   email: string;
   phone: string;
   business: string;
+  /** "City, State" of the project (added to the form later; older records lack it). */
+  location?: string;
   interest: string;
+  /** How soon the work is needed (optional). */
+  timeline?: string;
   message: string;
 };
 
@@ -122,6 +126,7 @@ export const EVENTS = {
   request_service: "Request Service clicks",
   form_submit: "Contact form submissions",
   email: "Email clicks",
+  directions: "Map & directions clicks",
   careers: "Careers clicks",
 } as const;
 export type EventName = keyof typeof EVENTS;
@@ -142,7 +147,57 @@ export type DayStats = {
   hours: number[];
   /** Latest page views, for the live feed. */
   recent: { t: string; path: string; device: string; country: string }[];
+  /** Every phone, email and directions click, newest first (no IP or identity). */
+  contacts?: ContactClick[];
 };
+
+/**
+ * One click on a phone number, email address or map link. Location is
+ * city-level from the visitor's network; the visitor id is a salted hash that
+ * rotates daily, so a visitor can't be followed across days.
+ */
+export type ContactClick = {
+  t: string;
+  kind: "call" | "email" | "map";
+  event: string;
+  /** "+18552180440", an email address, or "map". */
+  target: string;
+  /** "24/7 Emergency", "Office", or the address. */
+  line: string;
+  path: string;
+  title: string;
+  /** Where on the page: "Header · Emergency bar", "Footer · Contact"… */
+  placement: string;
+  /** The nearest heading or section label. */
+  section: string;
+  /** The link's own text. */
+  label: string;
+  device: string;
+  browser: string;
+  os: string;
+  country: string;
+  region: string;
+  city: string;
+  viewport: string;
+  /** How far down the page (0–100). */
+  scroll: number;
+  /** Seconds on the page before the click. */
+  seconds: number;
+  /** Pages viewed in this visit so far. */
+  pages: number;
+  /** First page of the visit. */
+  landing: string;
+  /** Referrer host or utm source for the visit. */
+  source: string;
+  campaign: string;
+  language: string;
+  input: "touch" | "mouse";
+  /** Pacific-time hour, 0–23. */
+  hour: number;
+  visitor: string;
+};
+
+export const MAX_CONTACTS_PER_DAY = 400;
 
 export const emptyDay = (date: string): DayStats => ({
   date,

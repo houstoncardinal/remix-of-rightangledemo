@@ -2,6 +2,17 @@
  * Page copy transcribed verbatim from https://www.rightanglesolutionsinc.com/
  * (Home, About Us, Why Choose Us, Contact, Privacy Policy, Terms & Conditions).
  */
+import {
+  CONTACT_EMAIL,
+  EMERGENCY_PHONE,
+  EMERGENCY_TEL,
+  HEADQUARTERS_LINES,
+  INFO_EMAIL,
+  MAP_URL,
+  OFFICE_PHONE,
+  OFFICE_TEL,
+  mapsUrl,
+} from "./contact";
 
 const img = (name: string) => `/images/ras/${name}.jpg`;
 
@@ -46,7 +57,7 @@ export const about = {
     closing: "Together, we make a difference.",
   },
   images: {
-    hero: img("about-environment"),
+    hero: "/images/field/site-briefing-team.jpg",
     legacy: img("footer-partner"),
     leadership: img("about-dark"),
   },
@@ -222,7 +233,7 @@ export const contact = {
   eyebrow: "Contact",
   title: "How can we help you?",
   emergency: {
-    kicker: "Get help now: 855-218-0440",
+    kicker: `Get help now: ${EMERGENCY_PHONE}`,
     title: "24-Hour Emergency Service",
     label: "Request Service",
   },
@@ -252,8 +263,7 @@ export type Office = {
   map: { x: number; y: number };
 };
 
-const mapsSearch = (query: string) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+const mapsSearch = mapsUrl;
 
 /** RAS offices: the California corporate office and the field offices, in client-supplied order. */
 export const offices: Office[] = [
@@ -263,17 +273,17 @@ export const offices: Office[] = [
     city: "Anaheim",
     state: "CA",
     stateName: "California",
-    lines: ["3818 E Coronado Street", "Ste 100", "Anaheim CA, 92807"],
-    href: "https://www.google.com/maps/place/3818+E+Coronado+StreetSte+100+Anaheim+CA%2C+92807",
+    lines: [...HEADQUARTERS_LINES],
+    href: MAP_URL,
     map: { x: 10.5, y: 64.3 },
   },
   {
     name: "Twin Falls, ID",
-    region: "Field office",
+    region: "West field office",
     city: "Twin Falls",
     state: "ID",
     stateName: "Idaho",
-    lines: ["Twin Falls, Idaho"],
+    lines: ["Twin Falls, ID"],
     href: mapsSearch("Twin Falls, ID"),
     map: { x: 19.1, y: 30.4 },
   },
@@ -283,7 +293,7 @@ export const offices: Office[] = [
     city: "Gainesville",
     state: "GA",
     stateName: "Georgia",
-    lines: ["Gainesville, Georgia"],
+    lines: ["Gainesville, GA"],
     href: mapsSearch("Gainesville, GA"),
     map: { x: 76.8, y: 64.5 },
   },
@@ -293,23 +303,85 @@ export const offices: Office[] = [
     city: "Winter Haven",
     state: "FL",
     stateName: "Florida",
-    lines: ["Winter Haven, Florida"],
+    lines: ["Winter Haven, FL"],
     href: mapsSearch("Winter Haven, FL"),
     map: { x: 83.3, y: 86.3 },
   },
   {
     name: "Dallas, TX",
-    region: "Southern field office",
+    region: "Southwest field office",
     city: "Dallas",
     state: "TX",
     stateName: "Texas",
-    lines: ["Dallas, Texas"],
+    lines: ["Dallas, TX"],
     href: mapsSearch("Dallas, TX"),
     map: { x: 51.2, y: 71.2 },
   },
 ];
 
 export const fieldOffices = offices.slice(1);
+
+export type ServiceRegion = {
+  id: string;
+  /** As published, e.g. "West Regional Office". */
+  name: string;
+  short: string;
+  /** States the region is licensed to serve. */
+  states: string[];
+  /** Offices (by `Office.name`) located in the region. */
+  offices: string[];
+};
+
+/**
+ * The corporate headquarters and the five regional offices with the states
+ * each is licensed to serve (as published on rightanglesolutionsinc.com),
+ * merged with the client's field offices — each placed in the region its
+ * state belongs to.
+ */
+export const serviceRegions: ServiceRegion[] = [
+  {
+    id: "corporate",
+    name: "Corporate Headquarters",
+    short: "Corporate",
+    states: ["CA"],
+    offices: ["Corporate Office"],
+  },
+  {
+    id: "west",
+    name: "West Regional Office",
+    short: "West",
+    states: ["WA", "OR", "CA", "NV", "UT", "ID", "MT"],
+    offices: ["Twin Falls, ID"],
+  },
+  {
+    id: "southwest",
+    name: "Southwest Regional Office",
+    short: "Southwest",
+    states: ["NM", "TX"],
+    offices: ["Dallas, TX"],
+  },
+  {
+    id: "midwest",
+    name: "Midwest Regional Office",
+    short: "Midwest",
+    states: ["NE"],
+    offices: [],
+  },
+  {
+    id: "southeast",
+    name: "Southeast Regional Office",
+    short: "Southeast",
+    states: ["GA", "FL", "SC", "TN", "KY", "VA", "AR", "LA"],
+    offices: ["Gainesville, GA", "Winter Haven, FL"],
+  },
+  {
+    id: "northeast",
+    name: "Northeast Regional Office",
+    short: "Northeast",
+    states: ["MD", "PA"],
+    offices: [],
+  },
+];
 
 /** States RAS is licensed to serve (company-wide). */
 export const licensedStates = [
@@ -372,12 +444,8 @@ const legalContact: LegalBlock[] = [
     text: "Jurupa Valley, CA 92509",
     href: "https://www.google.com/maps/place/6315+Pedley+Road++Jurupa+Valley%2C+CA+92509",
   },
-  {
-    type: "p",
-    text: "Email: service@rightanglesolutionsinc.com",
-    href: "mailto:service@rightanglesolutionsinc.com",
-  },
-  { type: "p", text: "Phone: (951)-934-3081", href: "tel:9519343081" },
+  { type: "p", text: `Email: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
+  { type: "p", text: `Phone: ${OFFICE_PHONE}`, href: OFFICE_TEL },
 ];
 
 export const privacyPolicy: LegalDocument = {
@@ -747,16 +815,12 @@ export const accessibilityStatement: LegalDocument = {
           type: "p",
           text: "If anything on this site is difficult to use, please tell us. We’ll help you get the information or service you need and work to fix the problem.",
         },
+        { type: "p", text: `Email: ${INFO_EMAIL}`, href: `mailto:${INFO_EMAIL}` },
+        { type: "p", text: `Phone: ${OFFICE_PHONE}`, href: OFFICE_TEL },
         {
           type: "p",
-          text: "Email: info@rightanglesolutionsinc.com",
-          href: "mailto:info@rightanglesolutionsinc.com",
-        },
-        { type: "p", text: "Phone: (951)-934-3081", href: "tel:9519343081" },
-        {
-          type: "p",
-          text: "24/7 emergency line: (855) 218-0440",
-          href: "tel:8552180440",
+          text: `24/7 emergency line: ${EMERGENCY_PHONE}`,
+          href: EMERGENCY_TEL,
         },
       ],
     },

@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Award,
   BadgeCheck,
   CalendarDays,
@@ -14,6 +15,7 @@ import {
 import { capabilityStatement, companyInfo, pastPerformance } from "@/data/company";
 import { about, communityPartners, values } from "@/data/content";
 import { SERVICE_REQUEST_URL } from "@/data/site";
+import { projectDetails, projectLink } from "@/data/panels";
 import {
   BandHeading,
   BandIcon,
@@ -23,14 +25,53 @@ import {
   PillarBand,
   StatBand,
 } from "./Landing";
-import { ButtonLink, Email, LogoWall, Reveal } from "./Shared";
+import { ButtonLink, Email, LogoWall, Reveal, TrustBadges } from "./Shared";
+import { SectionNav } from "./Enterprise";
+import { cn } from "@/lib/utils";
 
 const valueIcons = [Repeat2, Scale, ShieldCheck, Handshake];
+
+/** Our people at work — RAS crews in RAS gear, on real projects. */
+const CULTURE: { src: string; alt: string; caption: string; layout: string; position?: string }[] =
+  [
+    {
+      src: "/images/field/crew-teamwork-loading.jpg",
+      alt: "An RAS crew in RAS-branded safety vests working together to load materials on site",
+      caption: "One crew, one plan",
+      layout: "aspect-[3/4] lg:row-span-2 lg:aspect-auto",
+    },
+    {
+      src: "/images/field/crate-rigging-team.jpg",
+      alt: "RAS crew members working together on top of an equipment crate during a lift",
+      caption: "Teamwork on every lift",
+      layout: "aspect-[3/4] sm:aspect-[4/3] lg:col-span-2 lg:aspect-auto",
+    },
+    {
+      src: "/images/field/crew-conversation.jpg",
+      alt: "Three RAS crew members talking through the next task on site",
+      caption: "Planning together",
+      layout:
+        "col-span-2 aspect-[16/10] sm:col-span-1 sm:aspect-[3/4] lg:row-span-2 lg:aspect-auto",
+      position: "center 30%",
+    },
+    {
+      src: "/images/field/aerial-lift-ceiling.jpg",
+      alt: "Two RAS technicians in RAS safety vests working overhead from an aerial lift",
+      caption: "Overhead work, done safely",
+      layout: "aspect-[4/3] lg:aspect-auto",
+    },
+    {
+      src: "/images/ras/safety-environmental-team.jpg",
+      alt: "An RAS safety lead with team members in protective suits preparing for a hazardous entry",
+      caption: "HAZWOPER-trained teams",
+      layout: "aspect-[4/3] lg:aspect-auto",
+    },
+  ];
 
 export function AboutPage() {
   const poc = companyInfo.pointOfContact;
   return (
-    <>
+    <div className="compact-sections">
       <LandingHero
         crumbs={[{ label: "About" }, { label: "Who We Are" }]}
         kicker={["About RAS", "Who we are."]}
@@ -43,16 +84,41 @@ export function AboutPage() {
         titleClassName="lg:text-[4.4rem]"
         text={about.mission}
         image={about.images.hero}
-        imageAlt="RAS service trucks and crew on the road at sunrise"
+        imageAlt="An RAS crew lead briefing team members on site, all in RAS safety vests and hard hats"
+        imagePosition="center 30%"
         actions={
           <>
-            <ButtonLink to="/contact">Partner with RAS</ButtonLink>
+            <ButtonLink to="/contact" hash="partner">
+              Partner with RAS
+            </ButtonLink>
             <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
               Request Service
             </ButtonLink>
           </>
         }
       />
+
+      <SectionNav
+        items={[
+          { id: "values", label: "Values" },
+          { id: "legacy", label: "Who we are" },
+          { id: "culture", label: "Our people" },
+          { id: "proven-results", label: "Results" },
+          { id: "leadership", label: "Leadership" },
+          { id: "community", label: "Community" },
+        ]}
+        cta={
+          <a
+            href={SERVICE_REQUEST_URL}
+            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
+          >
+            Request Service
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </a>
+        }
+      />
+
+      <TrustBadges />
 
       <PillarBand
         id="values"
@@ -72,7 +138,7 @@ export function AboutPage() {
       <section
         id="legacy"
         aria-labelledby="legacy-title"
-        className="border-y border-border bg-card"
+        className="scroll-mt-28 border-y border-border bg-tint"
       >
         <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
           <Reveal className="relative">
@@ -81,10 +147,10 @@ export function AboutPage() {
               aria-hidden="true"
             />
             <img
-              src="/images/hero-site-lead.jpg"
-              alt="An RAS site lead in an RAS safety vest overlooking an active construction site"
+              src="/images/field/golden-hour-walkthrough.jpg"
+              alt="Two RAS crew members in safety vests walking through staged equipment at golden hour"
               loading="lazy"
-              className="aspect-[4/3] w-full rounded-sm object-cover object-[70%_center] shadow-card"
+              className="aspect-[4/3] w-full rounded-sm object-cover shadow-card"
             />
             <div className="surface-dark absolute -bottom-6 right-6 rounded-sm bg-brand px-6 py-5 shadow-card sm:right-8">
               <p className="font-display text-5xl font-bold leading-none text-on-dark">17+</p>
@@ -116,6 +182,44 @@ export function AboutPage() {
         </div>
       </section>
 
+      {/* Culture: our people at work */}
+      <section id="culture" aria-labelledby="culture-title" className="scroll-mt-28 bg-white">
+        <div className="site-container py-11 sm:py-12 lg:py-16">
+          <BandHeading
+            id="culture-title"
+            eyebrow="Our culture"
+            title="People who show up."
+            lead="Uniformed, trained and credentialed crews who plan together, work safely and see every job through—the culture behind every RAS project."
+          />
+          <Reveal
+            as="ul"
+            className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-10 lg:h-[36rem] lg:grid-cols-4 lg:grid-rows-2"
+          >
+            {CULTURE.map((photo) => (
+              <li
+                key={photo.src}
+                className={cn("group relative overflow-hidden rounded-lg bg-navy", photo.layout)}
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
+                  style={photo.position ? { objectPosition: photo.position } : undefined}
+                />
+                <span
+                  className="absolute inset-x-0 bottom-0 h-2/5 bg-[linear-gradient(0deg,color-mix(in_oklab,var(--navy-deep)_85%,transparent),transparent)]"
+                  aria-hidden="true"
+                />
+                <span className="absolute inset-x-0 bottom-0 p-3.5 font-display text-[0.9rem] font-semibold uppercase leading-tight tracking-[0.08em] text-white sm:p-5 sm:text-[1rem]">
+                  {photo.caption}
+                </span>
+              </li>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
       <PanelStrip
         id="proven-results"
         eyebrow="Proven results"
@@ -129,6 +233,8 @@ export function AboutPage() {
           image: item.image,
           metric: item.metric,
           tag: "Project",
+          details: projectDetails(item),
+          ...projectLink(item),
         }))}
         action={{ label: "View our capabilities", to: "/capabilities" }}
       />
@@ -235,6 +341,6 @@ export function AboutPage() {
       </section>
 
       <PartnerBand />
-    </>
+    </div>
   );
 }

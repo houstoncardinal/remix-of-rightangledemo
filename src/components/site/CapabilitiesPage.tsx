@@ -18,7 +18,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import {
   capabilityStatement,
@@ -31,11 +31,13 @@ import {
   naicsCodes,
   pastPerformance,
 } from "@/data/company";
-import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
+import { HEADQUARTERS_LINES, SERVICE_REQUEST_URL, divisions } from "@/data/site";
+import { projectDetails, projectLink } from "@/data/panels";
 import { cn } from "@/lib/utils";
 import { actionPromises } from "./DivisionPage";
 import { BandHeading, BandIcon, LandingHero, PanelStrip, PartnerBand, StatBand } from "./Landing";
-import { ButtonLink, Email, Paragraphs, Reveal } from "./Shared";
+import { SectionNav } from "./Enterprise";
+import { AddressText, ButtonLink, Email, Paragraphs, Reveal, TrustBadges } from "./Shared";
 
 const totalItems = divisions.reduce(
   (total, division) =>
@@ -64,46 +66,49 @@ function highlight(text: string, query: string): ReactNode {
 
 export function CapabilitiesPage() {
   const poc = companyInfo.pointOfContact;
+  // Flow for a buyer: what RAS does → who we are → proof → numbers →
+  // contracting details → every service, searchable → act.
   return (
-    <>
+    <div className="compact-sections">
       <LandingHero
         crumbs={[{ label: "Capabilities" }]}
         kicker={["Capabilities", "Right Angle Solutions"]}
         title={<>Mission-critical facilities, infrastructure &amp; operational support.</>}
-        titleClassName="text-[2.5rem] sm:text-[3.4rem] lg:text-[4rem]"
+        titleClassName="text-[2.4rem] sm:text-[3.2rem] lg:text-[3.7rem]"
         text={
           <>
             <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-mist sm:text-base">
               {capabilityStatement.disciplines.join(" · ")}
             </p>
-            <p className="mt-4">{capabilityStatement.supporting}</p>
+            <p className="mt-3">{capabilityStatement.supporting}</p>
           </>
         }
-        image="/images/hero-site-lead.jpg"
-        imageAlt="An RAS site lead in an RAS safety vest overlooking an active construction site"
-        imagePosition="68% center"
+        image="/images/field/crane-lift-wide.jpg"
+        imageAlt="A crane lifting equipment at a treatment plant as RAS crews and telehandlers stage the work"
+        imagePosition="center 40%"
+        compact
         actions={
           <>
             <ButtonLink href={SERVICE_REQUEST_URL} icon="external">
               Request Service
             </ButtonLink>
             <ButtonLink href={`mailto:${poc.email}`} variant="outline" icon="none">
-              Contact our POC
+              Government contracting contact
             </ButtonLink>
           </>
         }
       >
-        <dl className="mt-10 grid max-w-xl grid-cols-3 gap-px overflow-hidden rounded-sm border border-on-dark/15 bg-on-dark/15 animate-in fade-in delay-700 duration-700 fill-mode-both">
+        <dl className="mt-7 grid max-w-xl grid-cols-3 gap-px overflow-hidden rounded-md border border-on-dark/15 bg-on-dark/15 animate-in fade-in delay-700 duration-700 fill-mode-both">
           {[
             { label: "UEI", value: companyInfo.uei },
             { label: "CAGE", value: companyInfo.cage },
             { label: "CMMC", value: companyInfo.cmmc },
           ].map((item) => (
-            <div key={item.label} className="bg-navy-deep/70 px-4 py-3 backdrop-blur-md">
-              <dt className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
+            <div key={item.label} className="bg-navy-deep/75 px-4 py-2.5 backdrop-blur-md">
+              <dt className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
                 {item.label}
               </dt>
-              <dd className="mt-1 [overflow-wrap:break-word] font-display text-sm font-bold tracking-[0.06em] text-on-dark sm:text-base">
+              <dd className="mt-0.5 [overflow-wrap:break-word] font-display text-sm font-bold tracking-[0.06em] text-on-dark sm:text-base">
                 {item.value}
               </dd>
             </div>
@@ -111,8 +116,31 @@ export function CapabilitiesPage() {
         </dl>
       </LandingHero>
 
-      {/* Capability gallery */}
-      <section aria-labelledby="explore-title" className="border-t border-border bg-card">
+      <SectionNav
+        items={[
+          { id: "core-capabilities", label: "Capabilities" },
+          { id: "introduction", label: "Who we are" },
+          { id: "past-performance", label: "Past performance" },
+          { id: "company-information", label: "Contract-ready" },
+          { id: "catalog", label: "Catalog" },
+        ]}
+        cta={
+          <a
+            href={SERVICE_REQUEST_URL}
+            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
+          >
+            Request Service
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </a>
+        }
+      />
+
+      {/* 1. What RAS does: eight capabilities, each photo shown in full */}
+      <section
+        id="core-capabilities"
+        aria-labelledby="explore-title"
+        className="scroll-mt-28 border-t border-border bg-white"
+      >
         <div className="site-container py-11 sm:py-12 lg:py-16">
           <BandHeading
             id="explore-title"
@@ -122,37 +150,35 @@ export function CapabilitiesPage() {
           />
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-10 lg:grid-cols-4">
             {coreCapabilities.map((capability, index) => (
-              <Reveal as="li" key={capability.id} delay={(index % 4) * 70}>
+              <Reveal as="li" key={capability.id} delay={(index % 4) * 60} className="h-full">
                 <Link
                   to={capability.path}
-                  className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-sm bg-navy sm:aspect-[4/5]"
+                  className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-brand/35 hover:shadow-[0_22px_44px_-26px_rgb(15_25_55/0.5)]"
                 >
-                  <img
-                    src={capability.images.hero.src}
-                    alt={capability.images.hero.alt}
-                    loading="lazy"
-                    className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
-                  />
-                  <span
-                    className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_30%,transparent)_0%,transparent_35%,color-mix(in_oklab,var(--navy-deep)_92%,transparent)_100%)]"
-                    aria-hidden="true"
-                  />
-                  <span className="absolute left-0 top-0 bg-brand px-2.5 py-1 font-display text-xs font-bold text-primary-foreground sm:px-3 sm:py-1.5 sm:text-sm">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="surface-dark relative p-3.5 sm:p-5">
-                    <capability.icon
-                      className="hidden size-7 text-mist sm:block"
-                      strokeWidth={1.6}
-                      aria-hidden="true"
+                  <span className="relative block aspect-[4/3] overflow-hidden bg-navy">
+                    <img
+                      src={capability.images.hero.src}
+                      alt={capability.images.hero.alt}
+                      loading="lazy"
+                      className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
                     />
-                    <span className="block font-display text-[1rem] font-semibold uppercase leading-[1.05] text-on-dark sm:mt-3 sm:text-[1.35rem]">
-                      {capability.title}
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 font-display text-xs font-bold tracking-[0.08em] text-brand-ink shadow-sm">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span className="mt-2 hidden text-sm leading-snug text-on-dark/80 sm:block">
+                  </span>
+                  <span className="flex flex-1 flex-col p-3.5 sm:p-5">
+                    <span className="flex items-start gap-3">
+                      <span className="hidden size-10 shrink-0 place-items-center rounded-md bg-tint text-brand sm:grid">
+                        <capability.icon className="size-5" strokeWidth={1.7} aria-hidden="true" />
+                      </span>
+                      <span className="font-display text-[1rem] font-semibold uppercase leading-[1.1] text-brand-ink transition-colors group-hover:text-brand sm:pt-0.5 sm:text-[1.2rem]">
+                        {capability.title}
+                      </span>
+                    </span>
+                    <span className="mt-2.5 hidden text-[0.92rem] leading-snug text-muted-foreground sm:block">
                       {capability.summary}
                     </span>
-                    <span className="mt-2.5 flex items-center justify-between border-t border-on-dark/15 pt-2.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-mist group-hover:text-on-dark sm:mt-4 sm:pt-3 sm:text-xs sm:tracking-[0.18em]">
+                    <span className="mt-auto flex items-center justify-between gap-3 pt-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand sm:pt-4 sm:text-[0.8rem]">
                       View capability
                       <ArrowRight
                         className="size-4 transition-transform group-hover:translate-x-1"
@@ -167,52 +193,60 @@ export function CapabilitiesPage() {
         </div>
       </section>
 
-      {/* Company introduction */}
-      <section aria-labelledby="introduction-title" className="border-y border-border bg-card">
-        <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16 lg:py-16">
-          <Reveal>
-            <p className="eyebrow tracking-[0.24em]">Company introduction</p>
-            <h2
-              id="introduction-title"
-              className="display-title mt-2 text-[2.3rem] text-brand-ink sm:text-5xl"
-            >
-              Built for high-consequence environments.
-            </h2>
-            <Paragraphs items={capabilityStatement.introduction} visible={1} />
-          </Reveal>
-
-          <Reveal delay={120} className="lg:pt-2">
-            <div className="surface-dark relative isolate overflow-hidden rounded-sm bg-navy-deep p-7 shadow-card sm:p-9">
-              <div
-                className="diagonal-lines absolute inset-0 -z-10 opacity-30"
-                aria-hidden="true"
-              />
-              <p className="eyebrow tracking-[0.24em]">Why federal clients choose RAS</p>
-              <ul className="mt-6 divide-y divide-on-dark/10">
-                {federalReasons.map((reason) => (
-                  <li key={reason} className="flex items-start gap-3.5 py-3.5">
-                    <span
-                      className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-mist text-navy-deep"
-                      aria-hidden="true"
-                    >
-                      <Check className="size-3" strokeWidth={3} />
-                    </span>
-                    <span className="font-display text-[1.02rem] font-semibold uppercase leading-snug tracking-[0.04em] text-on-dark">
-                      {reason}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 border-t border-mist/40 pt-6">
-                <p className="font-display text-lg font-semibold uppercase leading-snug tracking-[0.04em] text-mist">
-                  {capabilityStatement.motto.join(" ")}
-                </p>
-              </div>
+      {/* 2. Who we are */}
+      <section
+        id="introduction"
+        aria-labelledby="introduction-title"
+        className="scroll-mt-28 border-y border-border bg-tint"
+      >
+        <div className="site-container py-11 sm:py-12 lg:py-16">
+          <Reveal className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-14">
+            <div>
+              <p className="eyebrow tracking-[0.24em]">Company introduction</p>
+              <h2
+                id="introduction-title"
+                className="display-title mt-2 text-[2.3rem] text-brand-ink sm:text-5xl"
+              >
+                Built for high-consequence environments.
+              </h2>
             </div>
+            <p className="font-display text-lg font-semibold uppercase leading-snug tracking-[0.04em] text-brand lg:border-l lg:border-brand/25 lg:pl-8">
+              {capabilityStatement.motto.join(" ")}
+            </p>
+          </Reveal>
+          <Reveal delay={80}>
+            <Paragraphs
+              items={capabilityStatement.introduction}
+              visible={1}
+              className="lg:columns-2 lg:gap-14 lg:space-y-0 lg:[&>p]:mb-5"
+            />
+          </Reveal>
+          <Reveal
+            delay={120}
+            className="surface-dark relative isolate mt-8 overflow-hidden rounded-lg bg-navy-deep p-6 shadow-card sm:p-8"
+          >
+            <div className="diagonal-lines absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
+            <p className="eyebrow tracking-[0.24em]">Why federal clients choose RAS</p>
+            <ul className="mt-4 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-4">
+              {federalReasons.map((reason) => (
+                <li key={reason} className="flex items-start gap-3 border-t border-on-dark/10 py-3">
+                  <span
+                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-mist text-navy-deep"
+                    aria-hidden="true"
+                  >
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
+                  <span className="font-display text-[0.98rem] font-semibold uppercase leading-snug tracking-[0.04em] text-on-dark">
+                    {reason}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
       </section>
 
+      {/* 3. Proof */}
       <PanelStrip
         id="past-performance"
         eyebrow="Past performance"
@@ -227,6 +261,8 @@ export function CapabilitiesPage() {
           imageAlt: item.client,
           metric: item.metric,
           tag: "Project",
+          details: projectDetails(item),
+          ...projectLink(item),
         }))}
       />
 
@@ -245,7 +281,7 @@ export function CapabilitiesPage() {
         ]}
       />
 
-      {/* Contract-ready: company information, NAICS, certifications */}
+      {/* 4. Contract-ready */}
       <section
         id="company-information"
         aria-labelledby="company-title"
@@ -259,93 +295,54 @@ export function CapabilitiesPage() {
             lead="Registered, certified and ready to engage—everything contracting officers and primes need in one place."
           />
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            {/* Identifiers + POC */}
-            <Reveal className="flex flex-col overflow-hidden rounded-sm border border-border bg-card">
-              <div className="flex items-center gap-3 border-b border-border px-6 py-4">
-                <IdCard className="size-5 text-brand" aria-hidden="true" />
-                <h3 className="font-display text-lg font-semibold uppercase tracking-[0.04em] text-brand-ink">
-                  Identifiers
-                </h3>
-              </div>
-              <dl className="divide-y divide-border">
-                {governmentIdentifiers.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-baseline justify-between gap-4 px-6 py-3.5"
-                  >
-                    <dt className="text-sm text-muted-foreground">{item.label}</dt>
-                    <dd className="text-right font-display text-[0.98rem] font-bold tracking-[0.04em] text-brand-ink">
-                      {item.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-auto border-t border-border bg-background p-6">
-                <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  {poc.title}
-                </p>
-                <p className="mt-2 flex items-center gap-2 font-display text-xl font-semibold uppercase text-brand-ink">
-                  <UserRound className="size-5 text-brand" aria-hidden="true" />
-                  {poc.label}
-                </p>
-                <ul className="mt-4 space-y-2.5 text-[0.95rem]">
-                  <li>
-                    <a
-                      href={`mailto:${poc.email}`}
-                      className="flex min-w-0 items-center gap-3 text-foreground/80 hover:text-brand"
-                    >
-                      <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                      <span>
-                        <Email address={poc.email} />
-                      </span>
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={poc.tel}
-                      className="flex items-center gap-3 text-foreground/80 hover:text-brand"
-                    >
-                      <Phone className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                      {poc.phone}
-                    </a>
-                  </li>
-                  <li className="flex items-start gap-3 text-foreground/80">
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                    <span>
-                      {companyInfo.address.street}, {companyInfo.address.city},{" "}
-                      {companyInfo.address.region} {companyInfo.address.postal}
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-3 text-foreground/80">
-                    <Globe className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                    {companyInfo.website}
-                  </li>
-                </ul>
-              </div>
-            </Reveal>
+          {/* Identifiers at a glance */}
+          <Reveal className="mt-8 overflow-hidden rounded-lg border border-border bg-white lg:mt-10">
+            <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3 lg:grid-cols-5">
+              {governmentIdentifiers.map((item, index) => (
+                <div
+                  key={item.label}
+                  className={cn(
+                    "bg-white px-5 py-4",
+                    index === governmentIdentifiers.length - 1 &&
+                      "max-sm:col-span-2 sm:max-lg:col-span-1",
+                  )}
+                >
+                  <dt className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1 font-display text-[1.1rem] font-bold leading-tight tracking-[0.03em] text-brand-ink">
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
 
+          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
             {/* NAICS */}
-            <Reveal delay={90} className="overflow-hidden rounded-sm border border-border bg-card">
-              <div className="flex items-center gap-3 border-b border-border px-6 py-4">
-                <Building2 className="size-5 text-brand" aria-hidden="true" />
-                <h3 className="font-display text-lg font-semibold uppercase tracking-[0.04em] text-brand-ink">
+            <Reveal className="overflow-hidden rounded-lg border border-border bg-white">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+                <h3 className="flex items-center gap-3 font-display text-lg font-semibold uppercase tracking-[0.04em] text-brand-ink">
+                  <Building2 className="size-5 text-brand" aria-hidden="true" />
                   NAICS codes
                 </h3>
+                <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  {naicsCodes.length} codes
+                </span>
               </div>
-              <ul className="divide-y divide-border">
+              <ul className="grid sm:grid-cols-2">
                 {naicsCodes.map((naics) => (
-                  <li key={naics.code}>
+                  <li key={naics.code} className="border-b border-border sm:odd:border-r">
                     <Link
                       to={naics.division}
-                      className="group flex items-start gap-4 px-6 py-3 transition-colors hover:bg-mist-soft/40"
+                      className="group flex h-full items-start gap-3.5 px-5 py-3 transition-colors hover:bg-tint"
                     >
-                      <span className="w-16 shrink-0 font-display text-[0.98rem] font-bold tracking-[0.04em] text-brand">
+                      <span className="w-[3.75rem] shrink-0 font-display text-[0.98rem] font-bold tracking-[0.04em] text-brand">
                         {naics.code}
                       </span>
-                      <span className="min-w-0 flex-1 text-[0.92rem] leading-snug text-foreground/85">
+                      <span className="min-w-0 flex-1 text-[0.9rem] leading-snug text-foreground/85">
                         {naics.title}
-                        <span className="mt-0.5 block font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground group-hover:text-brand">
+                        <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground group-hover:text-brand">
                           {divisionTitle(naics.division)}
                         </span>
                       </span>
@@ -355,57 +352,102 @@ export function CapabilitiesPage() {
               </ul>
             </Reveal>
 
-            {/* Certifications + registrations */}
-            <Reveal
-              delay={180}
-              className="flex flex-col overflow-hidden rounded-sm border border-border bg-card"
-            >
-              <div className="flex items-center gap-3 border-b border-border px-6 py-4">
-                <BadgeCheck className="size-5 text-brand" aria-hidden="true" />
-                <h3 className="font-display text-lg font-semibold uppercase tracking-[0.04em] text-brand-ink">
+            <div className="flex min-w-0 flex-col gap-5">
+              {/* Certifications + registrations */}
+              <Reveal delay={90} className="rounded-lg border border-border bg-white">
+                <h3 className="flex items-center gap-3 border-b border-border px-5 py-4 font-display text-lg font-semibold uppercase tracking-[0.04em] text-brand-ink">
+                  <BadgeCheck className="size-5 text-brand" aria-hidden="true" />
                   Certifications &amp; compliance
                 </h3>
-              </div>
-              <ul className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-                {credentials.map((credential) => (
-                  <li
-                    key={credential.short + credential.title}
-                    className="flex flex-col items-center justify-center bg-card px-3 py-5 text-center"
-                  >
-                    <span className="font-display text-lg font-bold uppercase leading-none text-brand">
-                      {credential.short}
-                    </span>
-                    <span className="mt-1.5 font-display text-[0.72rem] font-semibold uppercase leading-tight tracking-[0.12em] text-brand-ink">
-                      {credential.title}
+                <div className="p-5">
+                  <ul className="flex flex-wrap gap-2">
+                    {credentials.map((credential) => (
+                      <li
+                        key={credential.short + credential.title}
+                        className="inline-flex items-baseline gap-1.5 rounded-sm border border-border bg-tint px-3 py-2"
+                      >
+                        <span className="font-display text-[0.95rem] font-bold uppercase text-brand">
+                          {credential.short}
+                        </span>
+                        <span className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                          {credential.title}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    Government registrations
+                  </p>
+                  <ul className="mt-2 grid gap-x-5 gap-y-1.5 sm:grid-cols-2">
+                    {governmentRegistrations.map((registration) => (
+                      <li
+                        key={registration}
+                        className="flex items-center gap-2.5 text-[0.93rem] text-foreground/85"
+                      >
+                        <Check
+                          className="size-4 shrink-0 text-brand"
+                          strokeWidth={2.5}
+                          aria-hidden="true"
+                        />
+                        {registration}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+
+              {/* Point of contact */}
+              <Reveal
+                delay={160}
+                className="surface-dark rounded-lg bg-navy-deep p-5 shadow-card sm:p-6"
+              >
+                <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                  {poc.title}
+                </p>
+                <p className="mt-1.5 flex items-center gap-2 font-display text-xl font-semibold uppercase text-on-dark">
+                  <UserRound className="size-5 text-mist" aria-hidden="true" />
+                  {poc.label}
+                </p>
+                <ul className="mt-4 grid gap-2.5 text-[0.95rem] text-on-dark/85 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 [&>li]:min-w-0 [&_span]:[overflow-wrap:anywhere]">
+                  <li>
+                    <a
+                      href={`mailto:${poc.email}`}
+                      className="flex min-w-0 items-center gap-2.5 hover:text-white"
+                    >
+                      <Mail className="size-4 shrink-0 text-mist" aria-hidden="true" />
+                      <span className="min-w-0 truncate">
+                        <Email address={poc.email} />
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href={poc.tel} className="flex items-center gap-2.5 hover:text-white">
+                      <Phone className="size-4 shrink-0 text-mist" aria-hidden="true" />
+                      {poc.phone}
+                    </a>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-mist" aria-hidden="true" />
+                    <span>
+                      <AddressText lines={HEADQUARTERS_LINES} />
                     </span>
                   </li>
-                ))}
-                <li className="bg-card" aria-hidden="true" />
-                <li className="hidden bg-card sm:block lg:hidden xl:block" aria-hidden="true" />
-              </ul>
-              <div className="mt-auto border-t border-border bg-background p-6">
-                <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  Additional government registrations
-                </p>
-                <ul className="mt-3 space-y-2">
-                  {governmentRegistrations.map((registration) => (
-                    <li
-                      key={registration}
-                      className="flex items-center gap-3 text-[0.95rem] text-foreground/85"
-                    >
-                      <span
-                        className="grid size-5 shrink-0 place-items-center rounded-full bg-brand text-primary-foreground"
-                        aria-hidden="true"
-                      >
-                        <Check className="size-3" strokeWidth={3} />
-                      </span>
-                      {registration}
-                    </li>
-                  ))}
+                  <li className="flex items-center gap-2.5">
+                    <Globe className="size-4 shrink-0 text-mist" aria-hidden="true" />
+                    {companyInfo.website}
+                  </li>
                 </ul>
-              </div>
-            </Reveal>
+              </Reveal>
+            </div>
           </div>
+
+          <Reveal delay={120} className="mt-5">
+            <TrustBadges
+              layout="inline"
+              eyebrow="Safety credentials"
+              text="Official credentials and memberships behind every RAS crew."
+            />
+          </Reveal>
         </div>
       </section>
 
@@ -416,14 +458,28 @@ export function CapabilitiesPage() {
         title="Execute with precision."
         text={
           <>
-            Deliver results—with one accountable partner. Reach our government contracting POC
-            directly at {poc.phone} or {poc.email}, or request service today.
+            Deliver results—with one accountable partner. Reach our government contracting team
+            directly at{" "}
+            <a
+              href={poc.tel}
+              className="whitespace-nowrap font-semibold underline-offset-2 hover:underline"
+            >
+              {poc.phone}
+            </a>{" "}
+            or{" "}
+            <a
+              href={`mailto:${poc.email}`}
+              className="font-semibold underline-offset-2 hover:underline"
+            >
+              {poc.email}
+            </a>
+            , or request service today.
           </>
         }
-        primary={{ label: "Email our POC", href: `mailto:${poc.email}` }}
+        primary={{ label: "Email government contracting", href: `mailto:${poc.email}` }}
         promises={actionPromises}
       />
-    </>
+    </div>
   );
 }
 
@@ -433,18 +489,12 @@ function Catalog() {
   const [filter, setFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [opened, setOpened] = useState<string[]>([]);
-  const [wide, setWide] = useState(true);
   const q = query.trim();
 
-  // Phones show each division collapsed until opened; desktops show everything.
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
-    const sync = () => setWide(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-  const isOpen = (slug: string) => wide || Boolean(q) || filter !== "all" || opened.includes(slug);
+  // Each division starts as a compact card and opens in place; a search or a
+  // division filter shows the matching services straight away.
+  const browsing = !q && filter === "all";
+  const isOpen = (slug: string) => !browsing || opened.includes(slug);
   const toggleOpen = (slug: string) =>
     setOpened((current) =>
       current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
@@ -574,11 +624,19 @@ function Catalog() {
           </p>
 
           {results.length ? (
-            <div className="space-y-6">
+            <div className={cn("grid gap-4 sm:gap-5", browsing && "lg:grid-cols-2")}>
               {results.map(({ division, groups }) => (
-                <Reveal key={division.slug}>
-                  <article className="overflow-hidden rounded-sm border border-border bg-card">
-                    <header className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-8">
+                <Reveal
+                  key={division.slug}
+                  className={cn(browsing && isOpen(division.slug) && "lg:col-span-2")}
+                >
+                  <article className="h-full overflow-hidden rounded-lg border border-border bg-card">
+                    <header
+                      className={cn(
+                        "flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-8 sm:py-6",
+                        !browsing && "border-b border-border",
+                      )}
+                    >
                       <div className="flex items-center gap-4">
                         <span className="grid size-14 shrink-0 place-items-center rounded-sm bg-brand/8">
                           <img
@@ -607,17 +665,38 @@ function Catalog() {
                         />
                       </Link>
                     </header>
-                    {isOpen(division.slug) ? null : (
-                      <button
-                        type="button"
-                        onClick={() => toggleOpen(division.slug)}
-                        aria-expanded={false}
-                        className="flex min-h-12 w-full items-center justify-between gap-3 px-5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand"
-                      >
-                        Show {groups.reduce((sum, group) => sum + group.items.length, 0)} services
-                        <ChevronDown className="size-4" aria-hidden="true" />
-                      </button>
-                    )}
+                    {browsing ? (
+                      <div className="px-5 pt-4 sm:px-8">
+                        <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+                          {groups.map((group) => (
+                            <li
+                              key={group.id}
+                              className="flex items-center gap-2 text-[0.9rem] text-foreground/80"
+                            >
+                              <BandIcon icon={group.icon} className="size-4" />
+                              {group.title}
+                            </li>
+                          ))}
+                        </ul>
+                        <button
+                          type="button"
+                          onClick={() => toggleOpen(division.slug)}
+                          aria-expanded={isOpen(division.slug)}
+                          className="mt-3 flex min-h-12 w-full items-center justify-between gap-3 border-t border-border font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand"
+                        >
+                          {isOpen(division.slug)
+                            ? "Hide services"
+                            : `Show all ${groups.reduce((sum, group) => sum + group.items.length, 0)} services`}
+                          <ChevronDown
+                            className={cn(
+                              "size-4 transition-transform",
+                              isOpen(division.slug) && "rotate-180",
+                            )}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                    ) : null}
                     <div
                       hidden={!isOpen(division.slug)}
                       className="grid gap-x-10 gap-y-6 p-5 sm:p-8 lg:grid-cols-2"
@@ -636,7 +715,7 @@ function Catalog() {
                             {group.items.map((item) => (
                               <li
                                 key={item}
-                                className="inline-flex items-center gap-2 rounded-sm border border-border bg-background px-3 py-1.5 text-[0.9rem] leading-snug text-foreground/85"
+                                className="inline-flex items-center gap-2 rounded-sm border border-border bg-tint px-3 py-1.5 text-[0.9rem] leading-snug text-foreground/85"
                               >
                                 <Check
                                   className="size-3.5 shrink-0 text-brand"

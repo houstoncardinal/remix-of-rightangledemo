@@ -1,18 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, Layers, MapPinned, UsersRound } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 import { capabilities } from "@/data/capabilities";
 import { markets } from "@/data/markets";
+import { marketDetails, waterDetails } from "@/data/panels";
 import { cn } from "@/lib/utils";
 import { PanelStrip, PartnerBand, PillarBand, StatBand, type Panel } from "./Landing";
 import { pillars } from "./pillars";
-import { ButtonLink, Reveal } from "./Shared";
+import { ButtonLink, Reveal, TrustBadges } from "./Shared";
 
 export function HomePage() {
   return (
     <>
       <Hero />
+      <TrustBadges />
       <PillarBand
         id="divisions"
         eyebrow="One relationship."
@@ -40,11 +42,11 @@ export function HomePage() {
           key: market.path,
           title: market.title,
           tagline: market.card.summary,
-          image: market.image,
-          imageAlt: market.imageAlt,
-          images: market.card.images,
+          image: market.card.image.src,
+          imageAlt: market.card.image.alt,
           to: market.path,
           tag: "Market",
+          details: marketDetails(market),
         }))}
         action={{ label: "View all markets", to: "/markets" }}
       />
@@ -65,78 +67,51 @@ export function HomePage() {
 
 /* ---------------------------------------------------------- Water band -- */
 
-const ras = (name: string) => `/images/ras/${name}.jpg`;
 const field = (name: string) => `/images/field/${name}.jpg`;
 
-/** Water, wastewater and water reuse — the client's priority — in the market-card style. */
+/** Capability highlight: water, wastewater and water reuse — one of the eight core capabilities, featured on the homepage. */
 const waterPanels: Panel[] = [
   {
     key: "water-systems",
     title: "Water Systems",
     tagline: "Pumps, pump stations and pipelines—installed, maintained and kept running.",
-    image: field("pump-containment"),
-    images: [
-      {
-        src: field("pump-containment"),
-        alt: "Two process pumps installed on a yellow spill-containment pad",
-      },
-      { src: field("bypass-pump-night"), alt: "A trailer-mounted bypass pump running at night" },
-    ],
+    image: field("pump-install-crew"),
+    imageAlt: "RAS crews rigging and installing a process pump at a treatment facility",
     to: "/capabilities/stormwater-water-systems",
     tag: "Water",
+    details: waterDetails("systems"),
   },
   {
     key: "wastewater",
     title: "Wastewater Management",
     tagline: "Treatment plants, lift stations and discharge compliance—kept running.",
     image: field("wastewater-plant-crane"),
-    images: [
-      {
-        src: field("wastewater-plant-crane"),
-        alt: "RAS crews and a crane at a wastewater treatment plant",
-      },
-      {
-        src: field("membrane-module-lift"),
-        alt: "RAS crew guiding a used membrane module out of a treatment basin",
-      },
-    ],
+    imageAlt: "RAS crews and a crane at a wastewater treatment plant",
     to: "/divisions/sustainables",
     hash: "water-wastewater-reuse",
     tag: "Wastewater",
+    details: waterDetails("wastewater"),
   },
   {
     key: "water-reuse",
     title: "Water Reuse",
     tagline: "Membrane filtration and reuse systems that turn wastewater into a resource.",
     image: field("membrane-cassette"),
-    images: [
-      {
-        src: field("membrane-cassette"),
-        alt: "A technician beside a membrane filtration cassette at a treatment tank",
-      },
-      {
-        src: field("membrane-lift-sky"),
-        alt: "A membrane filtration module lifted by crane during replacement",
-      },
-    ],
+    imageAlt: "A technician beside a membrane filtration cassette at a treatment tank",
     to: "/markets/sustainability",
     tag: "Reuse",
+    details: waterDetails("reuse"),
   },
   {
     key: "stormwater",
     title: "Stormwater",
     tagline: "Drainage, NPDES compliance and storm systems that perform when it rains.",
     image: field("storm-drain-inlet"),
-    images: [
-      { src: field("storm-drain-inlet"), alt: "A new storm drain inlet set in rock landscaping" },
-      {
-        src: ras("water-stormwater"),
-        alt: "A labeled stormwater line in a facility utility space",
-      },
-    ],
+    imageAlt: "A new storm drain inlet set in rock landscaping",
     to: "/divisions/sustainables",
     hash: "stormwater-water",
     tag: "Stormwater",
+    details: waterDetails("stormwater"),
   },
 ];
 
@@ -145,17 +120,22 @@ function WaterBand() {
     <PanelStrip
       id="water"
       tone="light"
-      eyebrow="Water · Wastewater · Water reuse"
-      title="Protecting every drop."
-      lead="From the lines and lift stations that move water to the plants that treat and reclaim it, RAS builds, maintains and restores the systems communities and facilities depend on."
-      label="Water services"
+      eyebrow="Capability highlight · Water & wastewater"
+      title="Critical water infrastructure, managed end to end."
+      lead="One of our eight core capabilities: RAS builds, maintains and restores the water systems, wastewater treatment and water reuse infrastructure that facilities and communities depend on—and keeps it compliant."
+      label="Water and wastewater services"
       panels={waterPanels}
+      action={{
+        label: "Explore water & wastewater",
+        to: "/capabilities/stormwater-water-systems",
+      }}
       footer={<CapabilityIndex />}
+      accent
     />
   );
 }
 
-/** Every core capability, one tap away — water first. */
+/** Every core capability, one tap away — the highlighted one first. */
 function CapabilityIndex() {
   const ordered = [
     ...capabilities.filter((item) => item.id === "stormwater-water-systems"),
@@ -165,7 +145,7 @@ function CapabilityIndex() {
     <Reveal delay={160} className="mt-10 border-t border-border pt-8 lg:mt-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow tracking-[0.24em]">Core capabilities</p>
+          <p className="eyebrow tracking-[0.24em]">All eight core capabilities</p>
           <h3 className="mt-1 font-display text-2xl font-semibold uppercase leading-tight text-brand-ink sm:text-[1.75rem]">
             Every capability, one accountable partner.
           </h3>
@@ -210,6 +190,11 @@ function CapabilityIndex() {
                     featured ? "text-white" : "text-brand-ink group-hover:text-brand",
                   )}
                 >
+                  {featured ? (
+                    <span className="mb-1 block text-[0.75rem] tracking-[0.2em] text-mist">
+                      Highlighted above
+                    </span>
+                  ) : null}
                   {capability.title}
                 </span>
                 <ArrowRight
@@ -230,80 +215,248 @@ function CapabilityIndex() {
 
 /* ---------------------------------------------------------------- Hero -- */
 
+/** Scroll-to-footage rates (seconds per pixel): never slower or faster than this. */
+const RATE_MIN = 1 / 150;
+const RATE_MAX = 1 / 40;
+/** How quickly the playhead catches up with the scroll (per frame, 0–1). */
+const EASE = 0.14;
+/** Stay this far inside either end of the clip. */
+const EDGE = 0.08;
 /**
- * Drives the hero's motion through CSS variables on the section:
- * --hero-p (0→1 as the hero scrolls away) and --hero-mx / --hero-my (pointer
- * position, -1→1, desktop only). Skipped entirely for reduced-motion users.
+ * Where the footage begins (seconds): a beat before the worker turns toward
+ * the site. The quiet opening before this point is never shown — playback,
+ * the boomerang and scroll-scrubbing all stay between here and the end.
  */
-function useHeroMotion() {
-  const ref = useRef<HTMLElement>(null);
+const START = 9.5;
+
+/**
+ * The hero's background video, treated as a scroll-linked animation.
+ *
+ * - Left alone it plays forward, then glides back through the footage
+ *   (a "boomerang"), so it never cuts from the last frame to the first.
+ * - While the visitor scrolls, the footage follows the scroll position: the
+ *   remaining footage is spread over the remaining distance until the hero
+ *   leaves the screen, so scrolling down reaches the final frame exactly as
+ *   the hero scrolls away, and scrolling back up returns toward the opening
+ *   frames — same pace both ways, eased for smoothness. If a scroll starts
+ *   right at an end, the motion reflects back instead of jumping.
+ * - When scrolling stops, it glides to rest and carries on in the direction
+ *   it was moving.
+ *
+ * The files carry a keyframe every third of a second, so seeking (and the
+ * reverse half of the boomerang) stays smooth. The video pauses off-screen
+ * and stays on its poster frame for reduced motion, "Stop animations" and
+ * data saver.
+ */
+function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
   useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const video = videoRef.current;
+    if (!video) return;
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const saveData = Boolean(
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+    );
+    const isStill = () => media.matches || root.hasAttribute("data-a11y-still") || saveData;
+
+    let visible = true;
+    let mode: "forward" | "reverse" | "scrub" = "forward";
+    let settling = false;
     let frame = 0;
-    const pointer = { x: 0, y: 0 };
-    const update = () => {
+    let last = 0;
+    let idle: number | undefined;
+    // Scroll anchoring: footage time `anchorT` at scroll position `anchorY`,
+    // with separate rates below and above the anchor.
+    let anchorY = 0;
+    let anchorT = 0;
+    let rateDown = RATE_MAX;
+    let rateUp = RATE_MAX;
+    // Unwrapped (virtual) times; shown through `reflect` so the ends bounce.
+    let target = 0;
+    let head = 0;
+    let reverseT = 0;
+
+    const duration = () => (Number.isFinite(video.duration) ? video.duration : 0);
+    /** First frame in play (falls back to the clip's start for short files). */
+    const lo = () => (duration() > START + 2 ? START : EDGE);
+    const clampRate = (value: number) => Math.min(RATE_MAX, Math.max(RATE_MIN, value));
+    const reflect = (time: number) => {
+      const span = duration() - EDGE - lo();
+      if (span <= 0) return time;
+      const period = span * 2;
+      const m = (((time - lo()) % period) + period) % period;
+      return lo() + (m <= span ? m : period - m);
+    };
+    const seek = (time: number) => {
+      if (!video.seeking && Math.abs(video.currentTime - time) > 0.012) video.currentTime = time;
+    };
+    const headerHeight = () =>
+      parseFloat(getComputedStyle(root).getPropertyValue("--header-h")) || 0;
+    /** The scroll position at which the hero has fully left the screen. */
+    const exitY = () => {
+      const el = section.current;
+      if (!el) return window.innerHeight;
+      return el.getBoundingClientRect().bottom + window.scrollY - headerHeight();
+    };
+    const targetFor = (y: number) =>
+      y >= anchorY ? anchorT + (y - anchorY) * rateDown : anchorT - (anchorY - y) * rateUp;
+
+    const loop = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const playForward = () => {
+      mode = "forward";
+      if (video.preload !== "auto") video.preload = "auto";
+      if (duration() && video.currentTime < lo() - 0.05) video.currentTime = lo();
+      void video.play().catch(() => undefined);
+      loop();
+    };
+    const playReverse = () => {
+      mode = "reverse";
+      video.pause();
+      reverseT = video.currentTime;
+      loop();
+    };
+    const sync = () => {
+      if (isStill() || !visible) {
+        video.pause();
+        cancelAnimationFrame(frame);
+        frame = 0;
+        last = 0;
+      } else if (mode === "forward") playForward();
+      else loop();
+    };
+
+    const tick = (now: number) => {
       frame = 0;
-      const rect = el.getBoundingClientRect();
-      const progress = Math.min(Math.max(-rect.top / Math.max(rect.height, 1), 0), 1);
-      el.style.setProperty("--hero-p", progress.toFixed(3));
-      el.style.setProperty("--hero-mx", pointer.x.toFixed(3));
-      el.style.setProperty("--hero-my", pointer.y.toFixed(3));
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      if (isStill() || !visible) {
+        last = 0;
+        return;
+      }
+      const length = duration();
+      if (!length) return loop();
+
+      if (mode === "scrub") {
+        head += (target - head) * EASE;
+        const settled = Math.abs(target - head) < 0.025;
+        if (settled) head = target;
+        seek(reflect(head));
+        if (settled && settling) {
+          settling = false;
+          // Carry on in the direction the footage was last moving.
+          const span = length - EDGE - lo();
+          const m = (((head - lo()) % (span * 2)) + span * 2) % (span * 2);
+          const movingBack = m > span;
+          if (movingBack || video.currentTime > length - EDGE - 0.3) playReverse();
+          else playForward();
+          return;
+        }
+      } else if (mode === "reverse") {
+        reverseT -= dt;
+        if (reverseT <= lo()) {
+          seek(lo());
+          playForward();
+          return;
+        }
+        seek(reverseT);
+      } else if (!video.paused && video.currentTime >= length - EDGE - 0.04) {
+        // End of the clip: glide back instead of cutting to the start.
+        playReverse();
+        return;
+      }
+      loop();
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (isStill() || !visible || !duration()) return;
+      if (mode !== "scrub") {
+        mode = "scrub";
+        video.pause();
+        const length = duration();
+        anchorY = y;
+        anchorT = video.currentTime;
+        head = target = anchorT;
+        const downRoom = exitY() - anchorY;
+        rateDown = downRoom > 40 ? clampRate((length - EDGE - anchorT) / downRoom) : RATE_MAX;
+        rateUp = anchorY > 40 ? clampRate((anchorT - lo()) / anchorY) : RATE_MAX;
+      }
+      settling = false;
+      target = targetFor(y);
+      loop();
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        settling = true;
+      }, 140);
     };
-    const onPointer = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const rect = el.getBoundingClientRect();
-      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-      schedule();
+
+    const onEnded = () => {
+      if (mode === "forward") playReverse();
     };
-    const onLeave = () => {
-      pointer.x = 0;
-      pointer.y = 0;
-      schedule();
+    // Open on the chosen moment, never the quiet frames before it.
+    const onMetadata = () => {
+      if (video.currentTime < lo() - 0.05) video.currentTime = lo();
     };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    el.addEventListener("pointermove", onPointer);
-    el.addEventListener("pointerleave", onLeave);
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      sync();
+    });
+    if (section.current) io.observe(section.current);
+    const attributes = new MutationObserver(sync);
+    attributes.observe(root, { attributes: true, attributeFilter: ["data-a11y-still"] });
+    media.addEventListener("change", sync);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    video.addEventListener("ended", onEnded);
+    video.addEventListener("loadedmetadata", onMetadata);
+    if (video.readyState >= 1) onMetadata();
+    sync();
+
     return () => {
+      io.disconnect();
+      attributes.disconnect();
+      media.removeEventListener("change", sync);
+      window.removeEventListener("scroll", onScroll);
+      video.removeEventListener("ended", onEnded);
+      video.removeEventListener("loadedmetadata", onMetadata);
+      window.clearTimeout(idle);
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      el.removeEventListener("pointermove", onPointer);
-      el.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
-  return ref;
+  }, [section]);
+
+  return (
+    <video
+      ref={videoRef}
+      className="absolute inset-0 -z-20 size-full object-cover object-[68%_center] xl:object-center"
+      poster="/images/hero-video-poster.jpg"
+      autoPlay
+      muted
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+      tabIndex={-1}
+      disablePictureInPicture
+    >
+      {/* #t= opens the file at START natively, before any script runs. */}
+      <source src={`/hero-720.mp4#t=${START}`} type="video/mp4" media="(max-width: 767px)" />
+      <source src={`/hero.mp4#t=${START}`} type="video/mp4" />
+    </video>
+  );
 }
 
 function Hero() {
-  const ref = useHeroMotion();
+  const ref = useRef<HTMLElement>(null);
   return (
     <section
       ref={ref}
+      aria-label="Right Angle Solutions"
       className="surface-dark relative isolate flex min-h-[540px] items-center overflow-hidden bg-navy-deep py-14 sm:min-h-[600px] sm:py-20 lg:min-h-[640px] 2xl:min-h-[700px]"
     >
-      {/* The photo covers the full hero; motion layers stay pinned to it. */}
-      <div className="hero-frame absolute inset-0 -z-20 overflow-hidden">
-        <div className="hero-scene">
-          <div className="absolute inset-0 animate-in fade-in zoom-in-[1.03] duration-1000">
-            <img
-              src="/images/hero-site-lead.jpg"
-              alt="An RAS site lead in a hard hat and RAS safety vest overlooking a steel-frame construction site at sunset"
-              width={1792}
-              height={1008}
-              className="size-full object-cover"
-              fetchPriority="high"
-            />
-            {/* Living sky: drifting cloud wisps and a glowing, slowly rotating sun. */}
-            <div className="hero-clouds" aria-hidden="true" />
-            <div className="hero-sun" aria-hidden="true" />
-          </div>
-        </div>
-      </div>
+      <HeroVideo section={ref} />
       <div className="hero-overlay absolute inset-0 -z-10" aria-hidden="true" />
       <div className="absolute inset-0 -z-10 bg-navy-deep/45 md:hidden" aria-hidden="true" />
       <div
@@ -332,9 +485,9 @@ function Hero() {
             workforce solutions to the most demanding commercial, industrial, and government
             organizations.
           </p>
-          <div className="mt-9 flex flex-wrap gap-4 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both">
+          <div className="hero-cta mt-9 flex flex-wrap gap-4 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both">
             <ButtonLink to="/capabilities">Our capabilities</ButtonLink>
-            <ButtonLink to="/contact" variant="outline">
+            <ButtonLink to="/contact" hash="partner" variant="outline">
               Partner with RAS
             </ButtonLink>
           </div>

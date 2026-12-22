@@ -521,7 +521,7 @@ export function DivisionPage({ division }: { division: Division }) {
   const faqs = divisionFaqs(division);
   const number = divisions.findIndex((item) => item.path === division.path) + 1;
 
-  // Flow for a buyer, kept tight: who we are and our credentials at a glance
+  // Flow for a buyer, kept tight: who we are
   // → what we do → why trust us (and how we deliver) → markets served →
   // answers → act → explore the other divisions.
   return (
@@ -546,27 +546,7 @@ export function DivisionPage({ division }: { division: Division }) {
             </ButtonLink>
           </>
         }
-      >
-        {/* Proof at a glance — the division's figures, right where the eye lands. */}
-        <dl className="mt-7 grid max-w-2xl grid-cols-2 gap-px overflow-hidden rounded-md border border-on-dark/15 bg-on-dark/15 animate-in fade-in delay-700 duration-700 fill-mode-both sm:grid-cols-4">
-          {division.stats.map((stat) => (
-            <div
-              key={stat.value + stat.label}
-              className="bg-navy-deep/75 px-3.5 py-2.5 backdrop-blur-md"
-            >
-              <dt className="sr-only">{stat.caption}</dt>
-              <dd>
-                <span className="block font-display text-[1.15rem] font-bold leading-tight text-on-dark">
-                  {stat.value}
-                </span>
-                <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-mist">
-                  {stat.label}
-                </span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </LandingHero>
+      />
 
       <SectionNav
         items={[

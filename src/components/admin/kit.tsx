@@ -1,9 +1,19 @@
 /** Data hooks and UI primitives shared by every /admin screen. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowUpRight, Check, Copy, Loader2, Minus } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowDownRight, ArrowUpRight, Check, Copy, Loader2, Minus, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import type { SiteSettings, Submission, Ticket } from "@/data/admin";
+import type { Application, Interview, Job, JobInput } from "@/data/careers";
+import {
+  deleteApplication,
+  deleteJob,
+  duplicateJob,
+  getCareersAdmin,
+  saveJob,
+  setJobStatus,
+  updateApplication,
+} from "@/lib/careers-api";
 import {
   deleteSubmission,
   deleteTicket,
@@ -120,6 +130,98 @@ export function useUpdateTicket() {
   );
 }
 
+/* ----------------------------------------------------------- Careers -- */
+
+type CareersData = Awaited<ReturnType<typeof getCareersAdmin>>;
+const CAREERS_KEY = ["admin-careers"] as const;
+
+export function useCareers() {
+  return useQuery({
+    queryKey: CAREERS_KEY,
+    queryFn: () => getCareersAdmin(),
+    refetchInterval: 30_000,
+  });
+}
+
+function useCareersMutation<TVars, TResult>(
+  mutate: (vars: TVars) => Promise<TResult>,
+  apply?: (data: CareersData, vars: TVars) => CareersData,
+) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: mutate,
+    onMutate: async (vars: TVars) => {
+      await client.cancelQueries({ queryKey: CAREERS_KEY });
+      const previous = client.getQueryData<CareersData>(CAREERS_KEY);
+      if (previous && apply) client.setQueryData<CareersData>(CAREERS_KEY, apply(previous, vars));
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) client.setQueryData(CAREERS_KEY, context.previous);
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: CAREERS_KEY }),
+  });
+}
+
+export const useSaveJob = () =>
+  useCareersMutation((job: JobInput & { id?: string }) =>
+    saveJob({
+      data: {
+        ...job,
+        closesAt: job.closesAt ?? "",
+        ...(job.id ? { id: job.id } : {}),
+      },
+    }),
+  );
+
+export const useSetJobStatus = () =>
+  useCareersMutation(
+    (vars: { id: string; status: Job["status"] }) => setJobStatus({ data: vars }),
+    (data, vars) => ({
+      ...data,
+      jobs: data.jobs.map((job) => (job.id === vars.id ? { ...job, status: vars.status } : job)),
+    }),
+  );
+
+export const useDuplicateJob = () =>
+  useCareersMutation((id: string) => duplicateJob({ data: { id } }));
+
+export const useDeleteJob = () =>
+  useCareersMutation(
+    (id: string) => deleteJob({ data: { id } }),
+    (data, id) => ({ ...data, jobs: data.jobs.filter((job) => job.id !== id) }),
+  );
+
+type ApplicationPatch = Partial<
+  Pick<Application, "stage" | "rating" | "notes" | "read" | "spam">
+> & { id: string; interview?: Interview | null };
+
+export const useUpdateApplication = () =>
+  useCareersMutation(
+    (patch: ApplicationPatch) => updateApplication({ data: patch }),
+    (data, patch) => ({
+      ...data,
+      applications: data.applications.map((item) => {
+        if (item.id !== patch.id) return item;
+        const { interview, ...rest } = patch;
+        const next: Application = { ...item, ...rest };
+        if (interview === null) delete next.interview;
+        else if (interview) next.interview = interview;
+        if (patch.stage && patch.stage !== item.stage) next.stageAt = new Date().toISOString();
+        return next;
+      }),
+    }),
+  );
+
+export const useDeleteApplication = () =>
+  useCareersMutation(
+    (id: string) => deleteApplication({ data: { id } }),
+    (data, id) => ({
+      ...data,
+      applications: data.applications.filter((item) => item.id !== id),
+    }),
+  );
+
 export function useSetDemoMode() {
   const client = useQueryClient();
   return useMutation({
@@ -137,19 +239,28 @@ export function PageHeader({
   title,
   description,
   actions,
+  eyebrow,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  eyebrow?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-[1.65rem] font-semibold leading-tight tracking-tight text-brand-ink">
+      <div className="min-w-0">
+        {eyebrow ? (
+          <p className="mb-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-brand/80">
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="font-display text-[2rem] font-semibold uppercase leading-none tracking-[0.02em] text-brand-ink sm:text-[2.25rem]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1 max-w-2xl text-[0.95rem] text-slate-500">{description}</p>
+          <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-slate-500">
+            {description}
+          </p>
         ) : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -175,17 +286,17 @@ export function Panel({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]",
+        "overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_12px_32px_-24px_rgb(15_23_42/0.25)]",
         className,
       )}
     >
       {title ? (
-        <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <div>
-            <h2 className="text-[0.98rem] font-semibold text-brand-ink">{title}</h2>
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+          <div className="min-w-0 flex-1 basis-52">
+            <h2 className="text-[0.98rem] font-semibold tracking-tight text-brand-ink">{title}</h2>
             {subtitle ? <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p> : null}
           </div>
-          {action}
+          {action ? <div className="min-w-0 max-w-full">{action}</div> : null}
         </header>
       ) : null}
       <div className={flush ? "" : "p-5"}>{children}</div>
@@ -202,6 +313,7 @@ export function Kpi({
   hint,
   icon,
   tone = "default",
+  spark,
 }: {
   label: string;
   value: ReactNode;
@@ -210,6 +322,8 @@ export function Kpi({
   hint?: ReactNode;
   icon?: ReactNode;
   tone?: "default" | "alert";
+  /** Daily values for a small trend line. */
+  spark?: number[];
 }) {
   const change =
     current !== undefined && previous !== undefined
@@ -222,13 +336,22 @@ export function Kpi({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42/0.04)]",
-        tone === "alert" ? "border-red-200 bg-red-50/60" : "border-slate-200",
+        "relative overflow-hidden rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42/0.04),0_12px_32px_-26px_rgb(15_23_42/0.3)] sm:p-5",
+        tone === "alert" ? "border-red-200 bg-red-50/60" : "border-slate-200/80",
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-[0.8rem] font-medium text-slate-500">{label}</p>
-        {icon ? <span className="text-slate-400">{icon}</span> : null}
+        {icon ? (
+          <span
+            className={cn(
+              "grid size-8 place-items-center rounded-lg",
+              tone === "alert" ? "bg-red-100 text-red-600" : "bg-mist-soft/70 text-brand",
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
       </div>
       <p
         className={cn(
@@ -264,8 +387,198 @@ export function Kpi({
             {Math.abs(change)}%
           </span>
         )}
-        {hint ? <span className="text-slate-500">{hint}</span> : null}
+        {hint ? <span className="truncate text-slate-500">{hint}</span> : null}
       </div>
+      {spark && spark.length > 1 ? (
+        <Sparkline
+          values={spark}
+          className="mt-3 h-9 w-full"
+          tone={tone === "alert" ? "red" : "brand"}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** A tiny trend line (no axes) for KPI cards and tables. */
+export function Sparkline({
+  values,
+  className,
+  tone = "brand",
+}: {
+  values: number[];
+  className?: string;
+  tone?: "brand" | "red" | "green" | "light";
+}) {
+  const id = useId();
+  const width = 120;
+  const height = 32;
+  const peak = Math.max(1, ...values);
+  const step = values.length > 1 ? width / (values.length - 1) : width;
+  const points = values.map((value, index) => [
+    index * step,
+    height - 2 - (value / peak) * (height - 6),
+  ]);
+  const line = points
+    .map(([x, y], index) => `${index ? "L" : "M"}${x!.toFixed(1)},${y!.toFixed(1)}`)
+    .join("");
+  const color =
+    tone === "red"
+      ? "#dc2626"
+      : tone === "green"
+        ? "#059669"
+        : tone === "light"
+          ? "#b9c0d8"
+          : "#334a76";
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity={0.22} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path d={`${line}L${width},${height}L0,${height}Z`} fill={`url(#${id})`} />
+      <path
+        d={line}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+/** A slide-over panel from the right (full screen on phones). */
+export function Drawer({
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  width = "max-w-xl",
+  label,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  width?: string;
+  label: string;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const previous = document.activeElement as HTMLElement | null;
+    panel.current?.focus();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      previous?.focus?.();
+    };
+  }, [onClose]);
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+    >
+      <button
+        type="button"
+        className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px] animate-in fade-in duration-200"
+        onClick={onClose}
+        aria-label="Close"
+        tabIndex={-1}
+      />
+      <div
+        ref={panel}
+        tabIndex={-1}
+        className={cn(
+          "relative flex h-full w-full flex-col bg-white shadow-2xl outline-none animate-in slide-in-from-right-8 duration-200",
+          width,
+        )}
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <div className="text-lg font-semibold tracking-tight text-brand-ink">{title}</div>
+            {subtitle ? <div className="mt-0.5 text-sm text-slate-500">{subtitle}</div> : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+            aria-label="Close"
+          >
+            <X className="size-5" />
+          </button>
+        </header>
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        {footer ? (
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-5 py-3.5 sm:px-6">
+            {footer}
+          </footer>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Underlined tabs for switching views within a screen. */
+export function Tabs<T extends string>({
+  value,
+  onChange,
+  tabs,
+  label,
+}: {
+  value: T;
+  onChange: (value: T) => void;
+  tabs: { value: T; label: ReactNode; count?: number }[];
+  label: string;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className="flex gap-1 overflow-x-auto border-b border-slate-200"
+    >
+      {tabs.map((tab) => (
+        <button
+          key={tab.value}
+          type="button"
+          role="tab"
+          aria-selected={value === tab.value}
+          onClick={() => onChange(tab.value)}
+          className={cn(
+            "relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors",
+            value === tab.value
+              ? "border-brand text-brand-ink"
+              : "border-transparent text-slate-500 hover:text-brand-ink",
+          )}
+        >
+          {tab.label}
+          {tab.count !== undefined ? (
+            <span
+              className={cn(
+                "rounded-full px-1.5 py-px text-[0.7rem] font-semibold tabular-nums",
+                value === tab.value ? "bg-brand text-white" : "bg-slate-100 text-slate-500",
+              )}
+            >
+              {tab.count}
+            </span>
+          ) : null}
+        </button>
+      ))}
     </div>
   );
 }
@@ -317,7 +630,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+      className="inline-flex max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-0.5"
     >
       {options.map((option) => (
         <button
@@ -327,7 +640,7 @@ export function Segmented<T extends string>({
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+            "shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
             value === option.value
               ? "bg-white text-brand-ink shadow-sm"
               : "text-slate-500 hover:text-brand-ink",
@@ -517,6 +830,8 @@ export const PAGE_NAMES: Record<string, string> = {
   "/about-us": "About",
   "/why-choose-us": "Why Choose Us",
   "/contact": "Contact",
+  "/careers": "Careers",
+  "/blog": "Blog",
   "/divisions": "Divisions",
   "/capabilities": "Capabilities",
   "/markets": "Markets",

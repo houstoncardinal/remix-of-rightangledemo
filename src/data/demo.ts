@@ -9,7 +9,9 @@ import {
   pacificDate,
   pacificHour,
   PORTAL_OWNER,
+  tagsFor,
   type DayStats,
+  type SubmissionContext,
   type Submission,
   type SubmissionStatus,
   type Ticket,
@@ -181,13 +183,63 @@ const REQUESTS: DemoRequest[] = [
   ],
 ];
 
+/** Sample visit details, cycled through the sample requests. */
+const DEMO_CONTEXTS: SubmissionContext[] = [
+  {
+    source: "google.com",
+    landing: "/divisions/services",
+    pages: 4,
+    seconds: 96,
+    device: "Desktop",
+    browser: "Chrome",
+    os: "Windows",
+    city: "Riverside",
+    region: "CA",
+    country: "US",
+  },
+  {
+    source: "Direct",
+    landing: "/",
+    pages: 2,
+    seconds: 71,
+    device: "Mobile",
+    browser: "Safari",
+    os: "iOS",
+    city: "Irvine",
+    region: "CA",
+    country: "US",
+  },
+  {
+    source: "linkedin.com",
+    campaign: "q1-safety",
+    landing: "/divisions/safety",
+    pages: 6,
+    seconds: 142,
+    device: "Desktop",
+    browser: "Edge",
+    os: "Windows",
+    city: "San Diego",
+    region: "CA",
+    country: "US",
+  },
+  {
+    source: "bing.com",
+    landing: "/markets/federal-defense",
+    pages: 3,
+    seconds: 118,
+    device: "Tablet",
+    browser: "Safari",
+    os: "iOS",
+    city: "Dallas",
+    region: "TX",
+    country: "US",
+  },
+];
+
 export function demoSubmissions(now = Date.now()): Submission[] {
   return REQUESTS.map(
-    ([first, last, business, interest, message, hours, status, read, notes], index) => ({
-      id: `demo-s${String(index + 1).padStart(2, "0")}`,
-      createdAt: ago(now, hours),
-      form: "contact",
-      fields: {
+    ([first, last, business, interest, message, hours, status, read, notes], index) => {
+      const fields = {
         firstName: first,
         lastName: last,
         email: `${first[0]?.toLowerCase()}${last.toLowerCase().replace(/[^a-z]/g, "")}@example.com`,
@@ -195,13 +247,25 @@ export function demoSubmissions(now = Date.now()): Submission[] {
         business,
         interest,
         message,
-      },
-      status,
-      read,
-      spam: business === "Rank1 Marketing",
-      notes: notes ?? "",
-      page: "/contact",
-    }),
+      };
+      const spam = business === "Rank1 Marketing";
+      return {
+        id: `demo-s${String(index + 1).padStart(2, "0")}`,
+        // W-9xx: never the same as a real reference (those start at W-1001).
+        number: 900 + REQUESTS.length - index,
+        createdAt: ago(now, hours),
+        form: "contact",
+        fields,
+        status,
+        read,
+        spam,
+        ...(spam ? { spamReason: "Message contains several links" } : {}),
+        notes: notes ?? "",
+        page: "/contact",
+        tags: tagsFor(fields, false),
+        context: DEMO_CONTEXTS[index % DEMO_CONTEXTS.length]!,
+      };
+    },
   );
 }
 
@@ -362,6 +426,7 @@ const PAGES = {
   "/capabilities/construction-renovation": 0.02,
   "/divisions/strategic": 0.015,
   "/divisions/support": 0.015,
+  "/careers": 0.03,
 };
 const SOURCES = {
   Google: 0.44,
@@ -384,7 +449,40 @@ const EVENT_RATES = {
   form_submit: 0.009,
   email: 0.011,
   directions: 0.006,
-  careers: 0.01,
+  careers: 0.004,
+  job_apply: 0.003,
+  request_loaded: 0.024,
+  request_sent: 0.011,
+  request_abandoned: 0.012,
+  request_new_tab: 0.002,
+  form_start: 0.02,
+  apply_start: 0.006,
+  search: 0.03,
+  accessibility: 0.004,
+  download: 0.008,
+  outbound: 0.01,
+};
+
+/** Where sample Request Service opens come from. */
+const REQUEST_SPOTS: [string, string, string, number][] = [
+  ["Header", "", "Request Service", 0.38],
+  ["Page · Hero", "", "Request Service", 0.2],
+  ["Overlay · Main menu", "Main menu", "Request Service", 0.12],
+  ["Page · Partner band", "Ready when you are", "Request service online", 0.12],
+  ["Footer", "Quick links", "Request Service", 0.08],
+  ["Page · Send a message", "Prefer another way?", "Request service online", 0.1],
+];
+const SEARCHES = {
+  "confined space rescue": 0.2,
+  uei: 0.12,
+  stormwater: 0.12,
+  careers: 0.1,
+  naics: 0.1,
+  emergency: 0.1,
+  dallas: 0.06,
+  "cage code": 0.1,
+  fencing: 0.05,
+  welding: 0.05,
 };
 
 /** Where sample calls come from (placement and the section label around it). */
@@ -466,6 +564,45 @@ export function demoDay(date: string): { day: DayStats; visitorCount: number } {
       : Math.round(((day.views * weight) / totalWeight) * (0.75 + random() * 0.5)),
   );
 
+  // Entry pages, geography, engagement and site behaviour.
+  day.sessions = Math.round(visitorCount * 1.08);
+  day.entries = spread(day.sessions, PAGES, random);
+  day.exits = spread(day.sessions, PAGES, random);
+  day.regions = {};
+  day.cities = {};
+  for (const [country, region, city, weight] of CITIES) {
+    const value = Math.round(day.views * weight * 0.9 * (0.75 + random() * 0.5));
+    if (!value) continue;
+    day.regions[`${country}-${region}`] = (day.regions[`${country}-${region}`] ?? 0) + value;
+    day.cities[country === "US" ? `${city}, ${region}` : `${city}, ${region}, ${country}`] = value;
+  }
+  day.engagement = Object.fromEntries(
+    Object.entries(day.pages).map(([path, views]) => {
+      const n = Math.max(1, Math.round(views * 0.8));
+      const deep = path.startsWith("/capabilities/") || path.startsWith("/divisions/");
+      return [
+        path,
+        {
+          n,
+          seconds: Math.round(n * (deep ? 95 : 55) * (0.7 + random() * 0.6)),
+          scroll: Math.round(n * (deep ? 62 : 48) * (0.8 + random() * 0.4)),
+        },
+      ];
+    }),
+  );
+  const measured = Object.values(day.engagement).reduce((sum, row) => sum + row.n, 0);
+  day.depth = [0.24, 0.27, 0.23, 0.26].map((share) => Math.round(measured * share));
+  day.searches = spread(day.events["search"] ?? 0, SEARCHES, random);
+  day.downloads = day.events["download"]
+    ? { "RAS-Capability-Statement.pdf": day.events["download"] }
+    : {};
+  day.outbound = spread(
+    day.events["outbound"] ?? 0,
+    { "sam.gov": 0.4, "cslb.ca.gov": 0.35, "linkedin.com": 0.25 },
+    random,
+  );
+  if (random() > 0.75) day.campaigns = { "q1-safety": 1 + Math.floor(random() * 4) };
+
   if (isToday) {
     const paths = Object.keys(PAGES);
     const devices = ["Desktop", "Desktop", "Mobile", "Mobile", "Tablet"];
@@ -474,6 +611,10 @@ export function demoDay(date: string): { day: DayStats; visitorCount: number } {
       path: paths[Math.floor(random() * paths.length)] ?? "/",
       device: devices[Math.floor(random() * devices.length)] ?? "Desktop",
       country: random() > 0.06 ? "US" : "CA",
+      place: (() => {
+        const [country, region, city] = pick<[string, string, string, number]>(CITIES, random);
+        return country === "US" ? `${city}, ${region}` : `${city}, ${region}, ${country}`;
+      })(),
     }));
   }
   // Sample call / email / directions log entries that match the counts above.
@@ -546,6 +687,53 @@ export function demoDay(date: string): { day: DayStats; visitorCount: number } {
           input: mobile ? ("touch" as const) : ("mouse" as const),
           hour,
           visitor: `demo${index}${Math.floor(random() * 1e6)}`,
+        };
+      }),
+    )
+    .sort((a, b) => b.t.localeCompare(a.t));
+
+  // Sample Request Service opens and sends, matching the counts above.
+  day.requests = (["request_service", "request_sent"] as const)
+    .flatMap((event) =>
+      Array.from({ length: day.events[event] ?? 0 }, (_, index) => {
+        const [placement, section, label] = pick<[string, string, string, number]>(
+          REQUEST_SPOTS,
+          random,
+        );
+        const [country, region, city] = pick<[string, string, string, number]>(CITIES, random);
+        const device = pickKey(DEVICES, random);
+        const mobile = device !== "Desktop";
+        const hour = Math.min(lastHourForLog, 7 + Math.floor(random() * 11));
+        return {
+          t: new Date(
+            `${date}T${String(hour).padStart(2, "0")}:${String(Math.floor(random() * 60)).padStart(2, "0")}:00-08:00`,
+          ).toISOString(),
+          kind: "request" as const,
+          event,
+          target: "jobber",
+          line: "Request Service",
+          path: pickKey(PAGES, random),
+          title: "Right Angle Solutions",
+          placement,
+          section,
+          label,
+          device,
+          browser: pickKey(BROWSERS, random),
+          os: mobile ? (random() > 0.45 ? "iOS" : "Android") : random() > 0.3 ? "Windows" : "macOS",
+          country,
+          region,
+          city,
+          viewport: mobile ? "390×844" : "1440×900",
+          scroll: Math.round(random() * 100),
+          seconds: Math.round(8 + random() * 180),
+          pages: 1 + Math.floor(random() * 5),
+          landing: pickKey(PAGES, random),
+          source: pickKey(SOURCES, random),
+          campaign: "",
+          language: "en-US",
+          input: mobile ? ("touch" as const) : ("mouse" as const),
+          hour,
+          visitor: `demo-r${index}${Math.floor(random() * 1e6)}`,
         };
       }),
     )

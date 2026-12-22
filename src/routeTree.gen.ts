@@ -20,10 +20,17 @@ import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as WhyChooseUsRouteImport } from './routes/why-choose-us'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminBlogRouteImport } from './routes/admin.blog'
+import { Route as AdminCareersRouteImport } from './routes/admin.careers'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests'
 import { Route as AdminResourcesRouteImport } from './routes/admin.resources'
+import { Route as AdminServiceRequestsRouteImport } from './routes/admin.service-requests'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminWebsiteRouteImport } from './routes/admin.website'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as BlogRssDotxmlRouteImport } from './routes/blog.rss[.]xml'
+import { Route as BlogSitemapDotxmlRouteImport } from './routes/blog.sitemap[.]xml'
 import { Route as CapabilitiesIndexRouteImport } from './routes/capabilities.index'
 import { Route as CapabilitiesCivilUtilityInfrastructureRouteImport } from './routes/capabilities.civil-utility-infrastructure'
 import { Route as CapabilitiesConstructionRenovationRouteImport } from './routes/capabilities.construction-renovation'
@@ -33,6 +40,8 @@ import { Route as CapabilitiesFacilitySupportServicesRouteImport } from './route
 import { Route as CapabilitiesOperationsMaintenanceRouteImport } from './routes/capabilities.operations-maintenance'
 import { Route as CapabilitiesProgramProjectManagementRouteImport } from './routes/capabilities.program-project-management'
 import { Route as CapabilitiesStormwaterWaterSystemsRouteImport } from './routes/capabilities.stormwater-water-systems'
+import { Route as CareersIndexRouteImport } from './routes/careers.index'
+import { Route as CareersSlugRouteImport } from './routes/careers.$slug'
 import { Route as DivisionsIndexRouteImport } from './routes/divisions.index'
 import { Route as DivisionsAmusementParkNovelVenueServicesRouteImport } from './routes/divisions.amusement-park-novel-venue-services'
 import { Route as DivisionsEnvironmentalServicesRouteImport } from './routes/divisions.environmental-services'
@@ -51,6 +60,7 @@ import { Route as MarketsCommercialIndustrialRouteImport } from './routes/market
 import { Route as MarketsFederalDefenseRouteImport } from './routes/markets.federal-defense'
 import { Route as MarketsInfrastructureRouteImport } from './routes/markets.infrastructure'
 import { Route as MarketsSustainabilityRouteImport } from './routes/markets.sustainability'
+import { Route as MediaBlogFileRouteImport } from './routes/media.blog.$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,6 +117,16 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBlogRoute = AdminBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCareersRoute = AdminCareersRouteImport.update({
+  id: '/careers',
+  path: '/careers',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminRequestsRoute = AdminRequestsRouteImport.update({
   id: '/requests',
   path: '/requests',
@@ -115,6 +135,11 @@ const AdminRequestsRoute = AdminRequestsRouteImport.update({
 const AdminResourcesRoute = AdminResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminServiceRequestsRoute = AdminServiceRequestsRouteImport.update({
+  id: '/service-requests',
+  path: '/service-requests',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSupportRoute = AdminSupportRouteImport.update({
@@ -126,6 +151,26 @@ const AdminWebsiteRoute = AdminWebsiteRouteImport.update({
   id: '/website',
   path: '/website',
   getParentRoute: () => AdminRoute,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRssDotxmlRoute = BlogRssDotxmlRouteImport.update({
+  id: '/blog/rss.xml',
+  path: '/blog/rss.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSitemapDotxmlRoute = BlogSitemapDotxmlRouteImport.update({
+  id: '/blog/sitemap.xml',
+  path: '/blog/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CapabilitiesIndexRoute = CapabilitiesIndexRouteImport.update({
   id: '/capabilities/',
@@ -180,6 +225,16 @@ const CapabilitiesStormwaterWaterSystemsRoute =
     path: '/capabilities/stormwater-water-systems',
     getParentRoute: () => rootRouteImport,
   } as any)
+const CareersIndexRoute = CareersIndexRouteImport.update({
+  id: '/careers/',
+  path: '/careers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersSlugRoute = CareersSlugRouteImport.update({
+  id: '/careers/$slug',
+  path: '/careers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DivisionsIndexRoute = DivisionsIndexRouteImport.update({
   id: '/divisions/',
   path: '/divisions/',
@@ -276,6 +331,11 @@ const MarketsSustainabilityRoute = MarketsSustainabilityRouteImport.update({
   path: '/markets/sustainability',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaBlogFileRoute = MediaBlogFileRouteImport.update({
+  id: '/media/blog/$file',
+  path: '/media/blog/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -288,10 +348,16 @@ export interface FileRoutesByFullPath {
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/blog': typeof AdminBlogRoute
+  '/admin/careers': typeof AdminCareersRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/admin/resources': typeof AdminResourcesRoute
+  '/admin/service-requests': typeof AdminServiceRequestsRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/website': typeof AdminWebsiteRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/blog/rss.xml': typeof BlogRssDotxmlRoute
+  '/blog/sitemap.xml': typeof BlogSitemapDotxmlRoute
   '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
   '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
   '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
@@ -300,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/capabilities/operations-maintenance': typeof CapabilitiesOperationsMaintenanceRoute
   '/capabilities/program-project-management': typeof CapabilitiesProgramProjectManagementRoute
   '/capabilities/stormwater-water-systems': typeof CapabilitiesStormwaterWaterSystemsRoute
+  '/careers/$slug': typeof CareersSlugRoute
   '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
   '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
   '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
@@ -317,9 +384,12 @@ export interface FileRoutesByFullPath {
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/capabilities/': typeof CapabilitiesIndexRoute
+  '/careers/': typeof CareersIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
+  '/media/blog/$file': typeof MediaBlogFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -331,10 +401,16 @@ export interface FileRoutesByTo {
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/blog': typeof AdminBlogRoute
+  '/admin/careers': typeof AdminCareersRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/admin/resources': typeof AdminResourcesRoute
+  '/admin/service-requests': typeof AdminServiceRequestsRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/website': typeof AdminWebsiteRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/blog/rss.xml': typeof BlogRssDotxmlRoute
+  '/blog/sitemap.xml': typeof BlogSitemapDotxmlRoute
   '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
   '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
   '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
@@ -343,6 +419,7 @@ export interface FileRoutesByTo {
   '/capabilities/operations-maintenance': typeof CapabilitiesOperationsMaintenanceRoute
   '/capabilities/program-project-management': typeof CapabilitiesProgramProjectManagementRoute
   '/capabilities/stormwater-water-systems': typeof CapabilitiesStormwaterWaterSystemsRoute
+  '/careers/$slug': typeof CareersSlugRoute
   '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
   '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
   '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
@@ -360,9 +437,12 @@ export interface FileRoutesByTo {
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/capabilities': typeof CapabilitiesIndexRoute
+  '/careers': typeof CareersIndexRoute
   '/divisions': typeof DivisionsIndexRoute
   '/markets': typeof MarketsIndexRoute
+  '/media/blog/$file': typeof MediaBlogFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -376,10 +456,16 @@ export interface FileRoutesById {
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/blog': typeof AdminBlogRoute
+  '/admin/careers': typeof AdminCareersRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/admin/resources': typeof AdminResourcesRoute
+  '/admin/service-requests': typeof AdminServiceRequestsRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/website': typeof AdminWebsiteRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/blog/rss.xml': typeof BlogRssDotxmlRoute
+  '/blog/sitemap.xml': typeof BlogSitemapDotxmlRoute
   '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
   '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
   '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
@@ -388,6 +474,7 @@ export interface FileRoutesById {
   '/capabilities/operations-maintenance': typeof CapabilitiesOperationsMaintenanceRoute
   '/capabilities/program-project-management': typeof CapabilitiesProgramProjectManagementRoute
   '/capabilities/stormwater-water-systems': typeof CapabilitiesStormwaterWaterSystemsRoute
+  '/careers/$slug': typeof CareersSlugRoute
   '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
   '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
   '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
@@ -405,9 +492,12 @@ export interface FileRoutesById {
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/capabilities/': typeof CapabilitiesIndexRoute
+  '/careers/': typeof CareersIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
+  '/media/blog/$file': typeof MediaBlogFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -422,10 +512,16 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/why-choose-us'
     | '/admin/analytics'
+    | '/admin/blog'
+    | '/admin/careers'
     | '/admin/requests'
     | '/admin/resources'
+    | '/admin/service-requests'
     | '/admin/support'
     | '/admin/website'
+    | '/blog/$slug'
+    | '/blog/rss.xml'
+    | '/blog/sitemap.xml'
     | '/capabilities/civil-utility-infrastructure'
     | '/capabilities/construction-renovation'
     | '/capabilities/emergency-response'
@@ -434,6 +530,7 @@ export interface FileRouteTypes {
     | '/capabilities/operations-maintenance'
     | '/capabilities/program-project-management'
     | '/capabilities/stormwater-water-systems'
+    | '/careers/$slug'
     | '/divisions/amusement-park-novel-venue-services'
     | '/divisions/environmental-services'
     | '/divisions/fabrication-welding-and-erection'
@@ -451,9 +548,12 @@ export interface FileRouteTypes {
     | '/markets/infrastructure'
     | '/markets/sustainability'
     | '/admin/'
+    | '/blog/'
     | '/capabilities/'
+    | '/careers/'
     | '/divisions/'
     | '/markets/'
+    | '/media/blog/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -465,10 +565,16 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/why-choose-us'
     | '/admin/analytics'
+    | '/admin/blog'
+    | '/admin/careers'
     | '/admin/requests'
     | '/admin/resources'
+    | '/admin/service-requests'
     | '/admin/support'
     | '/admin/website'
+    | '/blog/$slug'
+    | '/blog/rss.xml'
+    | '/blog/sitemap.xml'
     | '/capabilities/civil-utility-infrastructure'
     | '/capabilities/construction-renovation'
     | '/capabilities/emergency-response'
@@ -477,6 +583,7 @@ export interface FileRouteTypes {
     | '/capabilities/operations-maintenance'
     | '/capabilities/program-project-management'
     | '/capabilities/stormwater-water-systems'
+    | '/careers/$slug'
     | '/divisions/amusement-park-novel-venue-services'
     | '/divisions/environmental-services'
     | '/divisions/fabrication-welding-and-erection'
@@ -494,9 +601,12 @@ export interface FileRouteTypes {
     | '/markets/infrastructure'
     | '/markets/sustainability'
     | '/admin'
+    | '/blog'
     | '/capabilities'
+    | '/careers'
     | '/divisions'
     | '/markets'
+    | '/media/blog/$file'
   id:
     | '__root__'
     | '/'
@@ -509,10 +619,16 @@ export interface FileRouteTypes {
     | '/terms-conditions'
     | '/why-choose-us'
     | '/admin/analytics'
+    | '/admin/blog'
+    | '/admin/careers'
     | '/admin/requests'
     | '/admin/resources'
+    | '/admin/service-requests'
     | '/admin/support'
     | '/admin/website'
+    | '/blog/$slug'
+    | '/blog/rss.xml'
+    | '/blog/sitemap.xml'
     | '/capabilities/civil-utility-infrastructure'
     | '/capabilities/construction-renovation'
     | '/capabilities/emergency-response'
@@ -521,6 +637,7 @@ export interface FileRouteTypes {
     | '/capabilities/operations-maintenance'
     | '/capabilities/program-project-management'
     | '/capabilities/stormwater-water-systems'
+    | '/careers/$slug'
     | '/divisions/amusement-park-novel-venue-services'
     | '/divisions/environmental-services'
     | '/divisions/fabrication-welding-and-erection'
@@ -538,9 +655,12 @@ export interface FileRouteTypes {
     | '/markets/infrastructure'
     | '/markets/sustainability'
     | '/admin/'
+    | '/blog/'
     | '/capabilities/'
+    | '/careers/'
     | '/divisions/'
     | '/markets/'
+    | '/media/blog/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -553,6 +673,9 @@ export interface RootRouteChildren {
   SiteMapRoute: typeof SiteMapRoute
   TermsConditionsRoute: typeof TermsConditionsRoute
   WhyChooseUsRoute: typeof WhyChooseUsRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogRssDotxmlRoute: typeof BlogRssDotxmlRoute
+  BlogSitemapDotxmlRoute: typeof BlogSitemapDotxmlRoute
   CapabilitiesCivilUtilityInfrastructureRoute: typeof CapabilitiesCivilUtilityInfrastructureRoute
   CapabilitiesConstructionRenovationRoute: typeof CapabilitiesConstructionRenovationRoute
   CapabilitiesEmergencyResponseRoute: typeof CapabilitiesEmergencyResponseRoute
@@ -561,6 +684,7 @@ export interface RootRouteChildren {
   CapabilitiesOperationsMaintenanceRoute: typeof CapabilitiesOperationsMaintenanceRoute
   CapabilitiesProgramProjectManagementRoute: typeof CapabilitiesProgramProjectManagementRoute
   CapabilitiesStormwaterWaterSystemsRoute: typeof CapabilitiesStormwaterWaterSystemsRoute
+  CareersSlugRoute: typeof CareersSlugRoute
   DivisionsAmusementParkNovelVenueServicesRoute: typeof DivisionsAmusementParkNovelVenueServicesRoute
   DivisionsEnvironmentalServicesRoute: typeof DivisionsEnvironmentalServicesRoute
   DivisionsFabricationWeldingAndErectionRoute: typeof DivisionsFabricationWeldingAndErectionRoute
@@ -577,9 +701,12 @@ export interface RootRouteChildren {
   MarketsFederalDefenseRoute: typeof MarketsFederalDefenseRoute
   MarketsInfrastructureRoute: typeof MarketsInfrastructureRoute
   MarketsSustainabilityRoute: typeof MarketsSustainabilityRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   CapabilitiesIndexRoute: typeof CapabilitiesIndexRoute
+  CareersIndexRoute: typeof CareersIndexRoute
   DivisionsIndexRoute: typeof DivisionsIndexRoute
   MarketsIndexRoute: typeof MarketsIndexRoute
+  MediaBlogFileRoute: typeof MediaBlogFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -661,6 +788,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/blog': {
+      id: '/admin/blog'
+      path: '/blog'
+      fullPath: '/admin/blog'
+      preLoaderRoute: typeof AdminBlogRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/careers': {
+      id: '/admin/careers'
+      path: '/careers'
+      fullPath: '/admin/careers'
+      preLoaderRoute: typeof AdminCareersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/requests': {
       id: '/admin/requests'
       path: '/requests'
@@ -673,6 +814,13 @@ declare module '@tanstack/react-router' {
       path: '/resources'
       fullPath: '/admin/resources'
       preLoaderRoute: typeof AdminResourcesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/service-requests': {
+      id: '/admin/service-requests'
+      path: '/service-requests'
+      fullPath: '/admin/service-requests'
+      preLoaderRoute: typeof AdminServiceRequestsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/support': {
@@ -688,6 +836,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/website'
       preLoaderRoute: typeof AdminWebsiteRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/rss.xml': {
+      id: '/blog/rss.xml'
+      path: '/blog/rss.xml'
+      fullPath: '/blog/rss.xml'
+      preLoaderRoute: typeof BlogRssDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/sitemap.xml': {
+      id: '/blog/sitemap.xml'
+      path: '/blog/sitemap.xml'
+      fullPath: '/blog/sitemap.xml'
+      preLoaderRoute: typeof BlogSitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/capabilities/': {
       id: '/capabilities/'
@@ -750,6 +926,20 @@ declare module '@tanstack/react-router' {
       path: '/capabilities/stormwater-water-systems'
       fullPath: '/capabilities/stormwater-water-systems'
       preLoaderRoute: typeof CapabilitiesStormwaterWaterSystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/': {
+      id: '/careers/'
+      path: '/careers'
+      fullPath: '/careers/'
+      preLoaderRoute: typeof CareersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers/$slug': {
+      id: '/careers/$slug'
+      path: '/careers/$slug'
+      fullPath: '/careers/$slug'
+      preLoaderRoute: typeof CareersSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/divisions/': {
@@ -878,13 +1068,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketsSustainabilityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media/blog/$file': {
+      id: '/media/blog/$file'
+      path: '/media/blog/$file'
+      fullPath: '/media/blog/$file'
+      preLoaderRoute: typeof MediaBlogFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBlogRoute: typeof AdminBlogRoute
+  AdminCareersRoute: typeof AdminCareersRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
   AdminResourcesRoute: typeof AdminResourcesRoute
+  AdminServiceRequestsRoute: typeof AdminServiceRequestsRoute
   AdminSupportRoute: typeof AdminSupportRoute
   AdminWebsiteRoute: typeof AdminWebsiteRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -892,8 +1092,11 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBlogRoute: AdminBlogRoute,
+  AdminCareersRoute: AdminCareersRoute,
   AdminRequestsRoute: AdminRequestsRoute,
   AdminResourcesRoute: AdminResourcesRoute,
+  AdminServiceRequestsRoute: AdminServiceRequestsRoute,
   AdminSupportRoute: AdminSupportRoute,
   AdminWebsiteRoute: AdminWebsiteRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -911,6 +1114,9 @@ const rootRouteChildren: RootRouteChildren = {
   SiteMapRoute: SiteMapRoute,
   TermsConditionsRoute: TermsConditionsRoute,
   WhyChooseUsRoute: WhyChooseUsRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  BlogRssDotxmlRoute: BlogRssDotxmlRoute,
+  BlogSitemapDotxmlRoute: BlogSitemapDotxmlRoute,
   CapabilitiesCivilUtilityInfrastructureRoute:
     CapabilitiesCivilUtilityInfrastructureRoute,
   CapabilitiesConstructionRenovationRoute:
@@ -926,6 +1132,7 @@ const rootRouteChildren: RootRouteChildren = {
     CapabilitiesProgramProjectManagementRoute,
   CapabilitiesStormwaterWaterSystemsRoute:
     CapabilitiesStormwaterWaterSystemsRoute,
+  CareersSlugRoute: CareersSlugRoute,
   DivisionsAmusementParkNovelVenueServicesRoute:
     DivisionsAmusementParkNovelVenueServicesRoute,
   DivisionsEnvironmentalServicesRoute: DivisionsEnvironmentalServicesRoute,
@@ -945,9 +1152,12 @@ const rootRouteChildren: RootRouteChildren = {
   MarketsFederalDefenseRoute: MarketsFederalDefenseRoute,
   MarketsInfrastructureRoute: MarketsInfrastructureRoute,
   MarketsSustainabilityRoute: MarketsSustainabilityRoute,
+  BlogIndexRoute: BlogIndexRoute,
   CapabilitiesIndexRoute: CapabilitiesIndexRoute,
+  CareersIndexRoute: CareersIndexRoute,
   DivisionsIndexRoute: DivisionsIndexRoute,
   MarketsIndexRoute: MarketsIndexRoute,
+  MediaBlogFileRoute: MediaBlogFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -25,17 +25,17 @@ import {
   Waves,
 } from "lucide-react";
 
-import { companyInfo, getPastPerformance, governmentRegistrations } from "@/data/company";
+import { getPastPerformance } from "@/data/company";
 import { industries } from "@/data/content";
 import { marketFaqs } from "@/data/faqs";
 import { markets, type Market } from "@/data/markets";
-import { SERVICE_REQUEST_URL, divisions, registrations } from "@/data/site";
+import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { projectDetails, projectLink } from "@/data/panels";
 import { cn } from "@/lib/utils";
+import { FederalCredentials } from "./FederalCredentials";
 import { QuestionsAside, actionPromises } from "./DivisionPage";
 import { SectionNav } from "./Enterprise";
 import {
-  BandHeading,
   BandIcon,
   ExploreNavigator,
   FaqBand,
@@ -47,7 +47,7 @@ import {
   type BandStat,
 } from "./Landing";
 import { pillarIcons } from "./pillars";
-import { ButtonLink, CheckList, Paragraphs, Reveal, TrustBadges } from "./Shared";
+import { ButtonLink, CheckList, Reveal, TrustBadges } from "./Shared";
 
 const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 export const industryIcon = (name: string) => industryIcons[industries.indexOf(name)] ?? Factory;
@@ -153,55 +153,7 @@ export function MarketPage({ market }: { market: Market }) {
       />
 
       {/* 1. Overview: what this market needs, and the capabilities that answer it */}
-      <section
-        id="overview"
-        aria-labelledby="overview-title"
-        className="scroll-mt-28 border-b border-border bg-white"
-      >
-        <div className="site-container grid gap-10 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:py-16">
-          <Reveal>
-            <p className="eyebrow tracking-[0.24em]">
-              Market {String(number).padStart(2, "0")} · Overview
-            </p>
-            <h2
-              id="overview-title"
-              className="display-title mt-2 text-[2.3rem] text-brand-ink sm:text-5xl"
-            >
-              {market.description}
-            </h2>
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {market.highlights.map((highlight) => (
-                <li
-                  key={highlight}
-                  className="rounded-full border border-brand/20 bg-tint px-3.5 py-1.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.1em] text-brand"
-                >
-                  {highlight.replace(/\.$/, "")}
-                </li>
-              ))}
-            </ul>
-            <Paragraphs items={market.intro} visible={1} />
-          </Reveal>
-
-          <Reveal delay={120} className="relative">
-            <img
-              src={market.overview.src}
-              alt={market.overview.alt}
-              loading="lazy"
-              className="aspect-[4/3] w-full rounded-lg object-cover shadow-card"
-            />
-            <div className="relative -mt-20 ml-4 mr-4 rounded-lg border border-border bg-white p-6 shadow-[0_30px_60px_-30px_rgb(15_25_55/0.55)] sm:ml-10 sm:mr-0 sm:p-7 lg:-ml-10">
-              <span
-                className="absolute inset-y-0 left-0 w-1 rounded-l-lg bg-brand"
-                aria-hidden="true"
-              />
-              <p className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand">
-                Key capabilities
-              </p>
-              <CheckList items={market.capabilities} columns={2} className="mt-2" />
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <MarketOverview market={market} number={number} />
 
       {/* 2. Who delivers it */}
       <PillarBand
@@ -243,59 +195,14 @@ export function MarketPage({ market }: { market: Market }) {
 
       <StatBand label={`${market.title} by the numbers`} stats={marketStats[market.slug] ?? []} />
 
-      {/* 4. Federal registrations (government markets) */}
+      {/* 4. Federal readiness (government markets): why federal clients choose RAS,
+          certifications & compliance, and government registrations. */}
       {market.showRegistrations ? (
-        <section
+        <FederalCredentials
+          variant="full"
           id="registrations"
-          aria-labelledby="registrations-title"
-          className="scroll-mt-28 bg-tint"
-        >
-          <div className="site-container py-10 sm:py-12 lg:py-14">
-            <BandHeading
-              id="registrations-title"
-              eyebrow="Federal registrations"
-              title="Contract-ready."
-              lead="The registrations contracting officers and prime contractors look for—active and verifiable."
-            />
-            <Reveal className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { label: "UEI", value: companyInfo.uei },
-                { label: "CAGE Code", value: companyInfo.cage },
-                ...registrations.map((registration) => ({
-                  label: registration.label,
-                  value: registration.value,
-                })),
-                { label: "Classification", value: "NMSDC certified MBE" },
-              ]
-                .slice(0, 8)
-                .map((item) => (
-                  <div
-                    key={item.label}
-                    className={cn(
-                      "bg-white px-5 py-4 sm:px-6",
-                      // Last short cell fills its row so the grid has no gaps.
-                      item.label === "Classification" && "sm:col-span-2",
-                    )}
-                  >
-                    <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                      {item.label}
-                    </p>
-                    <p className="mt-1 font-display text-lg font-bold tracking-[0.04em] text-brand-ink">
-                      {item.value}
-                    </p>
-                  </div>
-                ))}
-              <div className="bg-white px-5 py-4 sm:col-span-2 sm:px-6 lg:col-span-4">
-                <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  Government registrations
-                </p>
-                <p className="mt-1 text-[0.95rem] leading-relaxed text-brand-ink">
-                  {governmentRegistrations.join(" · ")}
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </section>
+          lead="Active federal registrations, certified crews and the execution standards contracting officers and prime contractors look for."
+        />
       ) : null}
 
       {/* 5. Who we serve */}
@@ -364,5 +271,132 @@ export function MarketPage({ market }: { market: Market }) {
         }))}
       />
     </div>
+  );
+}
+
+/**
+ * The market brief: what this market needs (headline, summary, credentials)
+ * beside a supporting photo, and the six key capabilities as a numbered grid.
+ * Compact by design — one screen on desktop, a short scroll on phones.
+ */
+function MarketOverview({ market, number }: { market: Market; number: number }) {
+  const MarketIcon = marketIcon(market.path);
+  return (
+    <section
+      id="overview"
+      aria-labelledby="overview-title"
+      className="scroll-mt-28 border-b border-border bg-white"
+    >
+      <div className="site-container py-9 sm:py-11 lg:py-14">
+        <div className="grid gap-6 md:grid-cols-12 lg:gap-8">
+          {/* Brief */}
+          <Reveal className="md:col-span-7">
+            <div className="flex items-center gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-md bg-brand text-white">
+                <MarketIcon className="size-[1.1rem]" aria-hidden="true" />
+              </span>
+              <p className="eyebrow tracking-[0.22em]">
+                Market {String(number).padStart(2, "0")}
+                <span className="mx-2 text-border" aria-hidden="true">
+                  /
+                </span>
+                Overview
+              </p>
+            </div>
+            <h2
+              id="overview-title"
+              className="display-title mt-4 text-balance text-[1.95rem] leading-[1.02] text-brand-ink sm:text-[2.5rem] md:text-[2.2rem] lg:text-[2.75rem]"
+            >
+              {market.description}
+            </h2>
+            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="At a glance">
+              {market.highlights.map((highlight) => (
+                <li
+                  key={highlight}
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-brand/15 bg-tint px-2.5 py-1 font-display text-[0.74rem] font-semibold uppercase tracking-[0.12em] text-brand sm:text-[0.78rem]"
+                >
+                  <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                  {highlight.replace(/\.$/, "")}
+                </li>
+              ))}
+            </ul>
+            {/* The full brief, always visible—no "Read more". */}
+            <div className="mt-4 space-y-3 text-[0.98rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-[1.02rem] lg:text-[1.05rem]">
+              {market.intro.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </Reveal>
+
+          {/* Photo — spans both rows on desktop */}
+          <Reveal delay={100} className="md:col-span-5 md:row-span-2">
+            <figure className="relative h-full overflow-hidden rounded-lg bg-navy shadow-card">
+              <img
+                src={market.overview.src}
+                alt={market.overview.alt}
+                loading="lazy"
+                className="aspect-[16/9] w-full object-cover sm:aspect-[2/1] md:absolute md:inset-0 md:aspect-auto md:h-full"
+              />
+              <div
+                className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-navy-deep/90 via-navy-deep/35 to-transparent"
+                aria-hidden="true"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
+                <span className="min-w-0">
+                  <span className="block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                    {market.tagline.replace(/\.$/, "")}
+                  </span>
+                  <span className="mt-0.5 block font-display text-lg font-bold uppercase leading-tight tracking-[0.04em] text-white sm:text-xl">
+                    {market.title}
+                  </span>
+                </span>
+                <span className="hidden shrink-0 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-white/80 sm:block md:hidden lg:block">
+                  {market.sectors.length} sectors served
+                </span>
+              </figcaption>
+            </figure>
+          </Reveal>
+
+          {/* Key capabilities */}
+          <Reveal delay={60} className="md:col-span-7">
+            <div className="rounded-lg border border-border bg-card">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+                <h3 className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand">
+                  Key capabilities
+                </h3>
+                <span className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  {market.capabilities.length} services
+                </span>
+              </div>
+              <ol className="grid sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+                {market.capabilities.map((capability, index) => (
+                  <li
+                    key={capability}
+                    className={cn(
+                      "flex items-center gap-3 border-border px-4 py-2.5 sm:px-5 sm:py-3",
+                      index > 0 && "border-t",
+                      // Two columns from sm: the second row starts a new border line.
+                      index === 1 && "sm:border-t-0 md:border-t lg:border-t-0",
+                      index % 2 === 1 && "sm:border-l md:border-l-0 lg:border-l",
+                      // An odd last item spans the row so the grid has no empty cell.
+                      index === market.capabilities.length - 1 &&
+                        index % 2 === 0 &&
+                        "sm:col-span-2 md:col-span-1 lg:col-span-2",
+                    )}
+                  >
+                    <span className="w-6 shrink-0 font-display text-sm font-bold tabular-nums text-brand/45">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-[0.95rem] font-medium leading-snug text-brand-ink">
+                      {capability}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
   );
 }

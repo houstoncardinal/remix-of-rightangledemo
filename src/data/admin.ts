@@ -27,17 +27,73 @@ export const SUBMISSION_STATUSES = [
 ] as const;
 export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number]["id"];
 
+/**
+ * Labels the server adds to each submission so the team can triage at a glance.
+ * Worked out from what was sent; the visitor never sees them.
+ */
+export const SUBMISSION_TAGS = {
+  emergency: "Emergency",
+  partner: "Service partner",
+  government: "Government",
+  repeat: "Returning contact",
+} as const;
+export type SubmissionTag = keyof typeof SUBMISSION_TAGS;
+
+/** A .gov or .mil address (including country forms such as .gov.uk). */
+const GOVERNMENT_EMAIL = /@[^@\s]+\.(gov|mil)(\.[a-z]{2})?$/i;
+
+export function tagsFor(fields: ContactFields, returning: boolean): SubmissionTag[] {
+  const tags: SubmissionTag[] = [];
+  if (fields.timeline?.startsWith("Emergency")) tags.push("emergency");
+  if (fields.interest.includes("Service Partner")) tags.push("partner");
+  if (GOVERNMENT_EMAIL.test(fields.email.trim())) tags.push("government");
+  if (returning) tags.push("repeat");
+  return tags;
+}
+
+/**
+ * How the visitor reached the form. Collected without cookies and never
+ * includes an IP address: location is city-level from Netlify's edge.
+ */
+export type SubmissionContext = {
+  /** "google.com", "Direct" or a utm_source. */
+  source?: string;
+  campaign?: string;
+  /** First page of the visit. */
+  landing?: string;
+  /** Pages viewed in the visit before sending. */
+  pages?: number;
+  /** Seconds between first touching the form and sending it. */
+  seconds?: number;
+  device?: string;
+  browser?: string;
+  os?: string;
+  city?: string;
+  region?: string;
+  country?: string;
+  language?: string;
+  viewport?: string;
+};
+
 export type Submission = {
   id: string;
+  /** Sequential number shown to the visitor as their reference (W-1001…). */
+  number?: number;
   createdAt: string;
   form: "contact";
   fields: ContactFields;
   status: SubmissionStatus;
   read: boolean;
   spam: boolean;
+  /** Why the spam filter caught it (shown in the portal). */
+  spamReason?: string;
   notes: string;
   page?: string;
+  tags?: SubmissionTag[];
+  context?: SubmissionContext;
 };
+
+export const submissionRef = (number: number) => `W-${number}`;
 
 /* ------------------------------------------------------------- Tickets -- */
 
@@ -119,17 +175,37 @@ export const PORTAL_OWNER = { name: "Duane E. Cook", email: "info@rightanglesolu
 
 /* ----------------------------------------------------------- Analytics -- */
 
-/** Conversion events tracked on the public site. */
+/** Conversion events tracked on the public site (summed as "conversions"). */
 export const EVENTS = {
   call_emergency: "Emergency line calls",
   call_office: "Office calls",
-  request_service: "Request Service clicks",
-  form_submit: "Contact form submissions",
+  request_service: "Request Service opens",
+  form_submit: "Form submissions",
+  job_apply: "Job applications",
   email: "Email clicks",
   directions: "Map & directions clicks",
-  careers: "Careers clicks",
+  careers: "Indeed clicks",
 } as const;
 export type EventName = keyof typeof EVENTS;
+
+/** Other things visitors do — tracked, but not counted as conversions. */
+export const INTERACTIONS = {
+  request_loaded: "Request form loaded",
+  request_sent: "Service requests sent (Jobber)",
+  request_abandoned: "Request form closed without sending",
+  request_failed: "Request form failed to load",
+  request_new_tab: "Request Service opened in a new tab",
+  form_start: "Contact form started",
+  apply_start: "Job application started",
+  search: "Site searches",
+  accessibility: "Accessibility panel opens",
+  download: "File downloads",
+  outbound: "Outbound link clicks",
+  not_found: "Missing pages (404) visited",
+} as const;
+export type InteractionName = keyof typeof INTERACTIONS;
+export type TrackedName = EventName | InteractionName;
+export const TRACKED: Record<TrackedName, string> = { ...EVENTS, ...INTERACTIONS };
 
 /** One day of aggregated, anonymous traffic (no cookies, no IP addresses stored). */
 export type DayStats = {
@@ -146,9 +222,37 @@ export type DayStats = {
   /** Page views by hour of day (Pacific time). */
   hours: number[];
   /** Latest page views, for the live feed. */
-  recent: { t: string; path: string; device: string; country: string }[];
+  recent: { t: string; path: string; device: string; country: string; place?: string }[];
   /** Every phone, email and directions click, newest first (no IP or identity). */
   contacts?: ContactClick[];
+
+  /* Added later — absent on older days. */
+  /** Visits started (the first page view of a visit). */
+  sessions?: number;
+  /** First page of each visit. */
+  entries?: Record<string, number>;
+  /** Page a visit ended on (tab closed or hidden). */
+  exits?: Record<string, number>;
+  /** Page views by US state / region, e.g. "US-CA". */
+  regions?: Record<string, number>;
+  /** Page views by city, e.g. "Anaheim, CA". */
+  cities?: Record<string, number>;
+  /** Visits by utm_campaign. */
+  campaigns?: Record<string, number>;
+  /** Per page: views measured, total seconds and total max-scroll %. */
+  engagement?: Record<string, { n: number; seconds: number; scroll: number }>;
+  /** How far down pages people got: [<25%, 25–49%, 50–74%, 75–100%]. */
+  depth?: number[];
+  /** What people typed into the site search. */
+  searches?: Record<string, number>;
+  /** Files downloaded (e.g. the capability statement PDF). */
+  downloads?: Record<string, number>;
+  /** Other websites people left for, by host. */
+  outbound?: Record<string, number>;
+  /** Missing pages people hit (404). */
+  missing?: Record<string, number>;
+  /** Every Request Service open and send, newest first (no IP or identity). */
+  requests?: ContactClick[];
 };
 
 /**
@@ -158,9 +262,9 @@ export type DayStats = {
  */
 export type ContactClick = {
   t: string;
-  kind: "call" | "email" | "map";
+  kind: "call" | "email" | "map" | "request";
   event: string;
-  /** "+18552180440", an email address, or "map". */
+  /** "+18552180440", an email address, "map", or "jobber". */
   target: string;
   /** "24/7 Emergency", "Office", or the address. */
   line: string;
@@ -198,6 +302,12 @@ export type ContactClick = {
 };
 
 export const MAX_CONTACTS_PER_DAY = 400;
+export const MAX_REQUESTS_PER_DAY = 400;
+
+/** Tally helpers for the optional maps above. */
+export const bump = (map: Record<string, number>, key: string, by = 1) => {
+  map[key] = (map[key] ?? 0) + by;
+};
 
 export const emptyDay = (date: string): DayStats => ({
   date,
@@ -217,9 +327,15 @@ export const emptyDay = (date: string): DayStats => ({
 
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
+/**
+ * One CSV cell. Text that a spreadsheet would run as a formula (=, +, -, @,
+ * tab, return) is prefixed with an apostrophe, so a malicious form entry can't
+ * execute when the export is opened in Excel or Google Sheets.
+ */
 export const csvEscape = (value: unknown) => {
-  const text = String(value ?? "");
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  let text = String(value ?? "");
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
 /** "YYYY-MM-DD" in Pacific time — RAS is headquartered in Anaheim. */

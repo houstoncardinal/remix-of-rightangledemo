@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   BriefcaseBusiness,
@@ -29,7 +30,7 @@ import {
 } from "@/data/content";
 import { US_MAP_VIEWBOX, officePins, usStates } from "@/data/us-map";
 import {
-  CAREERS_URL,
+  INDEED_URL,
   CSLB_LICENSE,
   CONTACT_EMAIL,
   EMERGENCY_PHONE,
@@ -41,7 +42,19 @@ import {
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { companyInfo } from "@/data/company";
+import { FederalCredentials } from "./FederalCredentials";
+import { PrivacyNotice } from "./PrivacyNotice";
 import { submitContactForm } from "@/lib/admin-api";
+import { trackEvent, visitContext } from "@/lib/analytics";
+import {
+  clearDraft,
+  fieldError,
+  formatPhone,
+  loadDraft,
+  MESSAGE_MIN,
+  saveDraft,
+  suggestEmail,
+} from "@/lib/form-smarts";
 import { notifyByEmail } from "@/lib/notify";
 import { Anchor, HeaderRow, SectionNav } from "./Enterprise";
 import { ButtonLink, ContactText, Email, HeroBreadcrumbs, Reveal, TrustBadges } from "./Shared";
@@ -55,6 +68,31 @@ const interestOptions = [
   "Becoming a Service Partner",
   "Other",
 ];
+
+type SentSummary = {
+  firstName: string;
+  interest: string;
+  business: string;
+  /** The visitor's reference, e.g. "W-1042" (only when saved). */
+  reference?: string;
+  emergency: boolean;
+};
+
+/** Text fields checked as the visitor goes, in the order they appear. */
+/** Typed fields, in page order. Every field on the form is required. */
+const CHECKED_FIELDS = [
+  "firstName",
+  "lastName",
+  "email",
+  "phone",
+  "business",
+  "location",
+  "message",
+] as const;
+/** Every typed field kept in the draft. */
+const DRAFT_FIELDS = CHECKED_FIELDS;
+const DRAFT_KEY = "ras-contact-draft";
+const MESSAGE_MAX = 4000;
 
 const stateName = (code: string) => usStates.find((state) => state.code === code)?.name ?? code;
 
@@ -244,12 +282,20 @@ export function ContactPage() {
   const [sending, setSending] = useState(false);
   const [interests, setInterests] = useState<string[]>([]);
   const [timeline, setTimeline] = useState("");
-  const [sentSummary, setSentSummary] = useState<{
-    firstName: string;
-    interest: string;
-    business: string;
-  } | null>(null);
+  const [sentSummary, setSentSummary] = useState<SentSummary | null>(null);
   const [interestError, setInterestError] = useState(false);
+  const [timelineError, setTimelineError] = useState(false);
+  /** Plain-language problems, shown under each field once it has been left. */
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  /** "Did you mean …@gmail.com?" for a mistyped email domain. */
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [messageLength, setMessageLength] = useState(0);
+  /** Shown above the button when a send attempt found problems. */
+  const [problemCount, setProblemCount] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  /** When the visitor first touched the form (time to complete, spam check). */
+  const startedAt = useRef<number | null>(null);
   const toggleInterest = (option: string) => {
     setInterestError(false);
     setInterests((current) =>
@@ -300,20 +346,160 @@ export function ContactPage() {
     return () => window.removeEventListener("hashchange", apply);
   }, []);
 
+  /** The form's typed values, by name. */
+  const readValues = () => {
+    const form = formRef.current;
+    const values: Record<string, string> = {};
+    if (!form) return values;
+    for (const name of DRAFT_FIELDS) {
+      const field = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      values[name] = field?.value ?? "";
+    }
+    return values;
+  };
+
+  const persistDraft = () => {
+    if (!formRef.current) return;
+    saveDraft(DRAFT_KEY, {
+      values: readValues(),
+      choices: { interests, timeline: timeline ? [timeline] : [] },
+      ...(startedAt.current ? { startedAt: startedAt.current } : {}),
+    });
+  };
+
+  // Bring back what was typed before a refresh or an accidental tab change.
+  useEffect(() => {
+    if (sent) return;
+    const draft = loadDraft(DRAFT_KEY);
+    const form = formRef.current;
+    if (!draft || !form) return;
+    for (const name of DRAFT_FIELDS) {
+      const field = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      const value = draft.values[name];
+      if (field && value && !field.value) field.value = value;
+    }
+    setMessageLength(draft.values["message"]?.length ?? 0);
+    const saved = draft.choices["interests"] ?? [];
+    if (saved.length)
+      setInterests((current) =>
+        interestOptions.filter((item) => saved.includes(item) || current.includes(item)),
+      );
+    if (draft.choices["timeline"]?.[0]) setTimeline(draft.choices["timeline"][0]);
+    startedAt.current = draft.startedAt ?? draft.savedAt;
+    setDraftRestored(true);
+  }, [sent]);
+
+  // Choices are React state, so save the draft when they change too.
+  useEffect(() => {
+    if (startedAt.current !== null) persistDraft();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- persistDraft reads these
+  }, [interests, timeline]);
+
+  const startOver = () => {
+    clearDraft(DRAFT_KEY);
+    formRef.current?.reset();
+    setInterests([]);
+    setTimeline("");
+    setErrors({});
+    setEmailSuggestion(null);
+    setMessageLength(0);
+    setProblemCount(0);
+    setInterestError(false);
+    setTimelineError(false);
+    setDraftRestored(false);
+    setPrefilled(null);
+    startedAt.current = null;
+  };
+
+  const onFieldInput = (event: FormEvent<HTMLFormElement>) => {
+    if (startedAt.current === null) {
+      startedAt.current = Date.now();
+      trackEvent("form_start", "contact");
+    }
+    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+    // Clear a field's error as soon as its value is fixed.
+    if (errors[target.name] && !fieldError(target.name, target.value)) {
+      setErrors(({ [target.name]: _fixed, ...rest }) => rest);
+    }
+    if (target.name === "email") setEmailSuggestion(null);
+    if (target.name === "message") setMessageLength(target.value.length);
+    persistDraft();
+  };
+
+  const onFieldBlur = (event: FormEvent<HTMLFormElement>) => {
+    const target = event.target as HTMLInputElement;
+    if (!(CHECKED_FIELDS as readonly string[]).includes(target.name)) return;
+    // Don't scold someone for tabbing through: check only what was typed in.
+    if (!target.value.trim() && !errors[target.name]) return;
+    setErrors((current) => {
+      const message = fieldError(target.name, target.value);
+      if (!message) {
+        const { [target.name]: _ok, ...rest } = current;
+        return rest;
+      }
+      return { ...current, [target.name]: message };
+    });
+    if (target.name === "email") setEmailSuggestion(suggestEmail(target.value));
+  };
+
+  const acceptEmailSuggestion = () => {
+    const input = formRef.current?.elements.namedItem("email") as HTMLInputElement | null;
+    if (!input || !emailSuggestion) return;
+    input.value = emailSuggestion;
+    setEmailSuggestion(null);
+    setErrors(({ email: _fixed, ...rest }) => rest);
+    persistDraft();
+    input.focus();
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!interests.length) {
-      setInterestError(true);
-      form.querySelector<HTMLElement>("#interest-group")?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-      return;
-    }
-    if (!form.reportValidity()) return;
     const data = new FormData(form);
     const value = (key: string) => String(data.get(key) ?? "").trim();
+
+    // Check everything at once, then take the visitor to the first problem.
+    const found: Record<string, string> = {};
+    for (const name of CHECKED_FIELDS) {
+      const message = fieldError(name, value(name));
+      if (message) found[name] = message;
+    }
+    const missingInterest = interests.length === 0;
+    const missingTimeline = !timeline;
+    setErrors(found);
+    setInterestError(missingInterest);
+    setTimelineError(missingTimeline);
+    const problems =
+      Object.keys(found).length + (missingInterest ? 1 : 0) + (missingTimeline ? 1 : 0);
+    setProblemCount(problems);
+    if (problems) {
+      // The first problem in page order: typed fields, then the two choices, then details.
+      const order: { problem: boolean; field: HTMLElement | null; box?: Element | null }[] = [
+        ...CHECKED_FIELDS.filter((name) => name !== "message").map((name) => ({
+          problem: Boolean(found[name]),
+          field: form.elements.namedItem(name) as HTMLElement | null,
+        })),
+        {
+          problem: missingInterest,
+          field: form.querySelector<HTMLElement>("#interest-group input"),
+          box: form.querySelector("#interest-group"),
+        },
+        {
+          problem: missingTimeline,
+          field: form.querySelector<HTMLElement>("#timeline-group input"),
+          box: form.querySelector("#timeline-group"),
+        },
+        {
+          problem: Boolean(found["message"]),
+          field: form.elements.namedItem("message") as HTMLElement | null,
+        },
+      ];
+      const first = order.find((item) => item.problem);
+      first?.field?.focus({ preventScroll: true });
+      (first?.box ?? first?.field)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
     const interest = interests.join(", ");
     const fields = {
       firstName: value("firstName"),
@@ -326,21 +512,49 @@ export function ContactPage() {
       timeline,
       message: value("message"),
     };
+    // Unknown (never typed, e.g. everything autofilled) is sent as unknown, not as "instant".
+    const seconds = startedAt.current
+      ? Math.round((Date.now() - startedAt.current) / 1000)
+      : undefined;
     setSending(true);
     try {
-      // Saved to the RAS Command Center (/admin) and turned into a lead.
-      await submitContactForm({
-        data: { ...fields, page: window.location.pathname, website: value("website") },
+      // Saved to /admin › Form submissions, with a reference number for the visitor.
+      const result = await submitContactForm({
+        data: {
+          ...fields,
+          page: window.location.pathname,
+          website: value("website"),
+          context: { ...visitContext(), ...(seconds === undefined ? {} : { seconds }) },
+        },
       });
-      setSentSummary({ firstName: fields.firstName, interest, business: fields.business });
+      setSentSummary({
+        firstName: fields.firstName,
+        interest,
+        business: fields.business,
+        reference: result.reference,
+        emergency: timeline === TIMELINES[0],
+      });
       setSent("saved");
       setTimeline("");
       setInterests([]);
       setPrefilled(null);
-      // Email the RAS team (Netlify Forms notification); the dashboard already has it.
-      if (!value("website")) void notifyByEmail("website-request", fields);
+      setDraftRestored(false);
+      setProblemCount(0);
+      clearDraft(DRAFT_KEY);
+      startedAt.current = null;
+      // Email the RAS team through Netlify Forms; the dashboard already has it.
+      if (result.notify)
+        void notifyByEmail("website-request", {
+          ...fields,
+          reference: result.reference,
+          tags: result.tags?.join(", ") ?? "",
+          page: window.location.pathname,
+          source: visitContext().source ?? "",
+          dashboard: `${window.location.origin}/admin/requests`,
+        });
     } catch {
       // If the server can't be reached, fall back to the visitor's email app.
+      // The draft is kept, so nothing is lost if they don't press send there.
       const subject = `Website enquiry — ${value("business")} (${interest})`;
       const body = [
         `${labels.firstName}: ${value("firstName")}`,
@@ -356,12 +570,20 @@ export function ContactPage() {
         value("message") || "—",
       ].join("\n");
       window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      setSentSummary({ firstName: fields.firstName, interest, business: fields.business });
+      setSentSummary({
+        firstName: fields.firstName,
+        interest,
+        business: fields.business,
+        emergency: timeline === TIMELINES[0],
+      });
       setSent("mailto");
     } finally {
       setSending(false);
     }
   };
+
+  const liveProblems =
+    Object.keys(errors).length + (interestError ? 1 : 0) + (timelineError ? 1 : 0);
 
   return (
     <div className="compact-sections">
@@ -502,23 +724,49 @@ export function ContactPage() {
                     </span>
                   </p>
                 ) : null}
+                {draftRestored ? (
+                  <p
+                    role="status"
+                    className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-tint/70 px-4 py-2.5 text-[0.9rem] text-brand-ink"
+                  >
+                    <span className="min-w-0 flex-1">
+                      We kept what you entered earlier, so you can pick up where you left off.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={startOver}
+                      className="font-semibold text-brand underline-offset-4 hover:underline"
+                    >
+                      Start over
+                    </button>
+                  </p>
+                ) : null}
 
                 <form
+                  ref={formRef}
                   onSubmit={handleSubmit}
-                  noValidate={false}
+                  onInput={onFieldInput}
+                  onBlur={onFieldBlur}
+                  noValidate
+                  name="website-request"
+                  aria-label="Send us a message"
                   className="relative mt-7 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5"
                 >
                   <Field
                     name="firstName"
                     label={labels.firstName}
                     autoComplete="given-name"
+                    autoCapitalize="words"
                     required
+                    error={errors["firstName"]}
                   />
                   <Field
                     name="lastName"
                     label={labels.lastName}
                     autoComplete="family-name"
+                    autoCapitalize="words"
                     required
+                    error={errors["lastName"]}
                   />
                   <Field
                     name="email"
@@ -526,8 +774,26 @@ export function ContactPage() {
                     type="email"
                     autoComplete="email"
                     inputMode="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     placeholder="name@company.com"
                     required
+                    error={errors["email"]}
+                    hint={
+                      emailSuggestion ? (
+                        <span className="flex flex-wrap items-center gap-x-2 text-[0.88rem] text-brand-ink">
+                          Did you mean{" "}
+                          <button
+                            type="button"
+                            onClick={acceptEmailSuggestion}
+                            className="font-semibold text-brand underline underline-offset-4"
+                          >
+                            {emailSuggestion}
+                          </button>
+                          ?
+                        </span>
+                      ) : null
+                    }
                     className="col-span-2 sm:col-span-1"
                   />
                   <Field
@@ -539,28 +805,35 @@ export function ContactPage() {
                     placeholder="(555) 555-5555"
                     required
                     format="phone"
+                    error={errors["phone"]}
                     className="col-span-2 sm:col-span-1"
                   />
                   <Field
                     name="business"
                     label="Company / organization"
                     autoComplete="organization"
+                    autoCapitalize="words"
                     required
+                    error={errors["business"]}
                     className="col-span-2 sm:col-span-1"
                   />
                   <Field
                     name="location"
                     label="Project location"
                     autoComplete="address-level2"
+                    autoCapitalize="words"
                     placeholder="City, State"
-                    optional
+                    required
+                    error={errors["location"]}
                     className="col-span-2 sm:col-span-1"
                   />
 
                   <fieldset
                     id="interest-group"
                     className="col-span-2 min-w-0 scroll-mt-40"
-                    aria-describedby="interest-hint"
+                    aria-describedby={
+                      interestError ? "interest-hint interest-error" : "interest-hint"
+                    }
                     aria-invalid={interestError || undefined}
                   >
                     <legend className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -597,20 +870,20 @@ export function ContactPage() {
                                 alt=""
                                 width={20}
                                 height={20}
-                                className="size-5 shrink-0"
+                                className="size-5 shrink-0 max-[419px]:hidden"
                               />
                             ) : option === "Other" ? (
                               <MessageSquareText
-                                className="size-5 shrink-0 text-brand"
+                                className="size-5 shrink-0 text-brand max-[419px]:hidden"
                                 aria-hidden="true"
                               />
                             ) : (
                               <Handshake
-                                className="size-5 shrink-0 text-brand"
+                                className="size-5 shrink-0 text-brand max-[419px]:hidden"
                                 aria-hidden="true"
                               />
                             )}
-                            <span className="min-w-0 flex-1 text-[0.9rem] font-medium leading-snug text-foreground">
+                            <span className="min-w-0 flex-1 break-normal text-[0.9rem] font-medium leading-snug text-foreground">
                               {option === "Becoming a Service Partner"
                                 ? "Service partnership"
                                 : option}
@@ -631,16 +904,25 @@ export function ContactPage() {
                       })}
                     </div>
                     {interestError ? (
-                      <p role="alert" className="mt-2 text-sm font-medium text-safety-red">
-                        Please choose at least one option.
+                      <p
+                        id="interest-error"
+                        className="mt-2 flex items-center gap-1.5 text-sm font-medium text-safety-red"
+                      >
+                        <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                        Choose at least one so we can route your message.
                       </p>
                     ) : null}
                   </fieldset>
 
-                  <fieldset className="col-span-2 min-w-0">
+                  <fieldset
+                    id="timeline-group"
+                    className="col-span-2 min-w-0 scroll-mt-40"
+                    aria-describedby={timelineError ? "timeline-error" : undefined}
+                    aria-invalid={timelineError || undefined}
+                  >
                     <legend className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <FieldLabel label="Timeline" />
-                      <span className="text-sm text-muted-foreground">Optional</span>
+                      <FieldLabel label="Timeline" required />
+                      <span className="text-sm text-muted-foreground">When do you need us?</span>
                     </legend>
                     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                       {TIMELINES.map((option) => {
@@ -663,8 +945,10 @@ export function ContactPage() {
                               name="timeline"
                               value={option}
                               checked={selected}
-                              onChange={() => setTimeline(option)}
-                              onClick={() => selected && setTimeline("")}
+                              onChange={() => {
+                                setTimeline(option);
+                                setTimelineError(false);
+                              }}
                               className="sr-only"
                             />
                             {option}
@@ -672,6 +956,15 @@ export function ContactPage() {
                         );
                       })}
                     </div>
+                    {timelineError ? (
+                      <p
+                        id="timeline-error"
+                        className="mt-2 flex items-center gap-1.5 text-sm font-medium text-safety-red"
+                      >
+                        <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                        Choose a timeline so we can prioritize your request.
+                      </p>
+                    ) : null}
                     {timeline === TIMELINES[0] ? (
                       <p
                         role="alert"
@@ -693,16 +986,47 @@ export function ContactPage() {
 
                   <label className="col-span-2 grid gap-2">
                     <span className="flex items-baseline gap-3">
-                      <FieldLabel label="Project details" />
-                      <span className="text-sm text-muted-foreground">Optional</span>
+                      <FieldLabel label="Project details" required />
+                      {messageLength > 0 && messageLength < MESSAGE_MIN ? (
+                        <span className="text-[0.8rem] tabular-nums text-muted-foreground">
+                          {MESSAGE_MIN - messageLength} more characters
+                        </span>
+                      ) : null}
+                      {messageLength > MESSAGE_MAX * 0.8 ? (
+                        <span
+                          className={cn(
+                            "ml-auto text-[0.8rem] tabular-nums",
+                            messageLength >= MESSAGE_MAX
+                              ? "font-semibold text-safety-red"
+                              : "text-muted-foreground",
+                          )}
+                          aria-live="polite"
+                        >
+                          {messageLength.toLocaleString()} / {MESSAGE_MAX.toLocaleString()}
+                        </span>
+                      ) : null}
                     </span>
                     <textarea
+                      id="contact-message"
                       name="message"
                       rows={4}
-                      maxLength={4000}
+                      maxLength={MESSAGE_MAX}
+                      required
+                      aria-required
+                      aria-invalid={errors["message"] ? true : undefined}
+                      aria-describedby={errors["message"] ? "contact-message-error" : undefined}
                       className="form-field min-h-28 resize-y"
-                      placeholder="The facility, the scope of work and anything else we should know."
+                      placeholder="The facility, the scope of work, dates and anything else we should know."
                     />
+                    {errors["message"] ? (
+                      <span
+                        id="contact-message-error"
+                        className="flex items-center gap-1.5 text-sm font-medium text-safety-red"
+                      >
+                        <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                        {errors["message"]}
+                      </span>
+                    ) : null}
                   </label>
 
                   {/* Honeypot: hidden from people, filled in by spam bots. */}
@@ -716,10 +1040,25 @@ export function ContactPage() {
                     </label>
                   </div>
 
+                  {problemCount && liveProblems ? (
+                    <p
+                      role="alert"
+                      className="col-span-2 flex items-start gap-2.5 rounded-lg border border-safety-red/30 bg-safety-red/[0.05] px-4 py-3 text-[0.92rem] text-brand-ink"
+                    >
+                      <AlertCircle
+                        className="mt-0.5 size-4.5 shrink-0 text-safety-red"
+                        aria-hidden="true"
+                      />
+                      {liveProblems === 1
+                        ? "One thing needs a look before we can send this—it’s marked above."
+                        : `${liveProblems} things need a look before we can send this—they’re marked above.`}
+                    </p>
+                  ) : null}
+
                   <div className="col-span-2 flex flex-col-reverse gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-[0.85rem] leading-snug text-muted-foreground">
-                      <span className="text-brand">*</span> Required. We use your details only to
-                      respond to this request.
+                      All fields are required—they help us understand your request and route it to
+                      the right team.
                     </p>
                     <button
                       type="submit"
@@ -745,6 +1084,7 @@ export function ContactPage() {
                       )}
                     </button>
                   </div>
+                  <PrivacyNotice className="col-span-2 -mt-1" />
                 </form>
               </>
             )}
@@ -787,8 +1127,7 @@ export function ContactPage() {
                     icon: BriefcaseBusiness,
                     title: "Join our team",
                     text: "Explore current openings",
-                    href: CAREERS_URL,
-                    external: true,
+                    href: "/careers",
                   },
                 ].map((item) => (
                   <li key={item.title}>
@@ -854,6 +1193,14 @@ export function ContactPage() {
       </Anchor>
 
       <TrustBadges />
+
+      {/* Government contracting */}
+      <FederalCredentials
+        id="government"
+        eyebrow="Government contracting"
+        title="Contract-ready."
+        lead={`Contracting officers and prime contractors: reach our direct point of contact (POC) at ${companyInfo.pointOfContact.email} or ${companyInfo.pointOfContact.phone}.`}
+      />
 
       {/* Offices & coverage */}
       <Anchor id="offices" label="Offices" className="bg-background">
@@ -1130,8 +1477,9 @@ export function ContactPage() {
                 )}
               </ul>
               <div className="hero-cta flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href={CAREERS_URL} icon="external">
-                  View openings
+                <ButtonLink to="/careers">View openings</ButtonLink>
+                <ButtonLink href={INDEED_URL} variant="outline" icon="external">
+                  RAS on Indeed
                 </ButtonLink>
               </div>
             </div>
@@ -1149,7 +1497,7 @@ function SubmittedMessage({
   onReset,
 }: {
   state: "saved" | "mailto";
-  summary: { firstName: string; interest: string; business: string } | null;
+  summary: SentSummary | null;
   onReset: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -1187,6 +1535,21 @@ function SubmittedMessage({
           ? `Thank you${summary?.firstName ? `, ${summary.firstName}` : ""}.`
           : "Your message is ready to send."}
       </h2>
+      {state === "saved" && summary?.emergency ? (
+        <p className="mt-4 flex max-w-2xl items-start gap-3 rounded-lg border border-safety-red/30 bg-safety-red/[0.06] px-4 py-3 text-[1rem] leading-relaxed text-brand-ink">
+          <Siren className="mt-0.5 size-5 shrink-0 text-safety-red" aria-hidden="true" />
+          <span>
+            This is marked as an emergency. If you haven’t already, call our 24/7 line now at{" "}
+            <a
+              href={EMERGENCY_TEL}
+              className="whitespace-nowrap font-semibold text-safety-red hover:underline"
+            >
+              {EMERGENCY_PHONE}
+            </a>{" "}
+            so a supervisor can respond right away.
+          </span>
+        </p>
+      ) : null}
       {state === "saved" ? (
         <p className="mt-4 max-w-2xl text-[1.08rem] leading-relaxed text-foreground">
           We’ve received your message and will contact you within{" "}
@@ -1218,7 +1581,22 @@ function SubmittedMessage({
         </p>
       )}
       {summary ? (
-        <dl className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+        <dl
+          className={cn(
+            "mt-6 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2",
+            summary.reference && "sm:grid-cols-3",
+          )}
+        >
+          {summary.reference ? (
+            <div className="bg-tint px-4 py-3">
+              <dt className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                Your reference
+              </dt>
+              <dd className="mt-0.5 font-display text-[1.15rem] font-bold tracking-[0.06em] text-brand-ink">
+                {summary.reference}
+              </dd>
+            </div>
+          ) : null}
           <div className="bg-tint px-4 py-3">
             <dt className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Organization
@@ -1268,15 +1646,6 @@ function FieldLabel({ label, required }: { label: string; required?: boolean }) 
   );
 }
 
-/** Formats a US phone number as it's typed: (555) 555-5555. */
-const formatPhone = (raw: string) => {
-  if (raw.trim().startsWith("+")) return raw;
-  const digits = raw.replace(/\D/g, "").slice(0, 10);
-  if (digits.length < 4) return digits;
-  if (digits.length < 7) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
-  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-};
-
 function Field({
   name,
   label,
@@ -1284,9 +1653,13 @@ function Field({
   required,
   optional,
   autoComplete,
+  autoCapitalize,
+  spellCheck,
   inputMode,
   placeholder,
   format,
+  error,
+  hint,
   className,
 }: {
   name: string;
@@ -1295,24 +1668,40 @@ function Field({
   required?: boolean;
   optional?: boolean;
   autoComplete?: string;
+  autoCapitalize?: "none" | "words";
+  spellCheck?: boolean;
   inputMode?: "text" | "email" | "tel";
   placeholder?: string;
   format?: "phone";
+  /** A plain-language problem with the value, shown under the field. */
+  error?: string | undefined;
+  /** Helpful, non-blocking note under the field (e.g. an email suggestion). */
+  hint?: ReactNode;
   className?: string;
 }) {
+  const id = `contact-${name}`;
+  const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = [error ? errorId : "", hint ? hintId : ""].filter(Boolean).join(" ");
   return (
-    <label className={cn("grid min-w-0 content-start gap-2", className)}>
-      <span className="flex items-baseline gap-3">
+    <div className={cn("grid min-w-0 content-start gap-2", className)}>
+      <label htmlFor={id} className="flex items-baseline gap-3">
         <FieldLabel label={label} required={required ?? false} />
         {optional ? <span className="text-sm text-muted-foreground">Optional</span> : null}
-      </span>
+      </label>
       <input
+        id={id}
         name={name}
         type={type}
         required={required}
         aria-required={required || undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy || undefined}
         autoComplete={autoComplete}
+        autoCapitalize={autoCapitalize}
+        spellCheck={spellCheck}
         inputMode={inputMode}
+        enterKeyHint="next"
         placeholder={placeholder}
         maxLength={200}
         onInput={
@@ -1325,6 +1714,20 @@ function Field({
         }
         className="form-field h-12"
       />
-    </label>
+      {error ? (
+        <p
+          id={errorId}
+          className="flex items-start gap-1.5 text-[0.86rem] font-medium leading-snug text-safety-red"
+        >
+          <AlertCircle className="mt-px size-4 shrink-0" aria-hidden="true" />
+          {error}
+        </p>
+      ) : null}
+      {hint ? (
+        <div id={hintId} aria-live="polite">
+          {hint}
+        </div>
+      ) : null}
+    </div>
   );
 }

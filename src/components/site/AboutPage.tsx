@@ -120,19 +120,7 @@ export function AboutPage() {
 
       <TrustBadges />
 
-      <PillarBand
-        id="values"
-        eyebrow="Our values"
-        title="The standard behind every project."
-        lead="Four commitments every RAS team member brings to every site, every day."
-        items={values.map((value, index) => ({
-          key: value.title,
-          title: value.title,
-          text: value.text,
-          icon: <BandIcon icon={valueIcons[index] ?? ShieldCheck} className="size-14" />,
-        }))}
-        cellClassName="px-6 lg:px-7"
-      />
+      <ValuesBand />
 
       {/* Who we are */}
       <section
@@ -342,5 +330,56 @@ export function AboutPage() {
 
       <PartnerBand />
     </div>
+  );
+}
+
+/**
+ * Our values: four cards whose headlines and paragraphs sit on shared rows
+ * (CSS subgrid), so every card lines up regardless of screen width.
+ */
+function ValuesBand() {
+  return (
+    <section id="values" aria-labelledby="values-title" className="scroll-mt-28 bg-white">
+      <div className="site-container py-10 sm:py-12 lg:py-14">
+        <BandHeading
+          id="values-title"
+          eyebrow="Our values"
+          title="The standard behind every project."
+          lead="Four commitments every RAS team member brings to every site, every day."
+        />
+        <ol className="mt-7 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {values.map((value, index) => {
+            const Icon = valueIcons[index] ?? ShieldCheck;
+            return (
+              <Reveal
+                as="li"
+                key={value.title}
+                delay={index * 70}
+                className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 overflow-hidden rounded-lg border border-border bg-card p-5 transition-[border-color,box-shadow] duration-300 hover:border-brand/30 hover:shadow-card sm:row-span-3 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-0 sm:p-6"
+              >
+                <span
+                  className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand transition-transform duration-500 group-hover:scale-x-100"
+                  aria-hidden="true"
+                />
+                <div className="row-span-2 flex flex-col items-center gap-2 sm:row-span-1 sm:flex-row sm:justify-between">
+                  <span className="grid size-12 place-items-center rounded-md bg-tint text-brand ring-1 ring-brand/10 sm:size-14">
+                    <Icon className="size-6 sm:size-7" aria-hidden="true" />
+                  </span>
+                  <span className="font-display text-sm font-bold tabular-nums tracking-[0.12em] text-brand/40">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3 className="self-end font-display text-[1.3rem] font-bold uppercase leading-[1.05] tracking-[0.02em] text-brand-ink sm:mt-5 sm:self-start sm:border-b sm:border-border sm:pb-3 sm:text-[1.4rem] xl:text-[1.5rem]">
+                  {value.title}
+                </h3>
+                <p className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-3">
+                  {value.text}
+                </p>
+              </Reveal>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
   );
 }

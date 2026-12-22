@@ -74,7 +74,7 @@ export {
 export const federalReasons = [
   "Mission-First Execution",
   "Rapid Mobilization of Labor, Equipment & Resources",
-  "Self-Performed Work & Single-Team Coordination",
+  "Multi-Trade Self Performance & Coordination",
   "Active Facility & High-Consequence Environment Expertise",
   "Single Point of Accountability",
   "Safety-Driven Operations",

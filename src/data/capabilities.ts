@@ -76,7 +76,8 @@ export type Capability = {
   /** The capability statement's one-line scope. */
   summary: string;
   icon: LucideIcon;
-  kicker: [string, string];
+  /** One short line above the hero title, e.g. "Mission-ready facilities." */
+  kicker: string;
   heroText: string;
   statement: string[];
   metaTitle: string;
@@ -113,7 +114,7 @@ export const capabilities: Capability[] = [
     title: "Facility Support Services",
     summary: "O&M, repairs, renovations, sustainment & facility operations support",
     icon: Building2,
-    kicker: ["Core capability", "Mission-ready facilities."],
+    kicker: "Mission-ready facilities.",
     heroText:
       "Comprehensive facility support—operations, repairs, renovations, and sustainment—that keeps campuses, plants, and installations running while the mission continues.",
     statement: ["Operate.", "Repair.", "Sustain.", "Every day."],
@@ -243,7 +244,7 @@ export const capabilities: Capability[] = [
     title: "Construction & Renovation",
     summary: "Commercial, institutional, design-build, tenant improvements",
     icon: Construction,
-    kicker: ["Core capability", "Built around operations."],
+    kicker: "Built around operations.",
     heroText:
       "Commercial and institutional construction, design-build delivery, and tenant improvements—planned and sequenced to keep active facilities running while the work gets done.",
     statement: ["Design.", "Build.", "Improve.", "Deliver."],
@@ -373,7 +374,7 @@ export const capabilities: Capability[] = [
     title: "Civil & Utility Infrastructure",
     summary: "Site work, utility systems, underground utilities, earthwork, grading",
     icon: Shovel,
-    kicker: ["Core capability", "From the ground up."],
+    kicker: "From the ground up.",
     heroText:
       "Site work, utility systems, underground utilities, earthwork, and grading—self-performed with RAS crews and equipment to prepare and protect the ground every facility stands on.",
     statement: ["Excavate.", "Grade.", "Connect.", "Build on it."],
@@ -496,7 +497,7 @@ export const capabilities: Capability[] = [
     title: "Water, Wastewater & Stormwater",
     summary: "Water & wastewater systems, water reuse, stormwater, pump stations, pipelines",
     icon: Droplets,
-    kicker: ["Core capability", "Water, managed end to end."],
+    kicker: "Water, managed end to end.",
     heroText:
       "Stormwater, water and wastewater systems, water reuse, pump stations, and pipelines—inspected, cleaned, repaired, and kept compliant by the team behind a federal military installation’s stormwater infrastructure program.",
     statement: ["Inspect.", "Clean.", "Repair.", "Reuse.", "Comply."],
@@ -633,7 +634,7 @@ export const capabilities: Capability[] = [
     title: "Emergency Response",
     summary: "24/7/365 response, disaster recovery, infrastructure failure response",
     icon: Siren,
-    kicker: ["Core capability", "Any hour. Any day."],
+    kicker: "Any hour. Any day.",
     heroText:
       "24/7/365 emergency response, disaster recovery, and infrastructure failure response—one call mobilizes the people, equipment, and expertise to stabilize the situation and restore operations.",
     statement: ["Call.", "Mobilize.", "Stabilize.", "Restore."],
@@ -765,7 +766,7 @@ export const capabilities: Capability[] = [
     title: "Operations & Maintenance",
     summary: "Preventive maintenance, reactive maintenance, facility reliability",
     icon: Cog,
-    kicker: ["Core capability", "Reliability by design."],
+    kicker: "Reliability by design.",
     heroText:
       "Preventive maintenance, reactive maintenance, and reliability programs that keep plumbing, electrical, mechanical and life-safety systems performing—so failures are rare and recoveries are fast.",
     statement: ["Prevent.", "Respond.", "Improve.", "Repeat."],
@@ -897,7 +898,7 @@ export const capabilities: Capability[] = [
     title: "Expeditionary & OCONUS Support",
     summary: "Remote, contingency, expeditionary and international support",
     icon: Globe,
-    kicker: ["Core capability", "Wherever the mission is."],
+    kicker: "Wherever the mission is.",
     heroText:
       "Remote, contingency, expeditionary, and international support—rapid mobilization of labor, equipment, and resources for missions inside and outside the continental United States.",
     statement: ["Mobilize.", "Deploy.", "Sustain.", "Return."],
@@ -1022,7 +1023,7 @@ export const capabilities: Capability[] = [
     title: "Program & Project Management",
     summary: "Multi-site programs, stakeholder coordination, schedule & budget control",
     icon: ClipboardList,
-    kicker: ["Core capability", "In control, at every site."],
+    kicker: "In control, at every site.",
     heroText:
       "Multi-site programs, stakeholder coordination, and schedule and budget control—one accountable team that plans the work, manages it across every location, and delivers it.",
     statement: ["Plan.", "Coordinate.", "Control.", "Deliver."],

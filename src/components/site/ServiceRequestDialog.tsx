@@ -23,8 +23,10 @@ import {
   OFFICE_TEL,
   SERVICE_REQUEST_URL,
 } from "@/data/site";
+import { trackRequest } from "@/lib/analytics";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
+import { PrivacyNotice } from "./PrivacyNotice";
 
 const HUB_ID = "8d2bd3bf-6d2b-4907-80a4-3cd808e2abe4";
 const FORM_ID = "61272";
@@ -54,11 +56,36 @@ export function ServiceRequestDialog() {
   const started = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
 
-  const show = useCallback((value: boolean) => {
+  /*
+   * Analytics for the whole journey (see trackRequest): opened (and from
+   * where), Jobber's form loaded, sent, or closed without sending. Jobber's
+   * form reloads its frame (and asks us to scroll to the top) when a request
+   * is sent; the first frame load is the empty form itself.
+   */
+  const isOpen = useRef(false);
+  const frameLoads = useRef(0);
+  const sentThisOpen = useRef(false);
+  const failedReported = useRef(false);
+  const markSent = useCallback(() => {
+    if (!isOpen.current || sentThisOpen.current) return;
+    sentThisOpen.current = true;
+    trackRequest("sent");
+  }, []);
+
+  const show = useCallback((value: boolean, source?: HTMLElement | null) => {
     if (value) {
+      if (isOpen.current) return;
       window.dispatchEvent(new Event("ras-request-opened"));
       returnFocus.current = document.activeElement as HTMLElement | null;
+      isOpen.current = true;
+      sentThisOpen.current = false;
+      trackRequest("opened", source ?? (document.activeElement as HTMLElement | null));
+      // Reopened after the form already loaded: it's ready straight away.
+      if (frameLoads.current > 0) trackRequest("loaded");
       setMounted(true);
+    } else if (isOpen.current) {
+      isOpen.current = false;
+      if (!sentThisOpen.current) trackRequest("abandoned");
     }
     setOpen(value);
   }, []);
@@ -73,7 +100,7 @@ export function ServiceRequestDialog() {
       if (!link || link.hasAttribute("data-ras-direct")) return;
       if (!isJobberLink(link.getAttribute("href") ?? "")) return;
       event.preventDefault();
-      show(true);
+      show(true, link);
     };
     const onOpen = () => show(true);
     document.addEventListener("click", onClick);
@@ -88,12 +115,14 @@ export function ServiceRequestDialog() {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (!/(^|\.)getjobber\.com$/.test(new URL(event.origin || "http://x").hostname)) return;
-      if (event.data === "scrolltop") scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
-      else if (event.data === "close") setOpen(false);
+      if (event.data === "scrolltop") {
+        scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
+        markSent();
+      } else if (event.data === "close") show(false);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [markSent, show]);
 
   // While open: make the rest of the page inert, lock scrolling, move focus in
   // and close on Escape. Everything is restored the moment it closes.
@@ -110,7 +139,7 @@ export function ServiceRequestDialog() {
     lockScroll("request-dialog");
     const focusTimer = window.setTimeout(() => closeButton.current?.focus(), 30);
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") show(false);
     };
     document.addEventListener("keydown", onKey);
     return () => {
@@ -164,13 +193,23 @@ export function ServiceRequestDialog() {
     const observer = new MutationObserver(() => {
       if (container.querySelector(".jobber-flash--error")) {
         setState("error");
+        if (!failedReported.current) {
+          failedReported.current = true;
+          trackRequest("failed");
+        }
         return;
       }
       const frame = container.querySelector<HTMLIFrameElement>("iframe.jobber-work-request");
       if (frame && !frame.dataset["rasBound"]) {
         frame.dataset["rasBound"] = "true";
         frame.title = "Right Angle Solutions service request form";
-        frame.addEventListener("load", () => setState("ready"));
+        frame.addEventListener("load", () => {
+          frameLoads.current += 1;
+          setState("ready");
+          if (frameLoads.current === 1) {
+            if (isOpen.current) trackRequest("loaded");
+          } else markSent();
+        });
       }
     });
     observer.observe(container, { childList: true, subtree: true });
@@ -180,7 +219,13 @@ export function ServiceRequestDialog() {
     script.async = true;
     script.setAttribute("clienthub_id", CONTAINER_ID);
     script.setAttribute("form_url", FORM_URL);
-    script.onerror = () => setState("error");
+    script.onerror = () => {
+      setState("error");
+      if (!failedReported.current) {
+        failedReported.current = true;
+        trackRequest("failed");
+      }
+    };
     document.body.append(script);
 
     const slow = window.setTimeout(
@@ -199,7 +244,7 @@ export function ServiceRequestDialog() {
       <div
         className="fixed inset-0 z-[92] bg-navy-deep/60 backdrop-blur-[3px] animate-in fade-in duration-200"
         aria-hidden="true"
-        onClick={() => setOpen(false)}
+        onClick={() => show(false)}
       />
       <div
         ref={panel}
@@ -236,7 +281,7 @@ export function ServiceRequestDialog() {
             <button
               ref={closeButton}
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => show(false)}
               className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-brand-ink transition-colors hover:border-brand hover:bg-brand hover:text-white"
               aria-label="Close the request form"
             >
@@ -327,6 +372,13 @@ export function ServiceRequestDialog() {
               state === "error" && "hidden",
             )}
           />
+          {state !== "error" ? (
+            <PrivacyNotice
+              action="submitting a service request"
+              extra="Requests are securely processed by Jobber, our scheduling provider."
+              className="mx-auto max-w-[47.5rem] px-4 pb-6 sm:px-6"
+            />
+          ) : null}
         </div>
 
         {/* Footer */}

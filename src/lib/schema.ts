@@ -18,7 +18,7 @@ import type { Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
 import type { Market } from "@/data/markets";
 import {
-  CAREERS_URL,
+  INDEED_URL,
   CONTACT_EMAIL,
   INFO_EMAIL,
   MAP_URL,
@@ -236,7 +236,7 @@ export function siteGraph(): Node[] {
           actionPlatform: "https://schema.org/DesktopWebPlatform",
         },
       },
-      sameAs: [CAREERS_URL],
+      sameAs: [INDEED_URL],
     },
     {
       "@type": "WebSite",
@@ -466,4 +466,43 @@ export function regionalOffices(): Node[] {
     },
     url: canonicalUrl("/contact"),
   }));
+}
+
+/** schema.org BlogPosting for an RAS Insights article. */
+export function blogPosting(post: {
+  path: string;
+  title: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  publishAt: string;
+  updatedAt: string;
+  section: string;
+  tags: string[];
+  words: number;
+  author: { name: string; role: string };
+}): Node {
+  const url = canonicalUrl(post.path);
+  return {
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: post.title.slice(0, 110),
+    description: post.description,
+    image: { "@type": "ImageObject", url: absoluteUrl(post.image), caption: post.imageAlt },
+    datePublished: post.publishAt,
+    dateModified: post.updatedAt,
+    author: {
+      "@type": "Organization",
+      name: post.author.name,
+      url: canonicalUrl("/about-us"),
+      parentOrganization: ref(ids.organization),
+    },
+    publisher: ref(ids.organization),
+    mainEntityOfPage: ref(`${url}#webpage`),
+    isPartOf: { "@type": "Blog", "@id": `${canonicalUrl("/blog")}#blog`, name: "RAS Insights" },
+    articleSection: post.section,
+    keywords: post.tags.join(", "),
+    wordCount: post.words,
+    inLanguage: "en-US",
+  };
 }

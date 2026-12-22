@@ -15,11 +15,13 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { useSiteAnalytics } from "@/lib/analytics";
+import { trackEvent, useSiteAnalytics } from "@/lib/analytics";
 import { A11Y_BOOT_SCRIPT } from "@/lib/a11y";
 import { siteGraph } from "@/lib/schema";
 
 function NotFoundComponent() {
+  // Missing pages show up in /admin › Analytics so broken links can be fixed.
+  useEffect(() => trackEvent("not_found", window.location.pathname), []);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">

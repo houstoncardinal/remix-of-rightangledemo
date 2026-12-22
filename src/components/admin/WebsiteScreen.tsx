@@ -256,8 +256,8 @@ export function WebsiteScreen() {
         }
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[56rem] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-500">
+          <table className="w-full text-left text-sm max-md:block md:min-w-[56rem]">
+            <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-500 max-md:hidden">
               <tr>
                 <th className="px-5 py-3 font-medium">Page</th>
                 <th className="px-5 py-3 font-medium">How it appears in Google</th>
@@ -265,16 +265,19 @@ export function WebsiteScreen() {
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 max-md:block">
               {rows.map((row) => {
                 const issues = seoIssues(row);
                 return (
-                  <tr key={row.path} className="align-top">
-                    <td className="px-5 py-3.5">
+                  <tr
+                    key={row.path}
+                    className="align-top max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3.5"
+                  >
+                    <td className="px-5 py-3.5 max-md:min-w-0 max-md:p-0">
                       <span className="block font-medium text-brand-ink">{row.title}</span>
                       <span className="text-xs text-slate-500">{row.path}</span>
                     </td>
-                    <td className="max-w-lg px-5 py-3.5">
+                    <td className="max-w-lg px-5 py-3.5 max-md:col-span-2 max-md:min-w-0 max-md:p-0">
                       {row.metaTitle ? (
                         <>
                           <span className="block truncate text-[0.95rem] text-[#1a0dab]">
@@ -293,7 +296,9 @@ export function WebsiteScreen() {
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-xs">
+                    <td
+                      className={`px-5 py-3.5 text-xs max-md:col-span-2 max-md:p-0 ${row.metaTitle ? "" : "max-md:hidden"}`}
+                    >
                       {!row.metaTitle ? (
                         <span className="text-slate-400">—</span>
                       ) : issues.length ? (
@@ -307,7 +312,7 @@ export function WebsiteScreen() {
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right max-md:col-start-2 max-md:row-start-1 max-md:p-0">
                       <div className="flex justify-end gap-1">
                         <a
                           href={row.path}

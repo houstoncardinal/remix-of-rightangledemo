@@ -49,6 +49,8 @@
   --color-eyebrow: var(--eyebrow);
   --font-sans: "Barlow", sans-serif;
   --font-display: "Barlow Condensed", sans-serif;
+  /* Article body text on /blog (loaded on blog pages only). */
+  --font-serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --shadow-card: 0 16px 40px -24px color-mix(in oklab, var(--navy) 32%, transparent);
   --shadow-header: 0 4px 22px color-mix(in oklab, var(--navy) 7%, transparent);
   --gradient-hero: linear-gradient(
@@ -1004,9 +1006,12 @@ html[data-a11y-noimg] main video {
 body {
   overflow-wrap: break-word;
 }
-:where(h1, h2, h3, h4, .display-title, blockquote) {
-  text-wrap: balance;
-}
-:where(p, li, dd, figcaption, label) {
-  text-wrap: pretty;
+@layer base {
+  /* In the base layer so utilities such as truncate and text-balance win. */
+  :where(h1, h2, h3, h4, .display-title, blockquote) {
+    text-wrap: balance;
+  }
+  :where(p, li, dd, figcaption, label) {
+    text-wrap: pretty;
+  }
 }

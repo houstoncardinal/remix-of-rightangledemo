@@ -1,4 +1,14 @@
-import { Activity, Eye, MousePointerClick, Percent, Radio, Users } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  Activity,
+  ArrowRight,
+  Clock3,
+  Eye,
+  MousePointerClick,
+  Percent,
+  Radio,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 import {
   Area,
@@ -15,7 +25,8 @@ import {
   YAxis,
 } from "recharts";
 
-import { EVENTS, type EventName } from "@/data/admin";
+import { usStates } from "@/data/us-map";
+import { EVENTS, INTERACTIONS, type EventName, type InteractionName } from "@/data/admin";
 import {
   Empty,
   Kpi,
@@ -49,8 +60,9 @@ const flag = (code: string) =>
     ? String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0)))
     : "🌐";
 
+/** Actions that turn visitors into customers (EVENTS only, not interactions like searches). */
 export const conversionsOf = (rows: Analytics["current"]) =>
-  sumBy(rows, (day) => sumBy(Object.values(day.events), (n) => n));
+  sumBy(rows, (day) => sumBy(Object.keys(EVENTS), (name) => day.events[name] ?? 0));
 
 const shortDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
@@ -169,6 +181,7 @@ export function AnalyticsScreen() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Overview"
         title="Analytics"
         description="Privacy-friendly visitor analytics for rightanglesolutionsinc.com — no cookies, no personal data, bots excluded."
         actions={
@@ -185,7 +198,7 @@ export function AnalyticsScreen() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi
           label="Visitors"
           value={visitors.toLocaleString()}
@@ -193,6 +206,7 @@ export function AnalyticsScreen() {
           previous={prevVisitors}
           hint="vs previous period"
           icon={<Users className="size-4" />}
+          spark={current.map((d) => d.visitorCount)}
         />
         <Kpi
           label="Page views"
@@ -201,6 +215,7 @@ export function AnalyticsScreen() {
           previous={prevViews}
           hint="vs previous period"
           icon={<Eye className="size-4" />}
+          spark={current.map((d) => d.views)}
         />
         <Kpi
           label="Views per visitor"
@@ -260,7 +275,18 @@ export function AnalyticsScreen() {
           <ul className="divide-y divide-slate-100">
             {events.map((event) => (
               <li key={event.key} className="flex items-center justify-between py-2.5 text-sm">
-                <span className="text-slate-700">{event.label}</span>
+                <span className="text-slate-700">
+                  {event.key === "request_service" ? (
+                    <Link
+                      to="/admin/service-requests"
+                      className="inline-flex items-center gap-1 hover:text-brand hover:underline"
+                    >
+                      {event.label} <ArrowRight className="size-3" />
+                    </Link>
+                  ) : (
+                    event.label
+                  )}
+                </span>
                 <span className="font-semibold tabular-nums text-brand-ink">{event.value}</span>
               </li>
             ))}
@@ -390,6 +416,209 @@ export function AnalyticsScreen() {
           </ResponsiveContainer>
         </div>
       </Panel>
+      <Behavior current={current} />
     </div>
+  );
+}
+
+/* ---------------------------------------------------------- Behavior -- */
+
+const STATE_NAMES: Record<string, string> = Object.fromEntries(
+  usStates.map((state) => [state.code, state.name]),
+);
+const DEPTH_LABELS = ["Under 25%", "25–49%", "50–74%", "75–100%"];
+
+function Behavior({ current }: { current: Analytics["current"] }) {
+  const engagement: Record<string, { n: number; seconds: number; scroll: number }> = {};
+  for (const day of current)
+    for (const [path, value] of Object.entries(day.engagement ?? {})) {
+      const row = (engagement[path] ??= { n: 0, seconds: 0, scroll: 0 });
+      row.n += value.n;
+      row.seconds += value.seconds;
+      row.scroll += value.scroll;
+    }
+  const measured = Object.values(engagement);
+  const totalN = sumBy(measured, (row) => row.n);
+  const avgSeconds = totalN ? Math.round(sumBy(measured, (row) => row.seconds) / totalN) : 0;
+  const avgScroll = totalN ? Math.round(sumBy(measured, (row) => row.scroll) / totalN) : 0;
+  const sessions = sumBy(current, (d) => d.sessions ?? 0);
+  // Only days that recorded visits (older days predate visit tracking).
+  const views = sumBy(
+    current.filter((d) => d.sessions),
+    (d) => d.views,
+  );
+  const depth = [0, 1, 2, 3].map((index) => sumBy(current, (d) => d.depth?.[index] ?? 0));
+  const depthTotal = Math.max(
+    1,
+    sumBy(depth, (n) => n),
+  );
+  const time = (s: number) =>
+    s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
+
+  const engaged = Object.entries(engagement)
+    .filter(([, row]) => row.n >= 2)
+    .map(([path, row]) => ({
+      key: path,
+      value: Math.round(row.seconds / row.n),
+      label: (
+        <span className="flex items-center gap-2">
+          <span className="truncate">{pageLabel(path)}</span>
+          <span className="shrink-0 text-xs text-slate-400">
+            {Math.round(row.scroll / row.n)}% scrolled
+          </span>
+        </span>
+      ),
+    }))
+    .sort((a, b) => b.value - a.value);
+  const labelled = (rows: { key: string; value: number }[]) =>
+    rows.map((row) => ({ ...row, label: pageLabel(row.key) }));
+  const entries = labelled(mergeCounts(current.map((d) => d.entries ?? {})));
+  const exits = labelled(mergeCounts(current.map((d) => d.exits ?? {})));
+  const regions = mergeCounts(current.map((d) => d.regions ?? {})).map((row) => ({
+    ...row,
+    label: row.key.startsWith("US-")
+      ? (STATE_NAMES[row.key.slice(3)] ?? row.key.slice(3))
+      : row.key,
+  }));
+  const cities = mergeCounts(current.map((d) => d.cities ?? {}));
+  const campaigns = mergeCounts(current.map((d) => d.campaigns ?? {}));
+  const searches = mergeCounts(current.map((d) => d.searches ?? {})).map((row) => ({
+    ...row,
+    label: `“${row.key}”`,
+  }));
+  const downloads = mergeCounts(current.map((d) => d.downloads ?? {}));
+  const outbound = mergeCounts(current.map((d) => d.outbound ?? {}));
+  const missing = mergeCounts(current.map((d) => d.missing ?? {}));
+  const interactions = (Object.keys(INTERACTIONS) as InteractionName[])
+    .map((name) => ({
+      key: name,
+      label: INTERACTIONS[name],
+      value: sumBy(current, (d) => d.events[name] ?? 0),
+    }))
+    .sort((a, b) => b.value - a.value);
+
+  return (
+    <>
+      <div className="pt-2">
+        <h2 className="font-display text-xl font-semibold uppercase tracking-[0.03em] text-brand-ink">
+          Visitor behavior
+        </h2>
+        <p className="text-sm text-slate-500">
+          How people move through the site: where they start, how long they stay, how far they read
+          and where they leave.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Kpi
+          label="Visits"
+          value={sessions.toLocaleString()}
+          hint="Started on the site"
+          icon={<Users className="size-4" />}
+          spark={current.map((d) => d.sessions ?? 0)}
+        />
+        <Kpi
+          label="Pages per visit"
+          value={sessions ? (views / sessions).toFixed(1) : "—"}
+          hint="Page views ÷ visits"
+          icon={<Activity className="size-4" />}
+        />
+        <Kpi
+          label="Avg. time on page"
+          value={totalN ? time(avgSeconds) : "—"}
+          hint="Active reading time"
+          icon={<Clock3 className="size-4" />}
+        />
+        <Kpi
+          label="Avg. scroll depth"
+          value={totalN ? `${avgScroll}%` : "—"}
+          hint="How far down pages people read"
+          icon={<Percent className="size-4" />}
+        />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <Panel title="Most engaging pages" subtitle="Average time on page">
+          <RankList
+            rows={engaged.map((row) => ({ ...row, value: row.value }))}
+            empty="Measuring—check back soon."
+          />
+          {engaged.length ? (
+            <p className="mt-2 text-xs text-slate-400">Values in seconds.</p>
+          ) : null}
+        </Panel>
+        <Panel title="Where visits start" subtitle="First page of each visit">
+          <RankList rows={entries} empty="No visits yet." />
+        </Panel>
+        <Panel title="Where visits end" subtitle="Last page before leaving">
+          <RankList rows={exits} empty="No visits yet." />
+        </Panel>
+        <Panel
+          title="How far people scroll"
+          subtitle="Share of page views by deepest point reached"
+        >
+          <ul className="space-y-3">
+            {DEPTH_LABELS.map((label, index) => (
+              <li key={label}>
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-700">{label}</span>
+                  <span className="font-semibold tabular-nums text-brand-ink">
+                    {Math.round(((depth[index] ?? 0) / depthTotal) * 100)}%
+                  </span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${((depth[index] ?? 0) / depthTotal) * 100}%`,
+                      background: PALETTE[3 - index],
+                    }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel title="States & regions" subtitle="Page views by state">
+          <RankList rows={regions} empty="No location data yet." />
+        </Panel>
+        <Panel title="Cities" subtitle="City-level, from the visitor’s network">
+          <RankList rows={cities} empty="No location data yet." />
+        </Panel>
+        <Panel title="What people search for" subtitle="Typed into the site search">
+          <RankList rows={searches} empty="No searches yet." />
+        </Panel>
+        <Panel title="Campaigns" subtitle="Visits tagged with utm_campaign">
+          <RankList rows={campaigns} empty="No campaign visits yet." />
+        </Panel>
+        <Panel title="Downloads & outbound links">
+          <p className="mb-1 text-xs font-medium text-slate-500">Files downloaded</p>
+          <RankList rows={downloads} empty="No downloads yet." max={4} />
+          <p className="mb-1 mt-4 text-xs font-medium text-slate-500">
+            Other sites visitors left for
+          </p>
+          <RankList rows={outbound} empty="No outbound clicks yet." max={4} />
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Other interactions" subtitle="Tracked, but not counted as conversions">
+          <ul className="divide-y divide-slate-100">
+            {interactions.map((item) => (
+              <li key={item.key} className="flex items-center justify-between py-2 text-sm">
+                <span className="text-slate-700">{item.label}</span>
+                <span className="font-semibold tabular-nums text-brand-ink">{item.value}</span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel
+          title="Missing pages (404)"
+          subtitle="Broken links or old URLs people tried. Ask Support to redirect them."
+        >
+          <RankList rows={missing} empty="No missing pages visited. 🎉" />
+        </Panel>
+      </div>
+    </>
   );
 }

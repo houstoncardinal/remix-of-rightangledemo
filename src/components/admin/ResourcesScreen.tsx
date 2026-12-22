@@ -10,7 +10,7 @@ import {
   pastPerformance,
 } from "@/data/company";
 import {
-  CAREERS_URL,
+  INDEED_URL,
   CONTACT_EMAIL,
   INFO_EMAIL,
   EMERGENCY_PHONE,
@@ -163,7 +163,7 @@ export function ResourcesScreen() {
           {[
             { label: "Service request hub (Jobber)", href: SERVICE_REQUEST_URL },
             { label: "Google reviews", href: REVIEW_URL },
-            { label: "Careers on Indeed", href: CAREERS_URL },
+            { label: "Careers on Indeed", href: INDEED_URL },
             { label: "SAM.gov entity search", href: "https://sam.gov/search/?index=ei" },
           ].map((link) => (
             <a

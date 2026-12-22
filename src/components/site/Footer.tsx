@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Linkedin, Mail, MapPin, Phone, Siren, Star } from "lucide-react";
 
 import {
-  CAREERS_URL,
   CONTACT_EMAIL,
   INFO_EMAIL,
   EMERGENCY_PHONE,
@@ -33,7 +32,8 @@ const company: { label: string; to?: SitePath; href?: string }[] = [
   { label: "Divisions", to: "/divisions" },
   { label: "Markets", to: "/markets" },
   { label: "Capabilities", to: "/capabilities" },
-  { label: "Careers", href: CAREERS_URL },
+  { label: "Careers", to: "/careers" },
+  { label: "Blog", to: "/blog" },
   { label: "Contact", to: "/contact" },
 ];
 

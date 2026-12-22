@@ -50,6 +50,7 @@ import {
   type A11ySettings,
   type A11yToggle,
 } from "@/lib/a11y";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------- State -- */
@@ -315,6 +316,9 @@ const SHORTCUTS: [string[], string][] = [
  */
 export function AccessibilityPanel() {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (open) trackEvent("accessibility");
+  }, [open]);
   const [tab, setTab] = useState<TabId>("profiles");
   const [settings, update] = useA11ySettings();
   const [outline, setOutline] = useState<{ element: HTMLElement; text: string; level: number }[]>(

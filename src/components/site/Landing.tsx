@@ -115,8 +115,8 @@ export function LandingHero({
   compact = false,
   children,
 }: {
-  /** Two short uppercase lines above the title, e.g. ["Complex challenges.", "Real solutions."] */
-  kicker: [string, string];
+  /** One or two short uppercase lines above the title, e.g. ["Complex challenges.", "Real solutions."] */
+  kicker: [string, string] | [string];
   title: ReactNode;
   text: ReactNode;
   actions?: ReactNode;
@@ -175,8 +175,12 @@ export function LandingHero({
             ) : null}
             <p className="font-display text-base font-medium uppercase leading-snug tracking-[0.26em] text-on-dark sm:text-lg">
               {kicker[0]}
-              <br />
-              <span className="text-mist">{kicker[1]}</span>
+              {kicker[1] ? (
+                <>
+                  <br />
+                  <span className="text-mist">{kicker[1]}</span>
+                </>
+              ) : null}
             </p>
           </div>
           <h1

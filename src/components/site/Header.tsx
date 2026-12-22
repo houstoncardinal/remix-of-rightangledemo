@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 
 import {
-  CAREERS_URL,
   EMERGENCY_PHONE,
   EMERGENCY_TEL,
   SERVICE_REQUEST_URL,
@@ -34,6 +33,7 @@ import { ServiceRequestDialog } from "./ServiceRequestDialog";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { EmergencyBanner } from "./Shared";
 import { getPublicSettings } from "@/lib/admin-api";
+import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
 
 const navLinkClass =
@@ -218,7 +218,7 @@ export function Header() {
                     { to: "/about-us", hash: "values", label: "Our values" },
                     { to: "/about-us", hash: "leadership", label: "Leadership" },
                     { to: "/why-choose-us", hash: "testimonials", label: "Client testimonials" },
-                    { href: CAREERS_URL, label: "Careers" },
+                    { to: "/careers", label: "Careers" },
                   ],
                 }}
                 summary="More than a contractor—a long-term partner for the most demanding organizations."
@@ -346,9 +346,13 @@ export function Header() {
                 all={{ to: "/capabilities", label: "All capabilities" }}
               />
             </NavDropdown>
-            <a href={CAREERS_URL} target="_blank" rel="noreferrer" className={navLinkClass}>
+            <Link
+              to="/careers"
+              className={navLinkClass}
+              activeProps={{ className: activeNavClass }}
+            >
               Careers
-            </a>
+            </Link>
             <Link
               to="/contact"
               className={navLinkClass}
@@ -533,7 +537,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
       label: "Capabilities",
       active: pathname.startsWith("/capabilities"),
     },
-    { kind: "external", href: CAREERS_URL, label: "Careers" },
+    { kind: "link", to: "/careers", label: "Careers" },
     { kind: "link", to: "/contact", label: "Contact" },
   ];
 
@@ -1018,6 +1022,17 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   }, [query]);
 
   useEffect(() => setActiveIndex(0), [query]);
+
+  // Report what people searched for (once, when the search closes) so the
+  // dashboard can show what visitors look for — including what they can't find.
+  const lastQuery = useRef("");
+  lastQuery.current = query;
+  useEffect(
+    () => () => {
+      if (lastQuery.current.trim().length >= 2) trackEvent("search", lastQuery.current.trim());
+    },
+    [],
+  );
 
   const go = (index: number) => {
     const item = results[index];

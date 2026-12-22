@@ -4,3 +4,4 @@ Allow: /
 Disallow: /admin
 
 Sitemap: https://www.rightanglesolutionsinc.com/sitemap.xml
+Sitemap: https://www.rightanglesolutionsinc.com/blog/sitemap.xml

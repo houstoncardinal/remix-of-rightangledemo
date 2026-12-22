@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   CalendarDays,
+  Check,
   Clock3,
   Earth,
   Factory,
@@ -17,7 +18,12 @@ import {
   Star,
 } from "lucide-react";
 
-import { credentials, federalReasons, pastPerformance } from "@/data/company";
+import {
+  credentials,
+  federalReasons,
+  governmentRegistrations,
+  pastPerformance,
+} from "@/data/company";
 import { industries, offices, supplierPartners, testimonials, why } from "@/data/content";
 import { markets } from "@/data/markets";
 import { REVIEW_URL, registrations } from "@/data/site";
@@ -44,7 +50,7 @@ const reasonDetail: Record<(typeof federalReasons)[number], { icon: typeof Targe
       icon: Truck,
       text: "People, equipment and resources on site—fast.",
     },
-    "Self-Performed Work & Single-Team Coordination": {
+    "Multi-Trade Self Performance & Coordination": {
       icon: HardHat,
       text: "Our own crews and equipment, under one plan.",
     },
@@ -73,7 +79,7 @@ const reasonDetail: Record<(typeof federalReasons)[number], { icon: typeof Targe
 const shortReason = (reason: string) =>
   reason
     .replace("Rapid Mobilization of Labor, Equipment & Resources", "Rapid Mobilization")
-    .replace("Self-Performed Work & Single-Team Coordination", "Self-Performed Work")
+    .replace("Multi-Trade Self Performance & Coordination", "Multi-Trade Self-Performance")
     .replace(
       "Active Facility & High-Consequence Environment Expertise",
       "Active-Facility Expertise",
@@ -169,6 +175,26 @@ export function WhyChoosePage() {
                   <span className="mt-2 block [overflow-wrap:break-word] font-display text-[0.78rem] font-semibold tracking-[0.04em] text-brand-ink sm:text-sm">
                     {registration.value}
                   </span>
+                </li>
+              ))}
+            </ul>
+
+            <p className="mt-8 font-display text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Government registrations
+            </p>
+            <ul className="mt-3 grid gap-x-5 gap-y-2 sm:grid-cols-2">
+              {governmentRegistrations.map((registration) => (
+                <li
+                  key={registration}
+                  className="flex items-center gap-2.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.04em] text-brand-ink"
+                >
+                  <span
+                    className="grid size-5 shrink-0 place-items-center rounded-full bg-brand text-white"
+                    aria-hidden="true"
+                  >
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
+                  {registration}
                 </li>
               ))}
             </ul>

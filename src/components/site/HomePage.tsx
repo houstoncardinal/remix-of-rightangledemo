@@ -6,6 +6,7 @@ import { capabilities } from "@/data/capabilities";
 import { markets } from "@/data/markets";
 import { marketDetails, waterDetails } from "@/data/panels";
 import { cn } from "@/lib/utils";
+import { FederalCredentials } from "./FederalCredentials";
 import { PanelStrip, PartnerBand, PillarBand, StatBand, type Panel } from "./Landing";
 import { pillars } from "./pillars";
 import { ButtonLink, Reveal, TrustBadges } from "./Shared";
@@ -60,6 +61,11 @@ export function HomePage() {
           { icon: UsersRound, value: "Fortune 50", caption: "Trusted by industry leaders" },
           { icon: Layers, value: "6", label: "Divisions", caption: "One accountable partner" },
         ]}
+      />
+      <FederalCredentials
+        eyebrow="Certified & registered"
+        title="Contract-ready."
+        lead="From government and defense installations to industrial sites—certified crews and active federal registrations, ready to engage."
       />
       <PartnerBand />
     </>

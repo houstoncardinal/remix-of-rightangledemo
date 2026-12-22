@@ -7,11 +7,52 @@
   </head>
   <body>
     <!--
-      Netlify Forms reads these definitions at deploy time so the site can send
-      email notifications (Netlify › Forms › Form notifications). The real forms
-      live in the app; they post here in the background.
+      Netlify Forms detection. Netlify scans the deployed HTML for forms marked
+      data-netlify="true"; the site's real forms are rendered by React, so they
+      are declared here instead and post to this file in the background
+      (src/lib/notify.ts). Netlify stores each submission under Forms and emails
+      it to the addresses set in Site configuration › Forms › Form notifications.
+
+      Field lists must match src/lib/netlify-forms.ts — a test checks them.
     -->
-    <form name="support-ticket" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <form name="website-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="website-request" />
+      <input name="bot-field" />
+      <input name="reference" />
+      <input name="firstName" />
+      <input name="lastName" />
+      <input name="email" type="email" />
+      <input name="phone" type="tel" />
+      <input name="business" />
+      <input name="location" />
+      <input name="interest" />
+      <input name="timeline" />
+      <textarea name="message"></textarea>
+      <input name="tags" />
+      <input name="page" />
+      <input name="source" />
+      <input name="dashboard" />
+    </form>
+    <form name="job-application" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="job-application" />
+      <input name="bot-field" />
+      <input name="reference" />
+      <input name="position" />
+      <input name="firstName" />
+      <input name="lastName" />
+      <input name="email" type="email" />
+      <input name="phone" type="tel" />
+      <input name="location" />
+      <input name="experience" />
+      <input name="certifications" />
+      <input name="availability" />
+      <input name="authorized" />
+      <input name="resume" />
+      <textarea name="message"></textarea>
+      <input name="dashboard" />
+    </form>
+    <form name="support-ticket" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="support-ticket" />
       <input name="bot-field" />
       <input name="ticket" />
       <input name="subject" />
@@ -19,21 +60,9 @@
       <input name="priority" />
       <input name="page" />
       <input name="name" />
-      <input name="email" />
+      <input name="email" type="email" />
       <textarea name="description"></textarea>
       <input name="dashboard" />
-    </form>
-    <form name="website-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
-      <input name="bot-field" />
-      <input name="firstName" />
-      <input name="lastName" />
-      <input name="email" />
-      <input name="phone" />
-      <input name="business" />
-      <input name="location" />
-      <input name="interest" />
-      <input name="timeline" />
-      <textarea name="message"></textarea>
     </form>
   </body>
 </html>

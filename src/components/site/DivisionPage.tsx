@@ -13,6 +13,7 @@ import {
   type Division,
 } from "@/data/site";
 import { cn } from "@/lib/utils";
+import { FederalCredentials } from "./FederalCredentials";
 import { BandHeading, FaqBand, LandingHero, PhotoCredit, PartnerBand } from "./Landing";
 import { SectionNav } from "./Enterprise";
 import { ButtonLink, CheckList, Paragraphs, Reveal, TrustBadges } from "./Shared";
@@ -514,6 +515,9 @@ export function QuestionsAside() {
   );
 }
 
+/** Divisions whose own copy describes federal / government work. */
+const FEDERAL_DIVISIONS: string[] = ["safety", "strategic", "sustainables"];
+
 export function DivisionPage({ division }: { division: Division }) {
   // Every division serves all four markets — no inferred pairing.
   const served = markets;
@@ -746,6 +750,11 @@ export function DivisionPage({ division }: { division: Division }) {
             </ul>
           </div>
         </section>
+      ) : null}
+
+      {/* Federal readiness — divisions that deliver government work */}
+      {FEDERAL_DIVISIONS.includes(division.slug) ? (
+        <FederalCredentials eyebrow="Federal & government" />
       ) : null}
 
       {/* 5. Answers */}

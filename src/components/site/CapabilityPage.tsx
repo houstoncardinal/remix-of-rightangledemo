@@ -10,6 +10,7 @@ import { marketDetails, projectDetails, projectLink } from "@/data/panels";
 import { capabilityService, faqPage, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { FederalCredentials } from "./FederalCredentials";
 import { QuestionsAside, actionPromises } from "./DivisionPage";
 import { SectionNav } from "./Enterprise";
 import {
@@ -76,7 +77,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
     <div className="compact-sections">
       <LandingHero
         crumbs={[{ label: "Capabilities", to: "/capabilities" }, { label: capability.title }]}
-        kicker={capability.kicker}
+        kicker={[capability.kicker]}
         title={capability.title}
         titleClassName="sm:text-[3.6rem] lg:text-[4.25rem]"
         text={
@@ -393,6 +394,14 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           </div>
         </div>
       </section>
+
+      {/* Federal readiness — wherever this capability serves government clients */}
+      {capability.markets.includes("/markets/federal-defense") ? (
+        <FederalCredentials
+          eyebrow="Federal & government"
+          lead={`Certified crews and active federal registrations behind every ${lowerTitle(capability.title)} engagement.`}
+        />
+      ) : null}
 
       {/* 6. Answers */}
       <FaqBand

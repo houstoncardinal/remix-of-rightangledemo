@@ -49,7 +49,10 @@ export const COMPANY = "Right Angle Solutions, Inc.®";
 /** Jobber client hub — "Request Service" everywhere on the site. */
 export const SERVICE_REQUEST_URL =
   "https://clienthub.getjobber.com/hubs/8d2bd3bf-6d2b-4907-80a4-3cd808e2abe4/public/requests/61272/new?source=social_media";
-export const CAREERS_URL = "https://www.indeed.com/cmp/Right-Angle-Solutions,-Inc";
+/** The careers page on this site (job listings are managed in /admin › Careers). */
+export const CAREERS_PATH = "/careers";
+/** RAS on Indeed — offered on the careers page as an additional place to apply. */
+export const INDEED_URL = "https://www.indeed.com/cmp/Right-Angle-Solutions,-Inc";
 /** Opens the Google Business Profile "write a review" window (star rating + review). */
 export const REVIEW_URL =
   "https://search.google.com/local/writereview?placeid=ChIJ9a3gOFS13IARXyylxK5QrWQ";
@@ -111,6 +114,8 @@ export type SitePath =
   | "/divisions"
   | "/capabilities"
   | "/contact"
+  | "/careers"
+  | "/blog"
   | "/privacy-policy"
   | "/terms-conditions"
   | "/accessibility"
@@ -1197,6 +1202,18 @@ export const searchItems: { title: string; description: string; path: SitePath }
     title: "Contact",
     description: "Corporate office, field offices, 24-hour emergency service, and careers.",
     path: "/contact",
+  },
+  {
+    title: "Careers",
+    description:
+      "Open positions, jobs and hiring at Right Angle Solutions—apply online or join our talent network.",
+    path: "/careers",
+  },
+  {
+    title: "Blog — RAS Insights",
+    description:
+      "Articles on emergency response, federal facilities, water and wastewater infrastructure, safety and facility operations.",
+    path: "/blog",
   },
   {
     title: "Privacy Policy",

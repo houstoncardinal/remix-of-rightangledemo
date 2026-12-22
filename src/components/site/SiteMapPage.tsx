@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-import { CAREERS_URL, SERVICE_REQUEST_URL, divisions, type SitePath } from "@/data/site";
+import { INDEED_URL, SERVICE_REQUEST_URL, divisions, type SitePath } from "@/data/site";
 import { coreCapabilities } from "@/data/company";
 import { imageCredits } from "@/data/credits";
 import { markets } from "@/data/markets";
@@ -14,6 +14,8 @@ const groups: { title: string; links: { label: string; to: SitePath }[] }[] = [
       { label: "Home", to: "/" },
       { label: "Who we are", to: "/about-us" },
       { label: "Why choose us", to: "/why-choose-us" },
+      { label: "Careers", to: "/careers" },
+      { label: "Blog (RAS Insights)", to: "/blog" },
       { label: "Contact", to: "/contact" },
     ],
   },
@@ -96,12 +98,12 @@ export function SiteMapPage() {
             Request service <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
           <a
-            href={CAREERS_URL}
+            href={INDEED_URL}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 hover:text-brand"
           >
-            Careers <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            RAS on Indeed <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
         </div>
         {imageCredits.length ? (

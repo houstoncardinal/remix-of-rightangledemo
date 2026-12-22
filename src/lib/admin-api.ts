@@ -1,10 +1,7 @@
 /**
  * Server functions behind /admin, the contact form and site analytics.
  *
- * Records are stored in a Netlify Blobs store ("ras-admin"), which needs no
- * database: it is emulated by the Netlify Vite plugin during `npm run dev` and
- * provided by Netlify in production. Where Blobs is unavailable (e.g. other
- * preview hosts) it falls back to process memory and the dashboard says so.
+ * Records are stored through ./store (Netlify Blobs, memory fallback).
  *
  * Server-only modules are imported dynamically inside handlers so nothing
  * server-side reaches the browser bundle.
@@ -13,8 +10,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import {
-  EVENTS,
+  SUBMISSION_TAGS,
+  TRACKED,
+  bump,
+  MAX_REQUESTS_PER_DAY,
   TICKET_CATEGORIES,
+  submissionRef,
+  tagsFor,
   defaultSettings,
   MAX_CONTACTS_PER_DAY,
   emptyDay,
@@ -26,61 +28,14 @@ import {
   type SiteSettings,
   type StorageMode,
   type Submission,
+  type SubmissionContext,
   type Ticket,
 } from "@/data/admin";
 import { demoDay, demoSubmissions, demoTickets, isDemoId } from "@/data/demo";
+import { cleanLine, cleanText, guardSubmission, visibleError } from "./form-security";
+import { all, kv, sha } from "./store";
 
 /* ------------------------------------------------------------ Storage -- */
-
-type KV = {
-  mode: StorageMode;
-  get: <T>(key: string) => Promise<T | null>;
-  set: (key: string, value: unknown) => Promise<void>;
-  remove: (key: string) => Promise<void>;
-  keys: (prefix: string) => Promise<string[]>;
-};
-
-const memory = new Map<string, string>();
-const memoryKV: KV = {
-  mode: "memory",
-  get: async <T>(key: string) => {
-    const raw = memory.get(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  },
-  set: async (key, value) => void memory.set(key, JSON.stringify(value)),
-  remove: async (key) => void memory.delete(key),
-  keys: async (prefix) => [...memory.keys()].filter((key) => key.startsWith(prefix)),
-};
-
-let kvPromise: Promise<KV> | undefined;
-
-function kv(): Promise<KV> {
-  kvPromise ??= (async () => {
-    try {
-      const { getStore } = await import("@netlify/blobs");
-      const store = getStore({ name: "ras-admin", consistency: "strong" });
-      await store.get("settings"); // probe: falls back cleanly when Blobs is missing
-      return {
-        mode: "netlify-blobs",
-        get: async <T>(key: string) => ((await store.get(key, { type: "json" })) as T) ?? null,
-        set: async (key, value) => void (await store.setJSON(key, value)),
-        remove: async (key) => void (await store.delete(key)),
-        keys: async (prefix) => (await store.list({ prefix })).blobs.map((blob) => blob.key),
-      } satisfies KV;
-    } catch (error) {
-      console.warn("[admin] Netlify Blobs unavailable — using in-memory storage.", error);
-      return memoryKV;
-    }
-  })();
-  return kvPromise;
-}
-
-async function all<T>(prefix: string): Promise<T[]> {
-  const store = await kv();
-  const keys = await store.keys(prefix);
-  const items = await Promise.all(keys.map((key) => store.get<T>(key)));
-  return items.filter((item): item is Awaited<T> & T => item !== null);
-}
 
 async function readSettings(): Promise<SiteSettings> {
   const stored = await (await kv()).get<Partial<SiteSettings>>("settings");
@@ -285,6 +240,42 @@ export const deleteTicket = createServerFn({ method: "POST" })
 
 /* ---------------------------------------------------- Website contact -- */
 
+/** What a sender last sent, to recognise returning contacts and double sends. */
+type Sender = { count: number; lastAt: string; digest: string; number: number };
+
+/** Sends of the same message within this window are treated as one. */
+const DUPLICATE_WINDOW_MS = 10 * 60_000;
+
+/**
+ * Device and city-level location of a request (never the IP). Takes a header
+ * reader so it stays a plain function: handlers pass getRequestHeader, which
+ * they import themselves (server-only modules must stay inside handlers).
+ */
+export function describeRequest(header: (name: string) => string | undefined) {
+  const ua = header("user-agent") ?? "";
+  const geo = geoOf(header);
+  return {
+    device: deviceOf(ua),
+    browser: browserOf(ua),
+    os: osOf(ua),
+    city: geo.city,
+    region: geo.region,
+    country: geo.country === "Unknown" ? "" : geo.country,
+  };
+}
+
+/** The current request's details, for use inside a server-function handler. */
+const currentRequest = async () => {
+  try {
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    return describeRequest((name) => getRequestHeader(name) ?? undefined);
+  } catch {
+    return {};
+  }
+};
+
+const links = (value: string) => (value.match(/https?:\/\/|www\./gi) ?? []).length;
+
 export const submitContactForm = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -294,30 +285,130 @@ export const submitContactForm = createServerFn({ method: "POST" })
       phone: z.string().trim().max(60).default(""),
       business: z.string().trim().max(200).default(""),
       location: z.string().trim().max(200).default(""),
-      interest: z.string().trim().max(200).default(""),
+      interest: z.string().trim().max(400).default(""),
       timeline: z.string().trim().max(60).default(""),
       message: z.string().trim().max(8000).default(""),
       page: z.string().max(300).default("/contact"),
       /** Honeypot: real visitors never fill it in. */
       website: z.string().max(300).default(""),
+      /** How the visitor got here (collected in the browser, no cookies). */
+      context: z
+        .object({
+          source: z.string().max(120).optional(),
+          campaign: z.string().max(120).optional(),
+          landing: z.string().max(200).optional(),
+          pages: z.number().int().min(0).max(1000).optional(),
+          seconds: z.number().int().min(0).max(86_400).optional(),
+          language: z.string().max(20).optional(),
+          viewport: z.string().max(20).optional(),
+        })
+        .optional(),
     }),
   )
   .handler(async ({ data }) => {
-    const { website, page, ...fields } = data;
+    const { website, page, context = {}, ...raw } = data;
+    const store = await kv();
+
+    const { getRequestHeader, getRequestIP } = await import("@tanstack/react-start/server");
+    const blocked = await guardSubmission({
+      store,
+      header: (name) => getRequestHeader(name) ?? undefined,
+      ip: getRequestIP({ xForwardedFor: true }) ?? "",
+      form: "contact",
+      limit: 8,
+    });
+    if (blocked) throw visibleError(blocked);
+
+    // Invisible and control characters removed from every field.
+    const fields = {
+      ...raw,
+      firstName: cleanLine(raw.firstName, 100),
+      lastName: cleanLine(raw.lastName, 100),
+      email: cleanLine(raw.email, 200).toLowerCase(),
+      phone: cleanLine(raw.phone, 60),
+      business: cleanLine(raw.business, 200),
+      location: cleanLine(raw.location, 200),
+      interest: cleanLine(raw.interest, 400),
+      timeline: cleanLine(raw.timeline, 60),
+      message: cleanText(raw.message, 8000),
+    };
+    // Every field is required (checked again here—the browser can't be trusted).
+    const phoneDigits = fields.phone.replace(/\D/g, "").length;
+    if (
+      !fields.firstName ||
+      !fields.lastName ||
+      !fields.business ||
+      fields.location.length < 2 ||
+      !fields.interest ||
+      !fields.timeline ||
+      fields.message.length < 20 ||
+      phoneDigits < (fields.phone.startsWith("+") ? 8 : 10)
+    )
+      throw visibleError("Please complete every field so we can understand your request.");
+
+    // Spam is kept (marked, never shown as new) so nothing real is ever lost.
+    const spamReason = website
+      ? "A hidden field only bots fill in was completed"
+      : context.seconds !== undefined && context.seconds < 3
+        ? "Sent within 3 seconds of opening the form"
+        : links(`${fields.message} ${fields.business}`) > 2
+          ? "Message contains several links"
+          : "";
+    const spam = spamReason.length > 0;
+
+    const senderKey = `senders/${await sha(fields.email.toLowerCase())}`;
+    const sender = await store.get<Sender>(senderKey);
+    const digest = await sha(JSON.stringify([fields.interest, fields.timeline, fields.message]));
+
+    // A double tap or a resend of the same message: answer with the original reference.
+    if (
+      sender &&
+      sender.digest === digest &&
+      Date.now() - Date.parse(sender.lastAt) < DUPLICATE_WINDOW_MS
+    ) {
+      return { ok: true, reference: submissionRef(sender.number), notify: false };
+    }
+
+    const number = ((await store.get<number>("submissions-counter")) ?? 1000) + 1;
+    await store.set("submissions-counter", number);
+    const createdAt = new Date().toISOString();
+
     const submission: Submission = {
       id: uid(),
-      createdAt: new Date().toISOString(),
+      number,
+      createdAt,
       form: "contact",
       fields,
       status: "new",
       read: false,
-      spam: website.length > 0,
+      spam,
+      ...(spam ? { spamReason } : {}),
       notes: "",
       page,
+      tags: tagsFor(fields, (sender?.count ?? 0) > 0),
+      // Empty and missing details are left out rather than stored blank.
+      context: Object.fromEntries(
+        Object.entries({ ...context, ...(await currentRequest()) }).filter(
+          ([, value]) => value !== undefined && value !== "",
+        ),
+      ) as SubmissionContext,
     };
-    await (await kv()).set(`submissions/${submission.id}`, submission);
-    if (!submission.spam) await recordEvent("form_submit");
-    return { ok: true };
+    await store.set(`submissions/${submission.id}`, submission);
+    if (!spam) {
+      await store.set(senderKey, {
+        count: (sender?.count ?? 0) + 1,
+        lastAt: createdAt,
+        digest,
+        number,
+      } satisfies Sender);
+      await recordEvent("form_submit");
+    }
+    return {
+      ok: true,
+      reference: submissionRef(number),
+      tags: (submission.tags ?? []).map((tag) => SUBMISSION_TAGS[tag]),
+      notify: !spam,
+    };
   });
 
 /* ----------------------------------------------------------- Analytics -- */
@@ -393,7 +484,7 @@ async function updateDay(mutate: (day: DayStats) => void) {
   await store.set(key, day);
 }
 
-async function recordEvent(name: string, contact?: ContactClick) {
+export async function recordEvent(name: string, contact?: ContactClick) {
   await updateDay((day) => {
     day.events[name] = (day.events[name] ?? 0) + 1;
     if (contact) day.contacts = [contact, ...(day.contacts ?? [])].slice(0, MAX_CONTACTS_PER_DAY);
@@ -409,7 +500,7 @@ async function visitorId(ip: string, ua: string, date: string) {
 }
 
 const detailSchema = z.object({
-  kind: z.enum(["call", "email", "map"]),
+  kind: z.enum(["call", "email", "map", "request"]),
   target: z.string().max(120),
   line: z.string().max(120),
   title: z.string().max(160).default(""),
@@ -437,15 +528,38 @@ async function salt() {
   return value;
 }
 
+/** Events the browser may report (conversions recorded on the server are excluded). */
+const CLIENT_EVENTS = new Set<string>(
+  Object.keys(TRACKED).filter((name) => name !== "form_submit" && name !== "job_apply"),
+);
+
+/** "Anaheim, CA" / "London, GB" — city-level only. */
+const placeOf = (geo: Geo) =>
+  geo.city
+    ? `${geo.city}${geo.region ? `, ${geo.region}` : ""}${geo.country !== "US" && geo.country !== "Unknown" ? `, ${geo.country}` : ""}`
+    : "";
+
+const cleanValue = (value: string, max = 80) => value.replace(/\s+/g, " ").trim().slice(0, max);
+
 export const track = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      kind: z.enum(["view", "event"]),
+      kind: z.enum(["view", "event", "engage"]),
       path: z.string().max(300),
       referrer: z.string().max(500).default(""),
       source: z.string().max(100).default(""),
       event: z.string().max(40).optional(),
       detail: detailSchema.optional(),
+      /** First page of a visit. */
+      entry: z.boolean().optional(),
+      campaign: z.string().max(120).optional(),
+      /** A search query, file name or outbound host (depends on the event). */
+      value: z.string().max(200).optional(),
+      /** Engagement: seconds on the page and how far down it they got (0–100). */
+      seconds: z.number().int().min(0).max(86_400).optional(),
+      scroll: z.number().int().min(0).max(100).optional(),
+      /** Engagement: the visit ended on this page. */
+      exit: z.boolean().optional(),
     }),
   )
   .handler(async ({ data }) => {
@@ -463,15 +577,33 @@ export const track = createServerFn({ method: "POST" })
       const geo = geoOf((name) => getRequestHeader(name) ?? undefined);
       const date = pacificDate();
 
+      if (data.kind === "engage") {
+        // Time is capped at 30 minutes so a forgotten tab doesn't skew averages.
+        const seconds = Math.min(data.seconds ?? 0, 1800);
+        const scroll = data.scroll ?? 0;
+        await updateDay((day) => {
+          const engagement = (day.engagement ??= {});
+          const row = (engagement[path] ??= { n: 0, seconds: 0, scroll: 0 });
+          row.n += 1;
+          row.seconds += seconds;
+          row.scroll += scroll;
+          const depth = (day.depth ??= [0, 0, 0, 0]);
+          depth[Math.min(3, Math.floor(scroll / 25))]! += 1;
+          if (data.exit) bump((day.exits ??= {}), path);
+        });
+        return { ok: true };
+      }
+
       if (data.kind === "event") {
-        if (!data.event || !(data.event in EVENTS) || data.event === "form_submit")
-          return { ok: true };
+        if (!data.event || !CLIENT_EVENTS.has(data.event)) return { ok: true };
+        const event = data.event;
+        const value = cleanValue(data.value ?? "");
         const detail = data.detail;
-        const contact: ContactClick | undefined = detail
+        const click: ContactClick | undefined = detail
           ? {
               t: new Date().toISOString(),
               kind: detail.kind,
-              event: data.event,
+              event,
               target: detail.target,
               line: detail.line,
               path,
@@ -498,7 +630,18 @@ export const track = createServerFn({ method: "POST" })
               visitor: await visitorId(ip, ua, date),
             }
           : undefined;
-        await recordEvent(data.event, contact);
+        await updateDay((day) => {
+          bump(day.events, event);
+          if (click?.kind === "request")
+            day.requests = [click, ...(day.requests ?? [])].slice(0, MAX_REQUESTS_PER_DAY);
+          else if (click)
+            day.contacts = [click, ...(day.contacts ?? [])].slice(0, MAX_CONTACTS_PER_DAY);
+          if (!value) return;
+          if (event === "search") bump((day.searches ??= {}), value.toLowerCase());
+          else if (event === "download") bump((day.downloads ??= {}), value);
+          else if (event === "outbound") bump((day.outbound ??= {}), value.toLowerCase());
+          else if (event === "not_found") bump((day.missing ??= {}), value);
+        });
         return { ok: true };
       }
 
@@ -516,22 +659,30 @@ export const track = createServerFn({ method: "POST" })
         }
       }
       const device = deviceOf(ua);
+      const place = placeOf(geo);
 
       await updateDay((day) => {
         day.views += 1;
         if (!day.visitors.includes(visitor)) day.visitors.push(visitor);
-        day.pages[path] = (day.pages[path] ?? 0) + 1;
-        day.referrers[referrer] = (day.referrers[referrer] ?? 0) + 1;
-        day.devices[device] = (day.devices[device] ?? 0) + 1;
-        const browser = browserOf(ua);
-        day.browsers[browser] = (day.browsers[browser] ?? 0) + 1;
-        day.countries[country] = (day.countries[country] ?? 0) + 1;
+        bump(day.pages, path);
+        // The referrer only means something on the first page of a visit.
+        if (data.entry) {
+          day.sessions = (day.sessions ?? 0) + 1;
+          bump((day.entries ??= {}), path);
+          bump(day.referrers, referrer);
+          if (data.campaign) bump((day.campaigns ??= {}), cleanValue(data.campaign, 60));
+        }
+        bump(day.devices, device);
+        bump(day.browsers, browserOf(ua));
+        bump(day.countries, country);
+        if (geo.region) bump((day.regions ??= {}), `${country}-${geo.region}`);
+        if (place) bump((day.cities ??= {}), place);
         const hour = pacificHour();
         day.hours[hour] = (day.hours[hour] ?? 0) + 1;
-        day.recent = [{ t: new Date().toISOString(), path, device, country }, ...day.recent].slice(
-          0,
-          60,
-        );
+        day.recent = [
+          { t: new Date().toISOString(), path, device, country, ...(place ? { place } : {}) },
+          ...day.recent,
+        ].slice(0, 60);
       });
     } catch (error) {
       console.warn("[analytics] track failed", error);
@@ -540,6 +691,22 @@ export const track = createServerFn({ method: "POST" })
   });
 
 export type DaySummary = Omit<DayStats, "visitors"> & { visitorCount: number };
+
+function mergeEngagement(
+  a: NonNullable<DayStats["engagement"]>,
+  b: NonNullable<DayStats["engagement"]>,
+) {
+  const out = { ...a };
+  for (const [path, row] of Object.entries(b)) {
+    const current = out[path] ?? { n: 0, seconds: 0, scroll: 0 };
+    out[path] = {
+      n: current.n + row.n,
+      seconds: current.seconds + row.seconds,
+      scroll: current.scroll + row.scroll,
+    };
+  }
+  return out;
+}
 
 export const getAnalytics = createServerFn({ method: "GET" })
   .validator(z.object({ days: z.number().int().min(1).max(365) }))
@@ -576,6 +743,21 @@ export const getAnalytics = createServerFn({ method: "GET" })
         contacts: [...(rest.contacts ?? []), ...(sample.day.contacts ?? [])].sort((a, b) =>
           b.t.localeCompare(a.t),
         ),
+        requests: [...(rest.requests ?? []), ...(sample.day.requests ?? [])].sort((a, b) =>
+          b.t.localeCompare(a.t),
+        ),
+        sessions: (rest.sessions ?? 0) + (sample.day.sessions ?? 0),
+        entries: add(rest.entries ?? {}, sample.day.entries ?? {}),
+        exits: add(rest.exits ?? {}, sample.day.exits ?? {}),
+        regions: add(rest.regions ?? {}, sample.day.regions ?? {}),
+        cities: add(rest.cities ?? {}, sample.day.cities ?? {}),
+        campaigns: add(rest.campaigns ?? {}, sample.day.campaigns ?? {}),
+        searches: add(rest.searches ?? {}, sample.day.searches ?? {}),
+        downloads: add(rest.downloads ?? {}, sample.day.downloads ?? {}),
+        outbound: add(rest.outbound ?? {}, sample.day.outbound ?? {}),
+        missing: rest.missing ?? {},
+        engagement: mergeEngagement(rest.engagement ?? {}, sample.day.engagement ?? {}),
+        depth: [0, 1, 2, 3].map((i) => (rest.depth?.[i] ?? 0) + (sample.day.depth?.[i] ?? 0)),
         hours: rest.hours.map((value, hour) => value + (sample.day.hours[hour] ?? 0)),
         recent: [...rest.recent, ...sample.day.recent]
           .sort((a, b) => b.t.localeCompare(a.t))

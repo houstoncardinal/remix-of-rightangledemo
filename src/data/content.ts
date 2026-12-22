@@ -63,22 +63,23 @@ export const about = {
   },
 };
 
+/** The four RAS values — headlines and descriptions kept to matching lengths so they align. */
 export const values = [
   {
     title: "Serve with Consistency",
-    text: "Dependable, high-quality work every time—done right the first time. And if we ever fall short, we make it right and stand behind our work. Consistency builds trust, and there is no substitute for quality.",
+    text: "Dependable, high-quality work done right the first time, every time. If we ever fall short, we make it right and stand behind our work.",
   },
   {
     title: "Act with Integrity",
-    text: "Honesty and transparency in everything we do, including fair, accurate pricing. We may not always be the lowest cost, but we always deliver exceptional value and a “no surprises” experience.",
+    text: "Honesty and transparency in everything we do, with fair, accurate pricing. Exceptional value and a “no surprises” experience on every job.",
   },
   {
-    title: "Deliver with Assurance of Safety",
-    text: "The safety of our team, our partners, and the public is paramount. Through training, communication, and reinforcement, we reduce risk in everything we do—because our goal is for everyone to go home healthy and safe.",
+    title: "Deliver with Safety",
+    text: "The safety of our team, our partners, and the public comes first. Training and reinforcement reduce risk so everyone goes home healthy.",
   },
   {
-    title: "Cultivate Lasting Relationships",
-    text: "People make everything possible. We take the time to understand you, your goals, and your organization—then work toward them together. We build partnerships that last across careers, not just projects.",
+    title: "Cultivate Partnerships",
+    text: "We take the time to understand you, your goals, and your organization, then work toward them together in partnerships built to last.",
   },
 ];
 
@@ -441,191 +442,358 @@ export type LegalDocument = {
 
 const legalContact: LegalBlock[] = [
   { type: "p", text: "Right Angle Solutions, Inc.®" },
-  { type: "p", text: "6315 Pedley Road" },
-  {
-    type: "p",
-    text: "Jurupa Valley, CA 92509",
-    href: "https://www.google.com/maps/place/6315+Pedley+Road++Jurupa+Valley%2C+CA+92509",
-  },
-  { type: "p", text: `Email: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
+  { type: "p", text: HEADQUARTERS_LINES[0] },
+  { type: "p", text: HEADQUARTERS_LINES[1], href: MAP_URL },
+  { type: "p", text: `Email: ${INFO_EMAIL}`, href: `mailto:${INFO_EMAIL}` },
   { type: "p", text: `Phone: ${OFFICE_PHONE}`, href: OFFICE_TEL },
+  { type: "p", text: `Toll-free: ${EMERGENCY_PHONE}`, href: EMERGENCY_TEL },
 ];
 
+/**
+ * Written to match what this website actually does (see src/lib/analytics.ts,
+ * admin-api.ts, careers-api.ts, form-security.ts and upload-security.ts).
+ * Update it whenever data collection, storage or service providers change —
+ * for example, when the Supabase database is connected.
+ */
 export const privacyPolicy: LegalDocument = {
   eyebrow: "Right Angle Solutions, Inc.®",
   title: "Privacy Policy",
-  effectiveDate: "May 21, 2025",
+  effectiveDate: "December 22, 2026",
   sections: [
     {
-      title: "Who we are",
+      title: "Privacy at a glance",
       blocks: [
         {
           type: "p",
-          text: "Right Angle Solutions, Inc.® (“we,” “us,” or “our”) respects your privacy and is committed to protecting it through this Privacy Policy. This Policy explains how we collect, use, disclose, and safeguard your information when you visit our website [https://www.rightanglesolutions.com] (the “Site”).",
-        },
-        {
-          type: "p",
-          text: "By using the Site, you agree to the practices described in this Privacy Policy. If you do not agree, please do not use the Site.",
-        },
-      ],
-    },
-    {
-      title: "1. Information We Collect",
-      blocks: [
-        { type: "p", text: "We may collect the following types of information:" },
-        { type: "h", text: "a. Personal Information" },
-        { type: "p", text: "Information you voluntarily provide to us when you:" },
-        {
-          type: "ul",
-          items: [
-            "Fill out a contact form",
-            "Subscribe to a newsletter",
-            "Request information or support",
-          ],
-        },
-        { type: "p", text: "This may include:" },
-        {
-          type: "ul",
-          items: [
-            "Name",
-            "Email address",
-            "Phone number",
-            "Company name",
-            "Any other information you provide",
-          ],
-        },
-        { type: "h", text: "b. Non-Personal Information" },
-        {
-          type: "p",
-          text: "We may automatically collect certain information when you visit our Site, including:",
+          text: "Right Angle Solutions, Inc.® (“RAS,” “we,” “us,” or “our”) respects your privacy. This Privacy Policy explains what information we collect through www.rightanglesolutionsinc.com and its related pages, forms and services (the “Site”), why we collect it, how we protect it, and the choices and rights you have.",
         },
         {
           type: "ul",
           items: [
-            "IP address",
-            "Browser type and version",
-            "Device type",
-            "Pages visited and time spent",
-            "Referring website addresses",
-          ],
-        },
-        {
-          type: "p",
-          text: "This information is used for analytics and to improve user experience.",
-        },
-      ],
-    },
-    {
-      title: "2. How We Use Your Information",
-      blocks: [
-        { type: "p", text: "We use the information we collect for the following purposes:" },
-        {
-          type: "ul",
-          items: [
-            "To respond to your inquiries and provide customer service",
-            "To send you newsletters, updates, or marketing communications (if opted in)",
-            "To improve the functionality and performance of our Site",
-            "To comply with legal obligations",
+            "We never sell your personal information, and we never share it for cross-context behavioral (targeted) advertising.",
+            "We collect information to respond to you, to deliver and schedule services, to consider job applicants, to keep the Site secure, and to give visitors and clients a better, more relevant experience.",
+            "Our Site analytics are first-party and cookie-free: no advertising cookies, no third-party tracking pixels, and no cross-site profiles. If your browser sends a Do Not Track or Global Privacy Control signal, we turn analytics off.",
+            "Everything you upload is security-scanned, and access to submissions is limited to RAS personnel who need it.",
+            "You can ask to access, correct or delete your information at any time by contacting us.",
           ],
         },
       ],
     },
     {
-      title: "3. Sharing of Information",
+      title: "1. Scope of this policy",
       blocks: [
         {
           type: "p",
-          text: "We do not sell, rent, or trade your personal information. We may share your information with:",
+          text: "This Policy applies to personal information we collect through the Site, including the contact form, the Request Service form, the careers pages and job applications, and your interactions with the Site. It does not apply to information collected offline or through other channels except where we say so, to information about our employees in their capacity as employees, or to third-party websites and services that we link to.",
+        },
+        {
+          type: "p",
+          text: "By using the Site or submitting a form, you acknowledge that you have read this Policy. If you do not agree with it, please do not use the Site or submit information through it.",
+        },
+      ],
+    },
+    {
+      title: "2. Information we collect",
+      blocks: [
+        { type: "h", text: "a. Information you give us" },
+        {
+          type: "ul",
+          items: [
+            "Contact form: your first and last name, work email, phone number, company or organization, project location, the services you are interested in, your timeline, and the project details you choose to share.",
+            "Service requests: the contact, property and work details you enter in our Request Service form, which is provided and processed by our scheduling provider, Jobber (see Section 5).",
+            "Job applications and our talent network: your name, email, phone number, city and state, years of experience, licenses and certifications, availability to start, whether you are authorized to work in the United States, an optional LinkedIn or portfolio link, your message, your resume (and anything it contains, such as work history and education), and the position you applied for.",
+            "Communications: information you provide when you email, call or text us, or when you correspond with our team.",
+          ],
+        },
+        {
+          type: "p",
+          text: "Please do not include sensitive information that we have not asked for—such as Social Security, driver’s license or financial account numbers, health information, or protected characteristics—in forms, messages or resumes.",
+        },
+        { type: "h", text: "b. Information collected automatically" },
+        {
+          type: "p",
+          text: "When you visit the Site, our first-party analytics record how the Site is used so we can improve it. This includes:",
         },
         {
           type: "ul",
           items: [
-            "Trusted service providers who assist with business operations (e.g., email platforms, analytics services)",
-            "Legal authorities if required by law or to protect our rights and safety",
+            "Pages viewed, the time spent on each page, how far down the page you scrolled, and the page where your visit started and ended.",
+            "How you arrived: the referring website or search engine and any campaign tags in the link.",
+            "Interactions: clicks on phone numbers, email addresses, directions and the Request Service button (including where on the page they were clicked), searches on the Site, file downloads, links to other sites, accessibility settings used, and pages that could not be found.",
+            "Device information: device type, browser, operating system, screen size and language.",
+            "Approximate location (city, state or region, and country), derived by our hosting provider from your IP address.",
+          ],
+        },
+        {
+          type: "p",
+          text: "Your IP address is used momentarily to derive approximate location, to protect our forms from abuse, and to count unique visitors. For visitor counts we create a one-way, pseudonymous code from your IP address and browser that changes every day, so it cannot identify you or follow you from one day to the next. We do not store your IP address in our analytics. When you submit a form, a summary of that visit (for example, how you found us and how many pages you viewed) is attached to your submission so we can route and understand it.",
+        },
+        { type: "h", text: "c. Information from other sources" },
+        {
+          type: "p",
+          text: "We may receive information about you from job boards such as Indeed when you apply there, from references or recruiters you direct to us, from our service providers, and from publicly available professional profiles you link us to.",
+        },
+      ],
+    },
+    {
+      title: "3. How we use your information",
+      blocks: [
+        {
+          type: "ul",
+          items: [
+            "To respond to your inquiries, route your message to the right team, and follow up by email, phone or text.",
+            "To provide, schedule, quote and perform the services you request, and to manage our client relationships.",
+            "To evaluate job applicants, communicate about open roles and interviews, and make hiring decisions.",
+            "To provide our visitors and clients a better experience and to improve the relevance of our content—for example, understanding which services, markets and locations people are most interested in so we can improve our pages, navigation and communications.",
+            "To operate, maintain and improve the Site, measure its performance, and fix problems.",
+            "To protect the Site, our clients, applicants and RAS—including detecting and preventing spam, fraud, malicious files and abuse.",
+            "To comply with legal, regulatory, contractual and record-keeping obligations, including those that apply to government contractors and employers, and to establish, exercise or defend legal claims.",
+            "For any other purpose we describe to you when we collect the information, or with your consent.",
+          ],
+        },
+        {
+          type: "p",
+          text: "Our content improvements are based on our own first-party data about how the Site is used. We do not build advertising profiles about you or use your information for cross-context behavioral advertising.",
+        },
+      ],
+    },
+    {
+      title: "4. Cookies and browser storage",
+      blocks: [
+        {
+          type: "p",
+          text: "Our Site does not set cookies on visitors’ devices. We do not use advertising cookies, third-party analytics cookies or tracking pixels. We use limited browser storage that stays on your device:",
+        },
+        {
+          type: "ul",
+          items: [
+            "Form drafts: if you start a form and leave the page, what you typed is kept in your browser tab’s session storage so you don’t lose it. It is never sent to us until you submit, and it is cleared when you submit, choose “Start over,” close the tab, or after 24 hours.",
+            "Accessibility preferences: settings you choose in our accessibility panel (such as text size or contrast) are saved in your browser’s local storage so they apply on every page.",
+            "Site notices: if you dismiss an announcement, that choice is remembered for your current browsing session.",
+          ],
+        },
+        {
+          type: "p",
+          text: "Third-party services that appear on the Site—such as the Jobber Request Service form and the Google Fonts service that delivers our typefaces—may receive your IP address and browser information, and Jobber may use its own cookies or similar technologies to operate its form, under their own privacy policies. You can block or delete cookies and site data in your browser settings; parts of third-party services may not work without them.",
+        },
+        {
+          type: "p",
+          text: "Do Not Track and Global Privacy Control: when your browser sends either signal, our Site analytics are turned off for your visit. Because we do not sell or share personal information, there is nothing further to opt out of, but we honor these signals as a valid opt-out request wherever the law recognizes them.",
+        },
+      ],
+    },
+    {
+      title: "5. How we disclose information",
+      blocks: [
+        {
+          type: "p",
+          text: "We disclose personal information only as described below, and only as needed for the purposes in this Policy:",
+        },
+        {
+          type: "ul",
+          items: [
+            "Service providers that host and operate the Site and process information on our behalf under contracts that limit their use of it, including our website hosting, storage and form-delivery provider (Netlify), our service-request and scheduling provider (Jobber), our font-delivery provider (Google Fonts), email and communication providers, and IT and security providers. To check uploaded files against known malware, we may send a file’s one-way digital fingerprint (never the file itself) to a malware-reputation service.",
+            "Within RAS, to the personnel and teams who need the information to respond to you, deliver services or make hiring decisions.",
+            "Professional advisors, such as attorneys, accountants and auditors, under duties of confidentiality.",
+            "Government authorities, courts or other parties when required by law, regulation, subpoena or legal process, including obligations that apply to federal contractors, or when we believe disclosure is necessary to protect the rights, property or safety of RAS, our clients, our personnel or others.",
+            "A buyer, successor or other party in connection with a merger, acquisition, financing, reorganization or sale of all or part of our business, subject to this Policy’s protections.",
+            "Anyone else with your direction or consent.",
           ],
         },
       ],
     },
     {
-      title: "4. Cookies and Tracking Technologies",
+      title: "6. We never sell your information",
       blocks: [
         {
           type: "p",
-          text: "We use cookies and similar technologies to enhance your experience on our Site. Cookies may be used to:",
+          text: "RAS does not sell, rent, trade or license personal information to anyone, and we do not share personal information with third parties for cross-context behavioral advertising. We have not sold or shared personal information in the preceding 12 months, including the personal information of anyone under 16. We do not provide personal information to data brokers or advertising networks, and we do not disclose personal information to third parties for their own direct-marketing purposes.",
+        },
+      ],
+    },
+    {
+      title: "7. Job applicants",
+      blocks: [
+        {
+          type: "p",
+          text: "When you apply for a position or join our talent network, we use your information to evaluate your qualifications, communicate with you about opportunities and interviews, verify information you provide, and comply with employment, equal-opportunity and government-contracting laws. Your question about authorization to work in the United States is used only to confirm employment eligibility as permitted by law, not to infer characteristics about you.",
+        },
+        {
+          type: "p",
+          text: "RAS is an equal opportunity employer. We do not use application information to discriminate on the basis of race, color, religion, sex, sexual orientation, gender identity, national origin, age, disability, protected veteran status or any other characteristic protected by law. We do not ask for protected-characteristic information through the Site; any voluntary self-identification requested later is kept separately from hiring decisions. Any background check or consumer report would occur only later in the process, with separate notice and your written authorization as required by law.",
+        },
+        {
+          type: "p",
+          text: "Resumes and attachments are security-scanned when received, stored with restricted access, and made available only to RAS personnel involved in hiring. We keep applications for the period required by law (see Section 10). You may ask us to withdraw your application at any time.",
+        },
+      ],
+    },
+    {
+      title: "8. Government work and sensitive information",
+      blocks: [
+        {
+          type: "p",
+          text: "Our website forms are not designed for, and must not be used to send, classified information, Controlled Unclassified Information (CUI), Federal Contract Information that requires safeguarding, export-controlled technical data (ITAR or EAR), payment card or bank details, or protected health information. Contracting officers and partners who need to exchange this kind of information should contact our government contracting point of contact so we can arrange an appropriate, secure channel.",
+        },
+      ],
+    },
+    {
+      title: "9. How we protect information",
+      blocks: [
+        {
+          type: "p",
+          text: "We use administrative, technical and physical safeguards designed to protect personal information, including:",
         },
         {
           type: "ul",
           items: [
-            "Remember your preferences",
-            "Understand usage patterns through analytics tools (e.g., Google Analytics)",
+            "Encrypted connections (HTTPS) for every page and form, with HTTP Strict Transport Security and modern browser security headers.",
+            "Multi-layer security scanning of every uploaded file, which rejects macros, scripts, embedded programs, disguised file types and known malware before anything is stored.",
+            "Protection against spam, automated abuse and forms submitted from other websites, using rate limits based on one-way, salted codes rather than raw IP addresses.",
+            "Access to submissions limited to authorized RAS personnel, with files downloaded only for review and never executed or displayed by the Site.",
+            "Service providers that maintain industry-standard security and are bound to protect the information they process for us.",
           ],
         },
         {
           type: "p",
-          text: "You can manage your cookie preferences through your browser settings.",
+          text: "No method of transmission or storage is completely secure, and we cannot guarantee absolute security. If we learn of a security incident that affects your personal information, we will notify you and the appropriate authorities as required by law.",
         },
       ],
     },
     {
-      title: "5. Data Security",
+      title: "10. How long we keep information",
       blocks: [
         {
           type: "p",
-          text: "We implement reasonable security measures to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no internet transmission is completely secure. Use the Site at your own risk.",
-        },
-      ],
-    },
-    {
-      title: "6. Your Choices and Rights",
-      blocks: [
-        {
-          type: "p",
-          text: "Depending on your location, you may have certain rights regarding your personal data, including:",
+          text: "We keep personal information only as long as reasonably necessary for the purposes described in this Policy, and then delete or de-identify it. Our general retention periods are:",
         },
         {
           type: "ul",
           items: [
-            "Accessing the personal information we hold about you",
-            "Requesting corrections or deletion of your information",
-            "Withdrawing consent for communications at any time",
+            "Inquiries and service requests: for the life of the business relationship and up to three years after our last interaction, or longer where a contract, warranty, or legal or regulatory obligation requires.",
+            "Job applications and resumes: for at least four years after receipt, as required of California employers, and as long as needed to meet federal contractor record-keeping obligations; talent-network submissions are kept up to that period unless you ask us to remove them sooner, where the law allows.",
+            "Site analytics: kept as aggregated daily statistics; the daily pseudonymous visitor codes cannot be linked across days.",
+            "Abuse-prevention codes: kept only for the short window needed to enforce form rate limits (generally one hour).",
+            "Information subject to a legal hold or needed to resolve a dispute: until the matter is resolved.",
           ],
         },
-        { type: "p", text: "To exercise your rights, contact us using the information below." },
       ],
     },
     {
-      title: "7. Third-Party Links",
+      title: "11. Your privacy rights and choices",
       blocks: [
         {
           type: "p",
-          text: "Our Site may contain links to third-party websites. We are not responsible for the content or privacy practices of those sites. Please review their privacy policies before providing personal information.",
+          text: "Wherever you live in the United States, you may ask us to:",
+        },
+        {
+          type: "ul",
+          items: [
+            "Tell you what personal information we have about you, how we got it, why we use it and who we disclose it to, and give you a copy of it in a portable format.",
+            "Correct inaccurate personal information.",
+            "Delete personal information we collected from you, subject to legal exceptions (for example, records we must keep as an employer or government contractor).",
+            "Stop contacting you, or withdraw a job application.",
+          ],
+        },
+        {
+          type: "p",
+          text: `To make a request, email ${INFO_EMAIL} with the subject “Privacy Request,” or call us toll-free at ${EMERGENCY_PHONE} or at ${OFFICE_PHONE}. To protect you, we will verify your identity—usually by confirming information you previously gave us—before acting on a request, and we will ask only for what we need to do so. You may use an authorized agent; we may require proof of the agent’s authority and verify your identity directly.`,
+        },
+        {
+          type: "p",
+          text: "We will confirm receipt within 10 business days and respond within 45 days. If we need more time (up to an additional 45 days), we will tell you why. If we deny a request, we will explain why; where your state provides a right to appeal, you may appeal by replying to our decision with the subject “Privacy Appeal,” and we will respond within the time your state’s law requires. We will never discriminate or retaliate against you for exercising your privacy rights.",
         },
       ],
     },
     {
-      title: "8. Children’s Privacy",
+      title: "12. California privacy rights",
       blocks: [
         {
           type: "p",
-          text: "Our Site is not intended for use by children under the age of 13, and we do not knowingly collect personal information from children.",
+          text: "This section supplements this Policy for California residents, including job applicants, as required by the California Consumer Privacy Act, as amended by the California Privacy Rights Act (together, the “CCPA”), to the extent it applies to RAS. In the preceding 12 months we have collected the following categories of personal information, from the sources and for the purposes described in Sections 2 and 3:",
+        },
+        {
+          type: "ul",
+          items: [
+            "Identifiers, such as your name, email address, phone number and IP address (used transiently, as described above).",
+            "Customer records, such as your company, project location and the details of your request.",
+            "Professional or employment-related information, such as work history, experience, licenses and certifications, availability and work authorization.",
+            "Education information that you include in a resume.",
+            "Internet or other electronic network activity, such as pages viewed and interactions with the Site.",
+            "Approximate geolocation (city, region and country), not precise geolocation.",
+            "Inferences limited to the services, markets or roles you appear interested in, used only to respond to you and improve our content.",
+          ],
+        },
+        {
+          type: "p",
+          text: "We disclose these categories for business purposes only to the categories of recipients in Section 5. We do not sell or share (as those terms are defined in the CCPA) any personal information, and we do not use or disclose sensitive personal information for purposes that would give you a right to limit its use under the CCPA. Your California rights include the rights to know, access, correct and delete your personal information, to opt out of sale and sharing (we do neither), to limit the use of sensitive personal information, and to be free from discrimination or retaliation for exercising your rights. Submit requests as described in Section 11.",
+        },
+        {
+          type: "p",
+          text: "California “Shine the Light” law: we do not disclose personal information to third parties for their own direct-marketing purposes.",
         },
       ],
     },
     {
-      title: "9. Changes to This Policy",
+      title: "13. Other state privacy rights",
       blocks: [
         {
           type: "p",
-          text: "We may update this Privacy Policy from time to time. When we do, we will revise the “Effective Date” at the top. Continued use of the Site after changes are posted means you accept the updated Policy.",
+          text: "Residents of states with comprehensive privacy laws—including Colorado, Connecticut, Delaware, Indiana, Iowa, Kentucky, Maryland, Minnesota, Montana, Nebraska, New Hampshire, New Jersey, Oregon, Rhode Island, Tennessee, Texas, Utah and Virginia—may have rights to confirm whether we process their personal data, and to access, correct, delete and obtain a portable copy of it, to opt out of targeted advertising, sale and certain profiling, and to appeal our decision on a request. We do not sell personal data, use it for targeted advertising, or use it for profiling that produces legal or similarly significant effects. Nevada residents: we do not sell covered information. Submit requests and appeals as described in Section 11; we extend these rights to all U.S. visitors.",
         },
       ],
     },
     {
-      title: "10. Contact Us",
+      title: "14. Communications",
       blocks: [
         {
           type: "p",
-          text: "If you have any questions or concerns about this Privacy Policy or your personal data, please contact us:",
+          text: "When you contact us or apply for a job, we may reply by email, phone or text message about your request or application. We do not send marketing emails or marketing text messages unless you have asked to receive them, and you can opt out of any communication by following the instructions in the message, replying “STOP” to a text, or contacting us. Message and data rates may apply to texts. Even if you opt out of marketing, we may still send messages about your request, project or application.",
+        },
+      ],
+    },
+    {
+      title: "15. Children’s privacy",
+      blocks: [
+        {
+          type: "p",
+          text: "The Site is intended for businesses, public agencies and job seekers. It is not directed to children under 16, and we do not knowingly collect personal information from them. If you believe a child has provided us personal information, please contact us and we will delete it.",
+        },
+      ],
+    },
+    {
+      title: "16. Third-party links and services",
+      blocks: [
+        {
+          type: "p",
+          text: "The Site links to and embeds services operated by others, such as Jobber, Indeed, Google Maps, LinkedIn and review sites. Their collection and use of your information is governed by their own privacy policies, not this one. We encourage you to review them before providing information.",
+        },
+      ],
+    },
+    {
+      title: "17. Where information is processed",
+      blocks: [
+        {
+          type: "p",
+          text: "RAS is based in the United States, and the Site is intended for use in the United States. Information is processed and stored in the United States, where data-protection laws may differ from those in your country. By using the Site from outside the United States, you understand that your information will be transferred to and processed in the United States.",
+        },
+      ],
+    },
+    {
+      title: "18. Changes to this policy",
+      blocks: [
+        {
+          type: "p",
+          text: "We may update this Policy as our Site, services or legal obligations change. When we do, we will post the updated Policy here and revise the effective date. If we make material changes to how we use personal information, we will provide additional notice—for example, on the Site—before the change takes effect.",
+        },
+      ],
+    },
+    {
+      title: "19. Contact us",
+      blocks: [
+        {
+          type: "p",
+          text: "For questions about this Policy, our privacy practices, or to exercise your rights, contact:",
         },
         ...legalContact,
       ],
@@ -643,7 +811,7 @@ export const termsConditions: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: "Welcome to Right Angle Solutions, Inc.® (“we,” “our,” “us”). These Terms and Conditions (“Terms”) govern your use of our website located at [https://www.rightanglesolutions.com] (the “Site”) and any related services provided by Right Angle Solutions.",
+          text: "Welcome to Right Angle Solutions, Inc.® (“we,” “our,” “us”). These Terms and Conditions (“Terms”) govern your use of our website located at www.rightanglesolutionsinc.com (the “Site”) and any related services provided by Right Angle Solutions.",
         },
         {
           type: "p",

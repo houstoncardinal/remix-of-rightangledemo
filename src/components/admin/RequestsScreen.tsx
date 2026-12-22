@@ -1,11 +1,14 @@
-import { Download, Inbox, Mail, Phone, Search, ShieldAlert, Trash2, X } from "lucide-react";
+import { Download, Inbox, Mail, Phone, Search, ShieldAlert, Siren, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import {
   SUBMISSION_STATUSES,
+  SUBMISSION_TAGS,
   csvEscape,
+  submissionRef,
   type Submission,
   type SubmissionStatus,
+  type SubmissionTag,
 } from "@/data/admin";
 import { cn } from "@/lib/utils";
 import {
@@ -33,7 +36,50 @@ const statusLabel = (status: SubmissionStatus) =>
   SUBMISSION_STATUSES.find((s) => s.id === status)?.label ?? status;
 const fullName = (item: Submission) => `${item.fields.firstName} ${item.fields.lastName}`.trim();
 
-type View = "all" | SubmissionStatus | "spam";
+const tagTone: Record<SubmissionTag, PillTone> = {
+  emergency: "red",
+  partner: "green",
+  government: "brand",
+  repeat: "slate",
+};
+
+const reference = (item: Submission) => (item.number ? submissionRef(item.number) : "");
+
+/** "Riverside, CA" / "Riverside, CA, US" from the stored visit details. */
+const placeOf = (item: Submission) => {
+  const c = item.context;
+  if (!c) return "";
+  return [c.city, c.region, c.country && c.country !== "US" ? c.country : ""]
+    .filter(Boolean)
+    .join(", ");
+};
+
+/** "Desktop · Chrome · Windows" */
+const deviceLine = (item: Submission) =>
+  [item.context?.device, item.context?.browser, item.context?.os].filter(Boolean).join(" · ");
+
+const duration = (seconds?: number) =>
+  seconds === undefined
+    ? ""
+    : seconds < 60
+      ? `${seconds} sec`
+      : `${Math.floor(seconds / 60)} min ${seconds % 60 ? `${seconds % 60} sec` : ""}`.trim();
+
+function Tags({ item }: { item: Submission }) {
+  if (!item.tags?.length) return null;
+  return (
+    <span className="flex flex-wrap gap-1">
+      {item.tags.map((tag) => (
+        <Pill key={tag} tone={tagTone[tag]}>
+          {tag === "emergency" ? <Siren className="size-3" aria-hidden="true" /> : null}
+          {SUBMISSION_TAGS[tag]}
+        </Pill>
+      ))}
+    </span>
+  );
+}
+
+type View = "all" | SubmissionStatus | "emergency" | "spam";
 
 export function RequestsScreen() {
   const { data, isLoading } = useAdminData();
@@ -47,8 +93,20 @@ export function RequestsScreen() {
     const q = query.trim().toLowerCase();
     return (data?.submissions ?? []).filter((item) => {
       if (view === "spam" ? !item.spam : item.spam) return false;
-      if (view !== "all" && view !== "spam" && item.status !== view) return false;
-      return !q || Object.values(item.fields).join(" ").toLowerCase().includes(q);
+      if (view === "emergency" && !item.tags?.includes("emergency")) return false;
+      if (view !== "all" && view !== "spam" && view !== "emergency" && item.status !== view)
+        return false;
+      if (!q) return true;
+      const haystack = [
+        ...Object.values(item.fields),
+        reference(item),
+        ...(item.tags ?? []).map((tag) => SUBMISSION_TAGS[tag]),
+        item.page ?? "",
+        item.context?.source ?? "",
+        placeOf(item),
+        item.notes,
+      ];
+      return haystack.join(" ").toLowerCase().includes(q);
     });
   }, [data?.submissions, view, query]);
 
@@ -56,11 +114,16 @@ export function RequestsScreen() {
   const selected = data.submissions.find((item) => item.id === openId);
   const count = (status: SubmissionStatus) =>
     data.submissions.filter((s) => !s.spam && s.status === status).length;
+  const emergencies = data.submissions.filter(
+    (s) => !s.spam && s.status !== "closed" && s.tags?.includes("emergency"),
+  ).length;
 
   const exportCsv = () => {
     const header = [
+      "Reference",
       "Received",
       "Status",
+      "Tags",
       "First name",
       "Last name",
       "Email",
@@ -71,10 +134,19 @@ export function RequestsScreen() {
       "Timeline",
       "Message",
       "Notes",
+      "Sent from page",
+      "Visit source",
+      "Campaign",
+      "Landing page",
+      "Device",
+      "Visitor location",
+      "Time to complete",
     ];
     const lines = rows.map((item) => [
+      reference(item),
       new Date(item.createdAt).toLocaleString(),
       statusLabel(item.status),
+      (item.tags ?? []).map((tag) => SUBMISSION_TAGS[tag]).join("; "),
       item.fields.firstName,
       item.fields.lastName,
       item.fields.email,
@@ -85,12 +157,19 @@ export function RequestsScreen() {
       item.fields.timeline ?? "",
       item.fields.message,
       item.notes,
+      item.page ?? "",
+      item.context?.source ?? "",
+      item.context?.campaign ?? "",
+      item.context?.landing ?? "",
+      deviceLine(item),
+      placeOf(item),
+      duration(item.context?.seconds),
     ]);
     const csv = [header, ...lines].map((line) => line.map(csvEscape).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     Object.assign(document.createElement("a"), {
       href: url,
-      download: `ras-website-requests-${new Date().toISOString().slice(0, 10)}.csv`,
+      download: `ras-form-submissions-${new Date().toISOString().slice(0, 10)}.csv`,
     }).click();
     URL.revokeObjectURL(url);
   };
@@ -98,8 +177,8 @@ export function RequestsScreen() {
   return (
     <div>
       <PageHeader
-        title="Website requests"
-        description="Every message sent through the Contact page. Track each one from new to closed and keep notes for your team."
+        title="Form submissions"
+        description="Every message sent through the website’s Contact form, with a reference number, smart tags and how the visitor found you. Track each one from new to closed and keep notes for your team."
         actions={
           <Button variant="secondary" onClick={exportCsv} disabled={!rows.length}>
             <Download className="size-4" /> Export CSV
@@ -117,6 +196,9 @@ export function RequestsScreen() {
             { value: "new", label: `New (${count("new")})` },
             { value: "in_progress", label: `In progress (${count("in_progress")})` },
             { value: "closed", label: `Closed (${count("closed")})` },
+            ...(emergencies
+              ? [{ value: "emergency" as const, label: `Emergency (${emergencies})` }]
+              : []),
             { value: "spam", label: "Spam" },
           ]}
         />
@@ -124,7 +206,7 @@ export function RequestsScreen() {
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
           <input
             className={cn(inputClass, "pl-9")}
-            placeholder="Search name, company, message…"
+            placeholder="Search name, company, reference, message…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -172,11 +254,21 @@ export function RequestsScreen() {
                           </span>
                           <span className="block text-xs text-slate-500">
                             {item.fields.business || item.fields.email}
+                            {reference(item) ? (
+                              <span className="text-slate-400"> · {reference(item)}</span>
+                            ) : null}
                           </span>
                         </span>
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">{item.fields.interest || "—"}</td>
+                    <td className="px-5 py-3.5 text-slate-600">
+                      <span className="block">{item.fields.interest || "—"}</span>
+                      {item.tags?.length ? (
+                        <span className="mt-1.5 block">
+                          <Tags item={item} />
+                        </span>
+                      ) : null}
+                    </td>
                     <td className="max-w-sm px-5 py-3.5">
                       <span className="line-clamp-2 text-slate-600">
                         {item.fields.message || "—"}
@@ -203,7 +295,9 @@ export function RequestsScreen() {
             >
               {view === "spam"
                 ? "Spam bots are filtered automatically."
-                : "Messages from the website’s Contact page appear here the moment they’re sent."}
+                : view === "emergency"
+                  ? "No open emergency requests."
+                  : "Messages from the website’s Contact form appear here the moment they’re sent."}
             </Empty>
           </div>
         )}
@@ -248,9 +342,22 @@ function RequestPanel({
     ["Project location", item.fields.location || "—"],
     ["Interested in", item.fields.interest],
     ["Timeline", item.fields.timeline || "—"],
-    ["Sent from", item.page ?? "/contact"],
+    ["Reference", reference(item) || "—"],
     ["Received", new Date(item.createdAt).toLocaleString()],
   ];
+  const c = item.context ?? {};
+  const visit: [string, string][] = (
+    [
+      ["Sent from page", item.page ?? "/contact"],
+      ["Found you via", c.source ?? ""],
+      ["Campaign", c.campaign ?? ""],
+      ["First page of visit", c.landing ?? ""],
+      ["Pages viewed", c.pages ? String(c.pages) : ""],
+      ["Time to complete", duration(c.seconds)],
+      ["Device", deviceLine(item)],
+      ["Visitor location", placeOf(item)],
+    ] as [string, string][]
+  ).filter(([, value]) => value);
 
   return (
     <div
@@ -287,10 +394,17 @@ function RequestPanel({
         </header>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+          {item.spam && item.spamReason ? (
+            <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              Caught by the spam filter: {item.spamReason.toLowerCase()}.
+            </p>
+          ) : null}
+          {item.tags?.length ? <Tags item={item} /> : null}
           <div className="flex flex-wrap gap-2">
             {item.fields.email ? (
               <a
-                href={`mailto:${item.fields.email}?subject=${encodeURIComponent("Re: your request to Right Angle Solutions")}`}
+                href={`mailto:${item.fields.email}?subject=${encodeURIComponent(`Re: your request to Right Angle Solutions${reference(item) ? ` (${reference(item)})` : ""}`)}`}
                 className="inline-flex items-center gap-2 rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-hover"
               >
                 <Mail className="size-4" /> Reply by email
@@ -321,6 +435,25 @@ function RequestPanel({
               </div>
             ))}
           </dl>
+
+          {visit.length ? (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Visit details
+              </p>
+              <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-slate-200 p-4">
+                {visit.map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs font-medium text-slate-500">{label}</dt>
+                    <dd className="mt-0.5 break-words text-sm text-slate-800">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-1.5 text-xs text-slate-400">
+                Collected without cookies. Location is city-level; no IP address is stored.
+              </p>
+            </div>
+          ) : null}
 
           <Field label="Status">
             <Segmented

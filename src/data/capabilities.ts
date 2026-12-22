@@ -4,8 +4,8 @@
  * codes, credentials) come from the capability statement and the services RAS
  * publishes; nothing here is estimated or invented.
  *
- * Capabilities describe *what* RAS does; divisions (/divisions/…) describe
- * *who* delivers it. Each capability names the division that leads it.
+ * Capabilities stand on their own: they are not assigned to divisions. Only
+ * pair a capability with a division when the owner explicitly asks for it.
  */
 import { EMERGENCY_PHONE } from "./contact";
 import {
@@ -53,7 +53,7 @@ import {
 } from "lucide-react";
 
 import type { Faq } from "./faqs";
-import type { DivisionPath, MarketPath } from "./site";
+import type { MarketPath } from "./site";
 
 export type CapabilityPath =
   | "/capabilities/facility-support-services"
@@ -76,9 +76,6 @@ export type Capability = {
   /** The capability statement's one-line scope. */
   summary: string;
   icon: LucideIcon;
-  /** Division that leads the capability, then divisions that support it. */
-  division: DivisionPath;
-  supporting: DivisionPath[];
   kicker: [string, string];
   heroText: string;
   statement: string[];
@@ -115,9 +112,7 @@ export const capabilities: Capability[] = [
     title: "Facility Support Services",
     summary: "O&M, repairs, renovations, sustainment & facility operations support",
     icon: Building2,
-    division: "/divisions/services",
-    supporting: ["/divisions/support", "/divisions/safety"],
-    kicker: ["Core capability 01", "Mission-ready facilities."],
+    kicker: ["Core capability", "Mission-ready facilities."],
     heroText:
       "Comprehensive facility support—operations, repairs, renovations, and sustainment—that keeps campuses, plants, and installations running while the mission continues.",
     statement: ["Operate.", "Repair.", "Sustain.", "Every day."],
@@ -237,9 +232,7 @@ export const capabilities: Capability[] = [
     title: "Construction & Renovation",
     summary: "Commercial, institutional, design-build, tenant improvements",
     icon: Construction,
-    division: "/divisions/services",
-    supporting: ["/divisions/specialty", "/divisions/strategic"],
-    kicker: ["Core capability 02", "Built around operations."],
+    kicker: ["Core capability", "Built around operations."],
     heroText:
       "Commercial and institutional construction, design-build delivery, and tenant improvements—planned and sequenced to keep active facilities running while the work gets done.",
     statement: ["Design.", "Build.", "Improve.", "Deliver."],
@@ -359,9 +352,7 @@ export const capabilities: Capability[] = [
     title: "Civil & Utility Infrastructure",
     summary: "Site work, utility systems, underground utilities, earthwork, grading",
     icon: Shovel,
-    division: "/divisions/specialty",
-    supporting: ["/divisions/sustainables", "/divisions/safety"],
-    kicker: ["Core capability 03", "From the ground up."],
+    kicker: ["Core capability", "From the ground up."],
     heroText:
       "Site work, utility systems, underground utilities, earthwork, and grading—self-performed with RAS crews and equipment to prepare and protect the ground every facility stands on.",
     statement: ["Excavate.", "Grade.", "Connect.", "Build on it."],
@@ -474,9 +465,7 @@ export const capabilities: Capability[] = [
     title: "Water, Wastewater & Stormwater",
     summary: "Water & wastewater systems, water reuse, stormwater, pump stations, pipelines",
     icon: Droplets,
-    division: "/divisions/sustainables",
-    supporting: ["/divisions/specialty", "/divisions/safety"],
-    kicker: ["Core capability 04", "Water, managed end to end."],
+    kicker: ["Core capability", "Water, managed end to end."],
     heroText:
       "Stormwater, water and wastewater systems, water reuse, pump stations, and pipelines—inspected, cleaned, repaired, and kept compliant by the team behind a federal military installation’s stormwater infrastructure program.",
     statement: ["Inspect.", "Clean.", "Repair.", "Reuse.", "Comply."],
@@ -600,9 +589,7 @@ export const capabilities: Capability[] = [
     title: "Emergency Response",
     summary: "24/7/365 response, disaster recovery, infrastructure failure response",
     icon: Siren,
-    division: "/divisions/safety",
-    supporting: ["/divisions/support", "/divisions/sustainables"],
-    kicker: ["Core capability 05", "Any hour. Any day."],
+    kicker: ["Core capability", "Any hour. Any day."],
     heroText:
       "24/7/365 emergency response, disaster recovery, and infrastructure failure response—one call mobilizes the people, equipment, and expertise to stabilize the situation and restore operations.",
     statement: ["Call.", "Mobilize.", "Stabilize.", "Restore."],
@@ -724,9 +711,7 @@ export const capabilities: Capability[] = [
     title: "Operations & Maintenance",
     summary: "Preventive maintenance, reactive maintenance, facility reliability",
     icon: Cog,
-    division: "/divisions/services",
-    supporting: ["/divisions/strategic", "/divisions/support"],
-    kicker: ["Core capability 06", "Reliability by design."],
+    kicker: ["Core capability", "Reliability by design."],
     heroText:
       "Preventive maintenance, reactive maintenance, and reliability programs that keep plumbing, electrical, mechanical and life-safety systems performing—so failures are rare and recoveries are fast.",
     statement: ["Prevent.", "Respond.", "Improve.", "Repeat."],
@@ -848,9 +833,7 @@ export const capabilities: Capability[] = [
     title: "Expeditionary & OCONUS Support",
     summary: "Remote, contingency, expeditionary and international support",
     icon: Globe,
-    division: "/divisions/support",
-    supporting: ["/divisions/safety", "/divisions/services"],
-    kicker: ["Core capability 07", "Wherever the mission is."],
+    kicker: ["Core capability", "Wherever the mission is."],
     heroText:
       "Remote, contingency, expeditionary, and international support—rapid mobilization of labor, equipment, and resources for missions inside and outside the continental United States.",
     statement: ["Mobilize.", "Deploy.", "Sustain.", "Return."],
@@ -965,9 +948,7 @@ export const capabilities: Capability[] = [
     title: "Program & Project Management",
     summary: "Multi-site programs, stakeholder coordination, schedule & budget control",
     icon: ClipboardList,
-    division: "/divisions/strategic",
-    supporting: ["/divisions/services", "/divisions/sustainables"],
-    kicker: ["Core capability 08", "In control, at every site."],
+    kicker: ["Core capability", "In control, at every site."],
     heroText:
       "Multi-site programs, stakeholder coordination, and schedule and budget control—one accountable team that plans the work, manages it across every location, and delivers it.",
     statement: ["Plan.", "Coordinate.", "Control.", "Deliver."],
@@ -1091,13 +1072,3 @@ export function getCapability(id: string): Capability {
   if (!capability) throw new Error(`Unknown capability: ${id}`);
   return capability;
 }
-
-/** Capabilities a division leads. */
-export const capabilitiesLedBy = (path: DivisionPath) =>
-  capabilities.filter((capability) => capability.division === path);
-
-/** Capabilities a division leads or supports. */
-export const capabilitiesFor = (path: DivisionPath) =>
-  capabilities.filter(
-    (capability) => capability.division === path || capability.supporting.includes(path),
-  );

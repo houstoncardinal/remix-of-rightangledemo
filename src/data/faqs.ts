@@ -15,7 +15,7 @@ const inline = (item: string) =>
     : item[0]!.toLowerCase() + item.slice(1);
 
 /** Title Case → lower case, keeping acronyms such as "OCONUS" or "EV". */
-const lowerTitle = (title: string) =>
+export const lowerTitle = (title: string) =>
   title
     .split(" ")
     .map((word) => (/^[A-Z]{2,}/.test(word) ? word : word.toLowerCase()))

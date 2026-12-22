@@ -162,9 +162,6 @@ export function CapabilitiesPage() {
                       loading="lazy"
                       className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
                     />
-                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 font-display text-xs font-bold tracking-[0.08em] text-brand-ink shadow-sm">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                   </span>
                   <span className="flex flex-1 flex-col p-3.5 sm:p-5">
                     <span className="flex items-start gap-3">

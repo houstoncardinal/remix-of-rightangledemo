@@ -4,6 +4,7 @@ import {
   Award,
   BadgeCheck,
   Car,
+  Check,
   Clock3,
   Droplets,
   EvCharger,
@@ -28,7 +29,7 @@ import {
 import { companyInfo, getPastPerformance, governmentRegistrations } from "@/data/company";
 import { industries } from "@/data/content";
 import { marketFaqs } from "@/data/faqs";
-import { markets, type Market } from "@/data/markets";
+import { SAFETY_CREDENTIALS, markets, type Market } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions, registrations } from "@/data/site";
 import { projectDetails, projectLink } from "@/data/panels";
 import { cn } from "@/lib/utils";
@@ -254,80 +255,31 @@ export function MarketPage({ market }: { market: Market }) {
             id="evidence-title"
             eyebrow="The evidence"
             title="Why each division fits."
-            lead="What each division delivers here—backed by past performance and the safety services we provide your team."
+            lead={`What each division does for ${market.title.toLowerCase()} clients, what it delivers, and the proof behind it.`}
           />
           <ul
             className={cn(
-              "mt-8 grid gap-4 md:grid-cols-2 lg:mt-10",
+              "mt-8 grid gap-4 md:grid-cols-2 lg:mt-10 lg:gap-5",
               marketDivisions.length === 3 && "lg:grid-cols-3",
+              marketDivisions.length === 5 && "lg:grid-cols-6",
             )}
           >
             {marketDivisions.map((division, index) => {
               const evidence = market.evidence[division.path];
+              const count = marketDivisions.length;
               return (
                 <Reveal
                   as="li"
                   key={division.path}
                   delay={index * 70}
                   className={cn(
-                    "h-full",
-                    marketDivisions.length % 2 === 1 &&
-                      index === marketDivisions.length - 1 &&
-                      marketDivisions.length !== 3 &&
-                      "md:col-span-2",
+                    "h-full min-w-0",
+                    // Five divisions: two across, then three across.
+                    count === 5 && (index < 2 ? "lg:col-span-3" : "lg:col-span-2"),
+                    count % 2 === 1 && index === count - 1 && count !== 3 && "md:col-span-2",
                   )}
                 >
-                  <article className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-white shadow-[0_18px_40px_-34px_rgb(15_24_48/0.6)]">
-                    <header className="flex items-center gap-3.5 border-b border-border px-5 py-4 sm:px-6">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-tint">
-                        <img
-                          src={division.icon.dark}
-                          alt=""
-                          width={36}
-                          height={50}
-                          className="h-7 w-auto"
-                        />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-display text-xl font-semibold uppercase leading-tight text-brand-ink">
-                          {division.title}
-                        </span>
-                        {evidence ? (
-                          <span className="mt-0.5 block font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-brand">
-                            {evidence.basis}
-                          </span>
-                        ) : null}
-                      </span>
-                    </header>
-                    <div className="flex flex-1 flex-col px-5 py-5 sm:px-6">
-                      {evidence?.services ? (
-                        <>
-                          <p className="text-[0.95rem] leading-relaxed text-muted-foreground">
-                            Safety services we provide for {market.title.toLowerCase()} clients:
-                          </p>
-                          <CheckList items={evidence.services} className="mt-1 flex-1" />
-                        </>
-                      ) : evidence ? (
-                        <div className="flex-1">
-                          <p className="border-l-2 border-brand/30 pl-4 text-[1.02rem] italic leading-relaxed text-foreground">
-                            “{evidence.quote}”
-                          </p>
-                        </div>
-                      ) : null}
-                      <Link
-                        to={division.path}
-                        className="group mt-5 inline-flex min-h-11 items-center justify-between gap-2 border-t border-border pt-4 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand"
-                      >
-                        {division.slug === "safety"
-                          ? "Explore Safety services"
-                          : `Explore ${division.title}`}
-                        <ArrowRight
-                          className="size-4 transition-transform group-hover:translate-x-1"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </div>
-                  </article>
+                  <FitCard division={division} evidence={evidence} marketTitle={market.title} />
                 </Reveal>
               );
             })}
@@ -433,6 +385,131 @@ export function MarketPage({ market }: { market: Market }) {
           icon: marketIcon(item.path),
         }))}
       />
+    </div>
+  );
+}
+
+/**
+ * One division's case for a market: what it does here, what it delivers,
+ * and the proof behind it (past performance, registrations or credentials).
+ */
+function FitCard({
+  division,
+  evidence,
+  marketTitle,
+}: {
+  division: (typeof divisions)[number];
+  evidence: Market["evidence"][keyof Market["evidence"]];
+  marketTitle: string;
+}) {
+  const safety = division.slug === "safety";
+  const headingId = `fit-${division.slug}`;
+  return (
+    <article
+      aria-labelledby={headingId}
+      className="flex h-full flex-col rounded-lg border border-border bg-white shadow-[0_18px_40px_-34px_rgb(15_24_48/0.6)]"
+    >
+      <header className="flex items-center gap-3.5 px-4 pt-4 sm:px-6 sm:pt-6">
+        <span className="grid size-11 shrink-0 place-items-center rounded-md bg-tint">
+          <img src={division.icon.dark} alt="" width={36} height={50} className="h-7 w-auto" />
+        </span>
+        <h3
+          id={headingId}
+          className="min-w-0 font-display text-[1.35rem] font-semibold uppercase leading-tight text-brand-ink"
+        >
+          {division.title}
+        </h3>
+      </header>
+
+      <div className="flex flex-1 flex-col px-4 pb-4 pt-3 sm:px-6 sm:pb-6">
+        {evidence ? (
+          <>
+            <p className="text-[0.95rem] leading-relaxed text-foreground sm:text-[0.98rem]">
+              {evidence.role}
+            </p>
+
+            <p className="mt-3.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-brand sm:mt-4">
+              {safety ? `For ${marketTitle.toLowerCase()} clients` : "What we deliver here"}
+            </p>
+            <ul className="mt-2 grid gap-1.5 sm:flex sm:flex-wrap">
+              {evidence.delivers.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2 text-[0.92rem] leading-snug text-brand-ink sm:items-center sm:gap-1.5 sm:rounded-md sm:border sm:border-border sm:bg-tint/60 sm:px-2.5 sm:py-1.5 sm:text-[0.86rem]"
+                >
+                  <Check
+                    className="mt-0.5 size-3.5 shrink-0 text-brand sm:mt-0"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <Proof evidence={evidence} safety={safety} />
+          </>
+        ) : null}
+
+        <Link
+          to={division.path}
+          aria-label={`Explore the ${division.title} division`}
+          className="group mt-auto inline-flex min-h-11 items-center justify-between gap-2 border-t border-border pt-4 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand outline-none focus-visible:underline"
+        >
+          {safety ? "Explore Safety services" : `Explore ${division.title}`}
+          <ArrowRight
+            className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+/** The proof behind a fit, laid out by kind rather than shown as a quote. */
+function Proof({
+  evidence,
+  safety,
+}: {
+  evidence: NonNullable<Market["evidence"][keyof Market["evidence"]]>;
+  safety: boolean;
+}) {
+  const label = safety ? "Credentials" : evidence.basis;
+  const Icon = safety ? ShieldCheck : evidence.basis === "Past performance" ? Award : BadgeCheck;
+  const chips = safety
+    ? SAFETY_CREDENTIALS
+    : evidence.quote.includes(" · ")
+      ? evidence.quote.split(" · ")
+      : null;
+  const [subject, scope] = evidence.quote.includes(" — ")
+    ? (evidence.quote.split(" — ") as [string, string])
+    : [null, evidence.quote];
+  return (
+    <div className="mb-4 mt-4 rounded-md border-l-[3px] border-brand bg-tint px-4 py-3 sm:mb-5 sm:mt-5 sm:py-3.5">
+      <p className="flex items-center gap-2 font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-brand">
+        <Icon className="size-4" aria-hidden="true" />
+        {label}
+      </p>
+      {chips ? (
+        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+          {chips.map((chip) => (
+            <li
+              key={chip}
+              className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.04em] text-brand-ink"
+            >
+              {chip}
+            </li>
+          ))}
+        </ul>
+      ) : subject ? (
+        <p className="mt-1.5 text-[0.92rem] leading-snug text-foreground">
+          <span className="block font-semibold text-brand-ink">{subject}</span>
+          {scope}
+        </p>
+      ) : (
+        <p className="mt-1.5 text-[0.92rem] leading-snug text-foreground">{scope}</p>
+      )}
     </div>
   );
 }

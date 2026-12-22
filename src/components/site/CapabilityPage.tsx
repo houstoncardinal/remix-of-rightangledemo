@@ -3,9 +3,9 @@ import { ArrowRight, Check, MapPin } from "lucide-react";
 
 import { capabilities, capabilityById, type Capability } from "@/data/capabilities";
 import { getPastPerformance, naicsCodes } from "@/data/company";
-import { emergencyFaq, startFaq } from "@/data/faqs";
+import { emergencyFaq, lowerTitle, startFaq } from "@/data/faqs";
 import { markets } from "@/data/markets";
-import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
+import { SERVICE_REQUEST_URL } from "@/data/site";
 import { marketDetails, projectDetails, projectLink } from "@/data/panels";
 import { capabilityService, faqPage, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
@@ -63,11 +63,6 @@ export function capabilityHead(capability: Capability) {
 }
 
 export function CapabilityPage({ capability }: { capability: Capability }) {
-  const number = capabilities.findIndex((item) => item.id === capability.id) + 1;
-  const lead = divisions.find((division) => division.path === capability.division)!;
-  const supporting = capability.supporting
-    .map((path) => divisions.find((division) => division.path === path))
-    .filter((division): division is (typeof divisions)[number] => Boolean(division));
   const proof = capability.proof.map(getPastPerformance);
   const served = markets.filter((market) => capability.markets.includes(market.path));
   const codes = naicsCodes.filter((naics) => capability.naics.includes(naics.code));
@@ -75,7 +70,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
     .map((id) => capabilityById[id])
     .filter(Boolean) as Capability[];
 
-  // Flow for a buyer: what's included → how we deliver it (and who) → proof →
+  // Flow for a buyer: what's included → how we deliver it → proof →
   // numbers → our approach → where we work → answers → act → explore.
   return (
     <div className="compact-sections">
@@ -100,7 +95,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
             <ButtonLink href={SERVICE_REQUEST_URL} icon="external">
               Request Service
             </ButtonLink>
-            <ButtonLink to="/contact" hash={`interest-${lead.slug}`} variant="outline">
+            <ButtonLink to="/contact" variant="outline">
               Talk to our team
             </ButtonLink>
           </>
@@ -134,7 +129,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         id="scope"
         variant="cards"
         className="bg-white"
-        eyebrow={`Capability ${String(number).padStart(2, "0")} · What's included`}
+        eyebrow="What's included"
         title={`${capability.title}, end to end.`}
         lead={capability.summary}
         items={capability.scope.map((item) => ({
@@ -145,7 +140,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         }))}
       />
 
-      {/* 2. How RAS delivers it — and who */}
+      {/* 2. How RAS delivers it */}
       <section
         id="overview"
         aria-labelledby="overview-title"
@@ -161,51 +156,6 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
               {capability.overview.title}
             </h2>
             <Paragraphs items={capability.overview.paragraphs} visible={1} />
-
-            {/* Delivered by */}
-            <div className="mt-8 overflow-hidden rounded-lg border border-border bg-white">
-              <Link
-                to={lead.path}
-                className="group flex items-center gap-4 border-b border-border p-5 transition-colors hover:bg-tint"
-              >
-                <span className="grid size-12 shrink-0 place-items-center rounded-md bg-tint">
-                  <img src={lead.icon.dark} alt="" width={36} height={50} className="h-8 w-auto" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    Led by the {lead.title} division
-                  </span>
-                  <span className="block font-display text-xl font-semibold uppercase leading-tight text-brand-ink group-hover:text-brand">
-                    {lead.title} — {lead.tagline}
-                  </span>
-                </span>
-                <ArrowRight
-                  className="size-4 shrink-0 text-brand transition-transform group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </Link>
-              <div className="flex flex-wrap items-center gap-2 p-4">
-                <span className="mr-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  Supported by
-                </span>
-                {supporting.map((division) => (
-                  <Link
-                    key={division.path}
-                    to={division.path}
-                    className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-white px-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-brand-ink transition-colors hover:border-brand hover:text-brand"
-                  >
-                    <img
-                      src={division.icon.dark}
-                      alt=""
-                      width={36}
-                      height={50}
-                      className="h-4 w-auto"
-                    />
-                    {division.title}
-                  </Link>
-                ))}
-              </div>
-            </div>
 
             {codes.length ? (
               <div className="mt-6">
@@ -270,7 +220,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           id="proven-results"
           eyebrow="Proven results"
           title="Past performance."
-          lead={`Engagements where RAS delivered ${capability.title.toLowerCase()}.`}
+          lead={`Engagements where RAS delivered ${lowerTitle(capability.title)}.`}
           label={`${capability.title} past performance`}
           panels={proof.map((item) => ({
             key: item.id,
@@ -422,7 +372,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
       {/* 6. Answers */}
       <FaqBand
         faqs={capabilityFaqs(capability)}
-        lead={`Common questions about ${capability.title.toLowerCase()} from Right Angle Solutions.`}
+        lead={`Common questions about ${lowerTitle(capability.title)} from Right Angle Solutions.`}
         aside={<QuestionsAside />}
       />
 
@@ -430,8 +380,8 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
       <PartnerBand
         eyebrow="One accountable partner"
         title="Let’s scope your requirement."
-        text={`Tell us about the site, the mission and the timeline—our ${lead.title} division and the rest of RAS will take it from there.`}
-        primary={{ label: "Contact our team", to: "/contact", hash: `interest-${lead.slug}` }}
+        text="Tell us about the site, the mission and the timeline—our team will take it from there."
+        primary={{ label: "Contact our team", to: "/contact" }}
         promises={actionPromises}
         image={capability.images.hero.src}
       />

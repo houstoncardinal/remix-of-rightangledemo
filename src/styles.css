@@ -514,30 +514,109 @@ summary::-webkit-details-marker {
     padding-inline: 1.5rem;
   }
 }
-@media (max-width: 639px) {
-  .market-tag {
-    padding-inline: 1.25rem;
+/* Phones & tablets: PanelStack — the same photos as a stack of diagonal
+   bands, every one visible; the open band grows to show its photo, summary
+   and call to action. The seams follow the brand diagonal. */
+.panel-stack {
+  --slope: 0.85rem;
+  --gap: 0.3rem;
+  display: flex;
+  flex-direction: column;
+}
+.panel-stack-item {
+  position: relative;
+  overflow: hidden;
+  background: var(--navy-deep);
+  clip-path: polygon(0 var(--slope), 100% 0, 100% calc(100% - var(--slope)), 0 100%);
+}
+.panel-stack-item:first-child {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slope)), 0 100%);
+}
+.panel-stack-item:last-child {
+  clip-path: polygon(0 var(--slope), 100% 0, 100% 100%, 0 100%);
+}
+.panel-stack-item + .panel-stack-item {
+  margin-top: calc(var(--gap) - var(--slope));
+}
+.panel-stack-head {
+  height: 5rem;
+  padding-top: var(--slope);
+  padding-bottom: var(--slope);
+  transition: height 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.panel-stack-item[data-open] .panel-stack-head {
+  height: 13.5rem;
+  padding-bottom: 1rem;
+}
+.panel-stack-photo {
+  transition: transform 1200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.panel-stack-item[data-open] .panel-stack-photo {
+  transform: scale(1.04);
+}
+.panel-stack-shade {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--navy-deep) 88%, transparent) 0%,
+    color-mix(in oklab, var(--navy-deep) 62%, transparent) 100%
+  );
+  transition: opacity 400ms ease;
+}
+.panel-stack-item[data-open] .panel-stack-shade {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--navy-deep) 25%, transparent) 0%,
+    transparent 35%,
+    color-mix(in oklab, var(--navy-deep) 92%, transparent) 100%
+  );
+}
+.panel-stack-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.panel-stack-item[data-open] .panel-stack-body {
+  grid-template-rows: 1fr;
+}
+.panel-stack-pad {
+  padding-bottom: calc(var(--slope) + 1.25rem);
+}
+@media (min-width: 640px) {
+  .panel-stack {
+    --slope: 1.1rem;
   }
-  /* Phones: one swipeable row instead of a tall stack — each card peeks
-     past the edge so the row reads as scrollable. */
-  .market-strip {
-    display: flex;
-    gap: 0.75rem;
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 1rem;
-    scrollbar-width: none;
+  .panel-stack-head {
+    height: 5.5rem;
   }
-  .market-strip::-webkit-scrollbar {
+  .panel-stack-item[data-open] .panel-stack-head {
+    height: 18rem;
+    padding-bottom: 1.25rem;
+  }
+}
+@media (min-width: 768px) {
+  .panel-stack-item[data-open] .panel-stack-head {
+    height: 21rem;
+  }
+}
+/* Desktop shows the diagonal hover strip instead. Hidden here, not only by
+   the lg:hidden utility, because these unlayered rules outrank Tailwind's
+   utilities layer. */
+@media (min-width: 1024px) {
+  .panel-stack {
     display: none;
   }
-  .market-strip > .market-panel {
-    flex: 0 0 84%;
-    scroll-snap-align: start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-stack-head,
+  .panel-stack-photo,
+  .panel-stack-body {
+    transition: none;
   }
+}
+html[data-a11y-still] .panel-stack-head,
+html[data-a11y-still] .panel-stack-photo,
+html[data-a11y-still] .panel-stack-body {
+  transition: none;
 }
 
 @media (min-width: 1024px) {
@@ -666,14 +745,11 @@ summary::-webkit-details-marker {
   .market-strip[data-dense] > .market-panel {
     height: 30rem;
   }
-  .market-strip[data-dense] .market-metric {
-    flex-direction: row;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.6rem;
-  }
-  .market-strip[data-dense] .market-metric-label {
-    min-height: 0;
+  /* Every card stacks figure → label → title on the same baselines, so the
+     row reads level however short a figure is ("Trusted" vs "Nationwide"). */
+  .market-strip:not([data-dense]) .market-layer-rest .market-rest-title {
+    display: block;
+    min-height: 2.1em;
   }
   .market-pad {
     padding: 0 var(--in-right) 1.6rem var(--in-left);
@@ -731,33 +807,6 @@ summary::-webkit-details-marker {
   .market-bar {
     transition: none !important;
   }
-}
-
-/* Coverage map: network lines that flow outward from headquarters. */
-.map-arc {
-  stroke-dasharray: 4 7;
-  stroke-linecap: round;
-  animation:
-    map-arc-in 700ms ease-out both,
-    map-flow 1.8s linear infinite;
-}
-@keyframes map-arc-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes map-flow {
-  to {
-    stroke-dashoffset: -22;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .map-arc {
-    animation: none;
-  }
-}
-html[data-a11y-still] .map-arc {
-  animation: none;
 }
 
 @keyframes showcase-progress {

@@ -6,7 +6,6 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  ChevronRight,
   ChevronsUp,
   Clock3,
   Cog,
@@ -16,17 +15,18 @@ import {
   Globe,
   Mountain,
   Phone,
+  Plus,
   Target,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { creditLine } from "@/data/credits";
 import type { PanelDetails } from "@/data/panels";
 import { SERVICE_REQUEST_URL, type SitePath } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { FaqAccordion } from "./Enterprise";
-import { ButtonLink, Reveal, useInView } from "./Shared";
+import { ButtonLink, HeroBreadcrumbs, Reveal, useInView } from "./Shared";
 
 /* -------------------------------------------------------- Photo credit -- */
 
@@ -160,32 +160,10 @@ export function LandingHero({
       <div className="site-container relative">
         <div className="max-w-[44rem] xl:max-w-[46rem]">
           {crumbs ? (
-            <nav
-              aria-label="Breadcrumb"
-              className={cn("animate-in fade-in duration-700", compact ? "mb-5" : "mb-7")}
-            >
-              <ol className="flex flex-wrap items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-on-dark-muted">
-                <li>
-                  <Link to="/" className="transition-colors hover:text-on-dark">
-                    Home
-                  </Link>
-                </li>
-                {crumbs.map((crumb, index) => (
-                  <li key={crumb.label} className="flex items-center gap-2">
-                    <ChevronRight className="size-3.5" aria-hidden="true" />
-                    {crumb.to && index < crumbs.length - 1 ? (
-                      <Link to={crumb.to} className="transition-colors hover:text-on-dark">
-                        {crumb.label}
-                      </Link>
-                    ) : (
-                      <span aria-current="page" className="text-on-dark">
-                        {crumb.label}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </nav>
+            <HeroBreadcrumbs
+              crumbs={crumbs}
+              className={cn("animate-in fade-in duration-700", compact ? "mb-4" : "mb-5")}
+            />
           ) : null}
 
           <div className="flex items-center gap-5 animate-in fade-in slide-in-from-bottom-3 duration-700">
@@ -725,7 +703,10 @@ export function PanelStrip({
       )}
 
       {accent ? (
-        <DropletAccent className="pointer-events-none absolute bottom-[3.5rem] right-3 z-[1] w-36 select-none mix-blend-multiply sm:bottom-16 sm:right-6 sm:w-52 lg:bottom-[7.5rem] lg:right-[max(1.5rem,calc((100vw-86rem)/2-5rem))] lg:w-[19rem] xl:w-[22rem]" />
+        <DropletAccent
+          shadow={false}
+          className="pointer-events-none absolute -top-8 right-1 -z-10 w-28 select-none mix-blend-multiply sm:-top-10 sm:right-4 sm:w-40 lg:-top-14 lg:right-[max(1rem,calc((100vw-86rem)/2-3rem))] lg:w-60"
+        />
       ) : null}
       <div className="site-container py-11 sm:py-12 lg:py-16">
         <Reveal className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:gap-12 xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)] xl:gap-16">
@@ -755,48 +736,42 @@ export function PanelStrip({
           ) : null}
         </Reveal>
 
-        <Reveal delay={120} className="mt-10">
-          <ul
-            ref={stripRef}
-            className={cn("market-strip", panels.length % 2 === 1 && "market-strip-odd")}
-            style={{ ["--n" as string]: panels.length }}
-            data-metrics={panels.some((panel) => panel.metric) ? "" : undefined}
-            data-dense={panels.length >= 5 ? "" : undefined}
-            aria-label={label ?? (typeof title === "string" ? title : eyebrow)}
-            data-expanded={active !== null ? "" : undefined}
-            onPointerLeave={onLeaveStrip}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-                setActive(null);
-            }}
-          >
-            {panels.map((panel, index) => (
-              <StripPanel
-                key={panel.key}
-                panel={panel}
-                index={index}
-                state={active === null ? "rest" : active === index ? "open" : "narrow"}
-                onPointerEnter={(pointerType) => onEnter(index, pointerType)}
-                onPointerLeave={onLeaveCard}
-                onFocus={() => {
-                  if (canExpand()) setActive(index);
-                }}
-              />
-            ))}
-          </ul>
-
-          {panels.length > 1 ? (
-            <p
-              className={cn(
-                "mt-3 flex items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] sm:hidden",
-                light ? "text-muted-foreground" : "text-on-dark-muted",
-              )}
-              aria-hidden="true"
+        <Reveal delay={120} className="mt-8 lg:mt-10">
+          <PanelStack
+            panels={panels}
+            label={label ?? (typeof title === "string" ? title : eyebrow)}
+          />
+          {/* Desktop: the diagonal hover strip. */}
+          <div className="max-lg:hidden">
+            <ul
+              ref={stripRef}
+              className={cn("market-strip", panels.length % 2 === 1 && "market-strip-odd")}
+              style={{ ["--n" as string]: panels.length }}
+              data-metrics={panels.some((panel) => panel.metric) ? "" : undefined}
+              data-dense={panels.length >= 5 ? "" : undefined}
+              aria-label={label ?? (typeof title === "string" ? title : eyebrow)}
+              data-expanded={active !== null ? "" : undefined}
+              onPointerLeave={onLeaveStrip}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                  setActive(null);
+              }}
             >
-              Swipe to see all {panels.length}
-              <ArrowRight className="size-3.5" />
-            </p>
-          ) : null}
+              {panels.map((panel, index) => (
+                <StripPanel
+                  key={panel.key}
+                  panel={panel}
+                  index={index}
+                  state={active === null ? "rest" : active === index ? "open" : "narrow"}
+                  onPointerEnter={(pointerType) => onEnter(index, pointerType)}
+                  onPointerLeave={onLeaveCard}
+                  onFocus={() => {
+                    if (canExpand()) setActive(index);
+                  }}
+                />
+              ))}
+            </ul>
+          </div>
           {action ? (
             <div className="mt-6 sm:mt-8 sm:flex sm:justify-end">
               <ButtonLink
@@ -813,6 +788,133 @@ export function PanelStrip({
         {footer}
       </div>
     </section>
+  );
+}
+
+/**
+ * Phones & tablets: the strip becomes a stack of diagonal photo bands, all
+ * visible at once — no sideways swiping and no long column of tall cards.
+ * One band is open at a time (the first, to start): its photo grows and its
+ * summary and call to action appear. Tapping another band opens that one,
+ * the touch equivalent of hovering on desktop. Built as an accessible
+ * accordion: each band is a button that controls its own region.
+ */
+function PanelStack({ panels, label }: { panels: Panel[]; label: string }) {
+  const [open, setOpen] = useState(0);
+  const baseId = useId();
+  return (
+    <ul className="panel-stack lg:hidden" aria-label={label}>
+      {panels.map((panel, index) => {
+        const isOpen = open === index;
+        const headId = `${baseId}-head-${index}`;
+        const bodyId = `${baseId}-body-${index}`;
+        const summary = panel.details?.summary ?? panel.description ?? panel.tagline;
+        const cta = panel.cta ?? `Explore ${panel.title}`;
+        const ctaClass =
+          "group/cta flex min-h-12 w-full items-center justify-between gap-3 rounded-sm bg-white px-5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-navy-deep outline-none transition-colors hover:bg-mist focus-visible:ring-2 focus-visible:ring-mist focus-visible:ring-offset-2 focus-visible:ring-offset-navy-deep sm:w-auto sm:min-w-[16rem]";
+        const ctaInner = (
+          <>
+            <span className="min-w-0 truncate">{cta}</span>
+            <ArrowRight
+              className="size-4 shrink-0 transition-transform group-hover/cta:translate-x-1"
+              aria-hidden="true"
+            />
+          </>
+        );
+        return (
+          <li
+            key={panel.key}
+            className="panel-stack-item group/item"
+            data-open={isOpen ? "" : undefined}
+          >
+            <h3>
+              <button
+                type="button"
+                id={headId}
+                aria-expanded={isOpen}
+                aria-controls={bodyId}
+                onClick={() => setOpen(isOpen ? -1 : index)}
+                className="panel-stack-head relative flex w-full items-center gap-3.5 px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mist group-data-[open]/item:items-end sm:gap-4 sm:px-6"
+              >
+                <img
+                  src={panel.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="panel-stack-photo absolute inset-0 size-full object-cover"
+                />
+                <span className="panel-stack-shade absolute inset-0" aria-hidden="true" />
+                <span className="relative flex min-w-0 flex-1 items-baseline gap-3 sm:gap-4">
+                  <span className="shrink-0 font-display text-[0.8rem] font-semibold tabular-nums tracking-[0.16em] text-mist [text-shadow:0_1px_6px_rgb(0_0_0/0.5)]">
+                    {pad(index)}
+                  </span>
+                  <span className="min-w-0">
+                    {panel.tag ? (
+                      <span className="mb-1 hidden font-display text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-on-dark/80 group-data-[open]/item:block">
+                        {panel.tag}
+                      </span>
+                    ) : null}
+                    <span className="block font-display text-[1.12rem] font-semibold uppercase leading-[1.1] tracking-[0.01em] text-on-dark [text-shadow:0_1px_10px_rgb(0_0_0/0.45)] group-data-[open]/item:text-[1.45rem] sm:text-[1.25rem] sm:group-data-[open]/item:text-[1.75rem]">
+                      {panel.title}
+                    </span>
+                  </span>
+                </span>
+                <span
+                  className="relative grid size-9 shrink-0 place-items-center rounded-full border border-on-dark/40 bg-navy-deep/40 text-on-dark backdrop-blur-sm transition-[transform,background-color] duration-300 group-data-[open]/item:rotate-45 group-data-[open]/item:bg-white group-data-[open]/item:text-navy-deep motion-reduce:transition-none"
+                  aria-hidden="true"
+                >
+                  <Plus className="size-4" strokeWidth={2.25} />
+                </span>
+              </button>
+            </h3>
+            <div
+              id={bodyId}
+              role="region"
+              aria-labelledby={headId}
+              inert={!isOpen}
+              className="panel-stack-body"
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="panel-stack-pad px-4 pt-4 sm:flex sm:items-end sm:justify-between sm:gap-8 sm:px-6 sm:pt-5">
+                  <div className="min-w-0 sm:max-w-xl">
+                    {panel.metric ? (
+                      <p className="mb-2 flex items-baseline gap-2">
+                        <span className="font-display text-[1.6rem] font-bold leading-none text-mist">
+                          {panel.metric.value}
+                        </span>
+                        <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-on-dark">
+                          {panel.metric.label}
+                        </span>
+                      </p>
+                    ) : null}
+                    <p className="text-[0.95rem] leading-relaxed text-on-dark">{summary}</p>
+                  </div>
+                  {panel.to ? (
+                    <Link
+                      to={panel.to}
+                      {...(panel.hash ? { hash: panel.hash } : {})}
+                      className={cn(ctaClass, "mt-4 shrink-0 sm:mt-0")}
+                    >
+                      {ctaInner}
+                    </Link>
+                  ) : panel.href ? (
+                    <a
+                      href={panel.href}
+                      className={cn(ctaClass, "mt-4 shrink-0 sm:mt-0")}
+                      {...(panel.href.startsWith("http")
+                        ? { target: "_blank", rel: "noreferrer" }
+                        : {})}
+                    >
+                      {ctaInner}
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -1115,6 +1217,10 @@ export const defaultPromises: PartnerPromise[] = [
   },
 ];
 
+/**
+ * The closing call to action: the pitch on the left, and on the right one
+ * frosted action panel — every way to reach RAS as an equal, tappable row.
+ */
 export function PartnerBand({
   eyebrow = "More than a contractor.",
   title = "A long-term partner.",
@@ -1127,6 +1233,7 @@ export function PartnerBand({
   ),
   primary = { label: "Start a conversation", to: "/contact" as SitePath },
   promises = defaultPromises,
+  panelLabel,
   image = "/images/field/plant-panorama.jpg",
 }: {
   eyebrow?: string;
@@ -1134,8 +1241,13 @@ export function PartnerBand({
   text?: ReactNode | undefined;
   primary?: { label: string; to?: SitePath; hash?: string; href?: string };
   promises?: PartnerPromise[];
+  /** Small heading over the action panel, e.g. "Three ways to reach us". */
+  panelLabel?: string;
   image?: string;
 }) {
+  // The panel already offers these, so the buttons on the left don't repeat them.
+  const panelHasRequest = promises.some((item) => item.href === SERVICE_REQUEST_URL);
+  const panelHasEmergency = promises.some((item) => item.tone === "emergency");
   return (
     <section
       aria-labelledby="partner-title"
@@ -1148,87 +1260,124 @@ export function PartnerBand({
         loading="lazy"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_90%,transparent)_0%,color-mix(in_oklab,var(--navy-deep)_70%,transparent)_55%,color-mix(in_oklab,var(--navy)_55%,transparent)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_88%,transparent)_0%,color-mix(in_oklab,var(--navy-deep)_80%,transparent)_100%)] lg:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_92%,transparent)_0%,color-mix(in_oklab,var(--navy-deep)_72%,transparent)_55%,color-mix(in_oklab,var(--navy)_50%,transparent)_100%)]"
+        aria-hidden="true"
+      />
+      {/* Hairline brand rule along the top edge. */}
+      <div
+        className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--mist)_55%,transparent)_30%,transparent)]"
         aria-hidden="true"
       />
 
-      <div className="site-container grid gap-8 py-11 sm:py-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-0 lg:py-16">
-        <Reveal className="lg:pr-16">
+      <div className="site-container grid gap-7 py-10 sm:py-11 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:py-12 xl:gap-20">
+        <Reveal>
           <p className="eyebrow tracking-[0.24em]">{eyebrow}</p>
           <h2
             id="partner-title"
-            className="display-title mt-2 text-[2.6rem] text-on-dark sm:text-6xl lg:text-[4.6rem]"
+            className="display-title mt-2 text-[2rem] text-on-dark sm:text-[3rem] lg:text-[3.4rem]"
           >
             {title}
           </h2>
-          <div className="mt-5 h-1 w-14 bg-mist sm:mt-6" aria-hidden="true" />
-          <div className="mt-5 max-w-lg text-[1.05rem] leading-relaxed text-on-dark sm:mt-6 sm:text-lg">
+          <div className="mt-4 hidden h-1 w-12 bg-mist sm:block" aria-hidden="true" />
+          <div className="mt-3 max-w-lg text-[0.98rem] leading-relaxed text-on-dark sm:mt-4 sm:text-[1.05rem]">
             {text}
           </div>
-          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4">
+          <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:gap-4">
             <ButtonLink to={primary.to} hash={primary.hash} href={primary.href}>
               {primary.label}
             </ButtonLink>
-            <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
-              Request service
-            </ButtonLink>
+            {panelHasRequest ? null : (
+              <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
+                Request service
+              </ButtonLink>
+            )}
           </div>
         </Reveal>
 
-        <ul className="space-y-0 border-mist/40 sm:space-y-2 lg:border-l lg:pl-14">
-          {promises.map((item, index) => {
-            const content = (
-              <>
+        <Reveal delay={140}>
+          <div className="overflow-hidden rounded-xl border border-on-dark/15 bg-navy-deep/60 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.85)] backdrop-blur-md">
+            {panelLabel ? (
+              <p className="hidden border-b border-on-dark/10 px-5 py-2.5 font-display sm:block text-[0.75rem] font-semibold uppercase tracking-[0.22em] text-mist sm:px-6">
+                {panelLabel}
+              </p>
+            ) : null}
+            <ul className="divide-y divide-on-dark/10">
+              {promises.map((item) => {
+                const linked = Boolean(item.to || item.href);
+                const content = (
+                  <>
+                    <span
+                      className={cn(
+                        "grid size-10 shrink-0 place-items-center rounded-lg transition-colors duration-300 [&_svg]:size-[1.15rem]",
+                        item.tone === "emergency"
+                          ? "bg-safety-red text-white shadow-[0_8px_20px_-8px_rgb(200_16_46/0.8)] group-hover:bg-safety-red-hover"
+                          : "border border-on-dark/20 bg-on-dark/[0.06] text-on-dark group-hover:border-mist/70 group-hover:bg-on-dark/10",
+                      )}
+                      aria-hidden="true"
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.05em] text-on-dark sm:text-[1.08rem]">
+                        {item.title}
+                      </span>
+                      <span className="mt-0.5 block text-[0.86rem] leading-snug text-on-dark-muted sm:text-[0.9rem]">
+                        {item.text}
+                      </span>
+                    </span>
+                    {linked ? (
+                      <span
+                        className="grid size-8 shrink-0 place-items-center rounded-full border border-on-dark/20 text-on-dark transition-[background-color,border-color,color,transform] duration-300 group-hover:translate-x-0.5 group-hover:border-white group-hover:bg-white group-hover:text-navy-deep group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-navy-deep motion-reduce:transition-none"
+                        aria-hidden="true"
+                      >
+                        <ArrowRight className="size-4" />
+                      </span>
+                    ) : null}
+                  </>
+                );
+                const rowClass =
+                  "group flex min-h-16 items-center gap-3.5 px-4 py-3 outline-none transition-colors duration-300 hover:bg-on-dark/[0.06] focus-visible:bg-on-dark/[0.08] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mist sm:px-6";
+                return (
+                  <li key={item.title}>
+                    {item.to ? (
+                      <Link to={item.to} className={rowClass}>
+                        {content}
+                      </Link>
+                    ) : item.href ? (
+                      <a
+                        href={item.href}
+                        className={rowClass}
+                        {...(item.href.startsWith("http")
+                          ? { target: "_blank", rel: "noreferrer" }
+                          : {})}
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <div className={cn(rowClass, "hover:bg-transparent")}>{content}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {panelHasEmergency ? (
+              <p className="flex items-center gap-2.5 border-t border-on-dark/10 bg-on-dark/[0.04] px-4 py-2.5 font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-on-dark sm:px-6">
+                <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[#5fd17a]/70 motion-reduce:animate-none" />
+                  <span className="relative size-2 rounded-full bg-[#5fd17a]" />
+                </span>
+                24/7/365 emergency response & support
                 <span
-                  className={cn(
-                    "grid size-12 shrink-0 place-items-center transition-colors",
-                    item.tone === "emergency"
-                      ? "rounded-full bg-safety-red text-white [&_svg]:size-6 group-hover:bg-safety-red-hover"
-                      : "text-on-dark group-hover:text-mist",
-                  )}
+                  className="hidden text-on-dark/60 sm:inline lg:hidden xl:inline"
                   aria-hidden="true"
                 >
-                  {item.icon}
+                  ·
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-xl font-semibold uppercase tracking-[0.04em] text-on-dark">
-                    {item.title}
-                  </span>
-                  <span className="block text-on-dark-muted">{item.text}</span>
-                </span>
-                {item.to || item.href ? (
-                  <ArrowRight
-                    className="size-4 shrink-0 text-mist opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100"
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </>
-            );
-            const rowClass =
-              "group -mx-3 flex items-center gap-4 rounded-sm px-3 py-2.5 transition-colors hover:bg-on-dark/5 sm:gap-5 sm:py-3.5";
-            return (
-              <Reveal as="li" key={item.title} delay={150 + index * 110}>
-                {item.to ? (
-                  <Link to={item.to} className={rowClass}>
-                    {content}
-                  </Link>
-                ) : item.href ? (
-                  <a
-                    href={item.href}
-                    className={rowClass}
-                    {...(item.href.startsWith("http")
-                      ? { target: "_blank", rel: "noreferrer" }
-                      : {})}
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <div className={cn(rowClass, "hover:bg-transparent")}>{content}</div>
-                )}
-              </Reveal>
-            );
-          })}
-        </ul>
+                <span className="hidden sm:inline lg:hidden xl:inline">Nationwide deployment</span>
+              </p>
+            ) : null}
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -1390,16 +1539,18 @@ export function ExploreNavigator({
  * soft "shadow" ellipse a touch stronger, so the whole shape reads — fully in
  * view — without competing with the content over it.
  */
-function DropletAccent({ className }: { className?: string }) {
+function DropletAccent({ className, shadow = true }: { className?: string; shadow?: boolean }) {
   return (
     <svg viewBox="52 -1 72.5 73" aria-hidden="true" focusable="false" className={className}>
       <g transform="translate(-1701.105 336.221)">
-        <path
-          d="M105.568,68.949a24.885,24.885,0,0,1-25.049,0c-13.19.558-22.555,1.969-22.555,3.621,0,2.141,15.724,3.876,35.12,3.876S128.2,74.715,128.2,72.574c0-1.656-9.4-3.07-22.635-3.625"
-          transform="translate(1696.172 -342.089)"
-          fill="#b9c0d8"
-          fillOpacity="0.55"
-        />
+        {shadow ? (
+          <path
+            d="M105.568,68.949a24.885,24.885,0,0,1-25.049,0c-13.19.558-22.555,1.969-22.555,3.621,0,2.141,15.724,3.876,35.12,3.876S128.2,74.715,128.2,72.574c0-1.656-9.4-3.07-22.635-3.625"
+            transform="translate(1696.172 -342.089)"
+            fill="#b9c0d8"
+            fillOpacity="0.55"
+          />
+        ) : null}
         <g fill="#334a76" fillOpacity="0.1">
           <path
             d="M79.718,49.789c3.058-10.4,7.511-9.112,23.643-9.112-10.836,2.894-17.424,2.709-23.643,9.112"

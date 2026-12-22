@@ -44,7 +44,7 @@ import { companyInfo } from "@/data/company";
 import { submitContactForm } from "@/lib/admin-api";
 import { notifyByEmail } from "@/lib/notify";
 import { Anchor, HeaderRow, SectionNav } from "./Enterprise";
-import { ButtonLink, ContactText, Email, Reveal, TrustBadges } from "./Shared";
+import { ButtonLink, ContactText, Email, HeroBreadcrumbs, Reveal, TrustBadges } from "./Shared";
 
 const labels = contactForm.fields;
 
@@ -56,257 +56,181 @@ const interestOptions = [
   "Other",
 ];
 
-/** Hand-placed label nudges for states whose centroid sits awkwardly. */
-const LABEL_NUDGE: Record<string, [number, number]> = {
-  FL: [14, 8],
-  LA: [-10, -2],
-  KY: [6, 2],
-  MD: [12, -8],
-  ID: [-2, 14],
-  CA: [-6, 6],
-  MI: [8, 14],
-  VA: [6, 2],
-};
-
 const stateName = (code: string) => usStates.find((state) => state.code === code)?.name ?? code;
-const stateCenter = (code: string) => usStates.find((state) => state.code === code)?.c;
 
-/** The region a state belongs to (California → West; the HQ is its own entry). */
-const regionForState = (code: string) =>
-  serviceRegions.findIndex((region) => region.id !== "corporate" && region.states.includes(code));
-const regionForOffice = (name: string) =>
-  serviceRegions.findIndex((region) => region.offices.includes(name));
-
-/** A gentle arc between two points, bowed upward (for network lines). */
-const arcPath = ([x1, y1]: [number, number], [x2, y2]: [number, number], bow = 0.22) => {
-  const mx = (x1 + x2) / 2;
-  const my = (y1 + y2) / 2;
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  return `M${x1},${y1} Q${mx},${my - dist * bow} ${x2},${y2}`;
-};
-
-/** Far corners of the country, to show crews deploying beyond the regions. */
-const REACH = ["AK", "HI", "ME", "MN", "NY", "MI", "AZ", "OK"];
-
-type MapView = "regions" | "nationwide";
+/** The five regional teams (headquarters sits inside the West region). */
+const teamRegions = serviceRegions.filter((region) => region.id !== "corporate");
+const teamForState = (code: string) => teamRegions.find((region) => region.states.includes(code));
 
 /**
- * Interactive coverage map in two views:
- * - Regions: the 20 states our regional teams serve (the selected region
- *   brighter), with network lines from headquarters to each field office.
- * - Nationwide: every state, Alaska and Hawaii included, as deployable
- *   territory, with lines from headquarters reaching the far corners.
- * Hover a state for its name and coverage; select a state, pin or region to
- * bring up its details. Shapes come from U.S. Census boundaries.
+ * Coverage map colour key: each regional team has its own shade and a label
+ * spot (map units). Every other state carries the deeper deployment shade.
+ */
+const REGION_STYLE: Record<string, { fill: string; at: [number, number] }> = {
+  west: { fill: "#7aa7f7", at: [196, 262] },
+  southwest: { fill: "#48b5c4", at: [430, 482] },
+  midwest: { fill: "#a594f5", at: [462, 192] },
+  southeast: { fill: "#5a7fe0", at: [688, 316] },
+  northeast: { fill: "#b9d3f7", at: [800, 184] },
+};
+const DEPLOY_FILL = "#2a4272";
+
+/** Which side of its pin each office's city label sits on. */
+const PIN_LABEL: Record<string, "left" | "right" | "below"> = {
+  Anaheim: "below",
+  "Twin Falls": "right",
+  Dallas: "right",
+  Gainesville: "left",
+  "Winter Haven": "left",
+};
+
+/** The offices inside a region (the headquarters counts toward the West). */
+const officesIn = (states: readonly string[]) =>
+  offices.filter((item) => states.includes(item.state));
+
+const HQ = offices[0]!;
+
+const [MAP_W, MAP_H] = US_MAP_VIEWBOX.split(" ").slice(2).map(Number) as [number, number];
+const pct = ([x, y]: [number, number]) => ({ x: (x / MAP_W) * 100, y: (y / MAP_H) * 100 });
+
+/**
+ * Static, at-a-glance coverage map: regional teams in their own shades,
+ * every other state in the nationwide-deployment shade, and every office
+ * pinned and named. Labels are HTML on top of the SVG so they stay readable
+ * at phone sizes. Hovering a state (or a key entry) is a bonus, never required.
  */
 function CoverageMap({
-  view,
-  regionIndex,
-  onSelectRegion,
+  focusRegion,
   hoveredState,
   onHoverState,
 }: {
-  view: MapView;
-  regionIndex: number;
-  onSelectRegion: (index: number) => void;
+  focusRegion: string | null;
   hoveredState: string | null;
   onHoverState: (code: string | null) => void;
 }) {
-  const served = new Set(servedStates);
-  const region = serviceRegions[regionIndex];
-  const selectedStates = new Set(view === "regions" ? (region?.states ?? []) : []);
-  const selectedOffices = new Set(region?.offices ?? []);
   const hovered = usStates.find((state) => state.code === hoveredState);
-  const hoveredRegion = hovered ? serviceRegions[regionForState(hovered.code)] : undefined;
-  const [vbW, vbH] = US_MAP_VIEWBOX.split(" ").slice(2).map(Number) as [number, number];
-  const hq = officePins["Anaheim"]!;
-  const network =
-    view === "regions"
-      ? offices
-          .slice(1)
-          .map((item) => officePins[item.city])
-          .filter((pin): pin is [number, number] => Boolean(pin))
-      : REACH.map(stateCenter).filter((pin): pin is [number, number] => Boolean(pin));
+  const hoveredTeam = hovered ? teamForState(hovered.code) : undefined;
 
   return (
-    <div className="relative">
+    <div className="@container relative">
       <svg
         viewBox={US_MAP_VIEWBOX}
         className="block h-auto w-full"
         role="img"
-        aria-label={
-          view === "regions"
-            ? `Map: RAS regional teams serve ${servedStates.length} states across five regions from ${offices.length} offices`
-            : "Map: RAS deploys crews to every U.S. state, plus OCONUS"
-        }
+        aria-label={`Map of RAS coverage: headquarters in Anaheim, California; ${teamRegions.length} regional teams serving ${servedStates.length} states from offices in ${fieldOffices.map((item) => `${item.city}, ${item.state}`).join("; ")}; and crews that deploy to all 50 states and OCONUS.`}
       >
-        <defs>
-          <radialGradient id="map-glow" cx="50%" cy="45%" r="60%">
-            <stop offset="0%" stopColor="#5b7fc4" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#5b7fc4" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect x="0" y="0" width={vbW} height={vbH} fill="url(#map-glow)" />
-
         {usStates.map((state) => {
-          const isServed = served.has(state.code);
-          const isSelected = selectedStates.has(state.code);
-          const isHovered = state.code === hoveredState;
-          const fill =
-            view === "nationwide"
-              ? isHovered
-                ? "fill-[#8fb0ee]"
-                : "fill-[#5276bb]"
-              : isHovered
-                ? "fill-[#9bb6ea]"
-                : isSelected
-                  ? "fill-[#7d9fe0]"
-                  : isServed
-                    ? "fill-[#46679f]"
-                    : "fill-[#253a63]";
+          const team = teamForState(state.code);
+          const dimmed = focusRegion !== null && team?.id !== focusRegion;
           return (
             <path
               key={state.code}
               d={state.d}
               onMouseEnter={() => onHoverState(state.code)}
               onMouseLeave={() => onHoverState(null)}
-              onClick={isServed ? () => onSelectRegion(regionForState(state.code)) : undefined}
+              style={{ fill: team ? REGION_STYLE[team.id]?.fill : DEPLOY_FILL }}
               className={cn(
-                "stroke-navy-deep transition-[fill] duration-300 [stroke-width:1.1]",
-                fill,
-                isServed && "cursor-pointer",
+                "stroke-navy-deep transition-[opacity,filter] duration-300 [stroke-width:1.2]",
+                dimmed && "opacity-35",
+                state.code === hoveredState && "brightness-125",
               )}
             >
               <title>
-                {`${state.name} — ${isServed ? `${serviceRegions[regionForState(state.code)]?.short ?? ""} region` : "nationwide deployment"}`}
+                {`${state.name} — ${team ? `${team.short} regional team` : "nationwide deployment"}`}
               </title>
             </path>
           );
         })}
-
-        {/* Network lines from headquarters */}
-        <g key={view} className="pointer-events-none">
-          {network.map((pin, index) => (
-            <path
-              key={`${pin[0]}-${pin[1]}`}
-              d={arcPath(hq, pin, view === "nationwide" ? 0.18 : 0.24)}
-              className="map-arc fill-none stroke-white/55 [stroke-width:1.4]"
-              style={{ animationDelay: `${index * 120}ms` }}
-            />
-          ))}
-          {view === "nationwide"
-            ? network.map((pin) => (
-                <circle
-                  key={`dot-${pin[0]}`}
-                  cx={pin[0]}
-                  cy={pin[1]}
-                  r="3.2"
-                  className="fill-white/85"
-                />
-              ))
-            : null}
-        </g>
-
-        {/* Labels for the selected region only — the rest stays clean. */}
-        {usStates
-          .filter((state) => selectedStates.has(state.code))
-          .map((state) => {
-            const [dx, dy] = LABEL_NUDGE[state.code] ?? [0, 0];
-            return (
-              <text
-                key={state.code}
-                x={state.c[0] + dx}
-                y={state.c[1] + dy}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                className="pointer-events-none select-none fill-navy-deep font-display text-[11px] font-bold tracking-[0.06em]"
-              >
-                {state.code}
-              </text>
-            );
-          })}
-
-        {/* Offices */}
-        {offices.map((item) => {
-          const pin = officePins[item.city];
-          if (!pin) return null;
-          const active = view === "regions" && selectedOffices.has(item.name);
-          const corporate = item.name === "Corporate Office";
-          return (
-            <g
-              key={item.name}
-              transform={`translate(${pin[0]} ${pin[1]})`}
-              role="button"
-              tabIndex={0}
-              aria-label={`${item.city}, ${item.state} — ${item.region}`}
-              aria-pressed={active}
-              onClick={() => onSelectRegion(regionForOffice(item.name))}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  onSelectRegion(regionForOffice(item.name));
-                }
-              }}
-              className="cursor-pointer outline-none [&:focus-visible_.ring]:stroke-white"
-            >
-              {active || (corporate && view === "nationwide") ? (
-                <circle
-                  r="16"
-                  className="animate-ping fill-safety-red/40 [animation-duration:2.2s] motion-reduce:hidden"
-                  style={{ transformBox: "fill-box", transformOrigin: "center" }}
-                />
-              ) : null}
-              <circle
-                r="14"
-                className="ring fill-transparent stroke-transparent [stroke-width:2]"
-              />
-              {corporate ? (
-                <rect
-                  x="-8"
-                  y="-8"
-                  width="16"
-                  height="16"
-                  rx="3"
-                  className="fill-safety-red stroke-white [stroke-width:2.5]"
-                />
-              ) : (
-                <circle r="6.5" className="fill-safety-red stroke-white [stroke-width:2.5]" />
-              )}
-              {active ? (
-                <g transform={`translate(0 ${pin[1] < 90 ? 30 : -22})`}>
-                  <rect
-                    x={-(item.city.length * 4.4 + 26)}
-                    y="-12"
-                    width={item.city.length * 8.8 + 52}
-                    height="24"
-                    rx="4"
-                    className="fill-white"
-                  />
-                  <text
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="fill-navy-deep font-display text-[12px] font-semibold uppercase tracking-[0.08em]"
-                  >
-                    {item.city}, {item.state}
-                  </text>
-                </g>
-              ) : null}
-            </g>
-          );
-        })}
       </svg>
+
+      {/* Region names */}
+      {teamRegions.map((region) => {
+        const style = REGION_STYLE[region.id];
+        if (!style) return null;
+        const { x, y } = pct(style.at);
+        return (
+          <span
+            key={region.id}
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-[0.35em] whitespace-nowrap rounded-full bg-navy-deep/85 px-[0.6em] py-[0.25em] font-display text-[clamp(0.5rem,1.45cqw,0.76rem)] font-semibold uppercase leading-none tracking-[0.12em] text-white ring-1 ring-white/15 transition-opacity duration-300",
+              focusRegion !== null && focusRegion !== region.id && "opacity-40",
+            )}
+            style={{ left: `${x}%`, top: `${y}%` }}
+          >
+            <span className="size-[0.7em] rounded-full" style={{ background: style.fill }} />
+            {region.short}
+          </span>
+        );
+      })}
+
+      {/* Offices */}
+      {offices.map((item) => {
+        const pin = officePins[item.city];
+        if (!pin) return null;
+        const { x, y } = pct(pin);
+        const corporate = item.name === "Corporate Office";
+        const side = PIN_LABEL[item.city] ?? "right";
+        return (
+          <span key={item.name} aria-hidden="true" className="pointer-events-none">
+            {corporate ? (
+              <span
+                className="absolute size-[clamp(0.8rem,2.2cqw,1.25rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-safety-red/30"
+                style={{ left: `${x}%`, top: `${y}%` }}
+              />
+            ) : null}
+            <span
+              className={cn(
+                "absolute -translate-x-1/2 -translate-y-1/2 bg-safety-red shadow-[0_2px_6px_rgb(0_0_0/0.45)] ring-2 ring-white",
+                corporate
+                  ? "size-[clamp(0.5rem,1.3cqw,0.75rem)] rounded-[2px]"
+                  : "size-[clamp(0.45rem,1.15cqw,0.68rem)] rounded-full",
+              )}
+              style={{ left: `${x}%`, top: `${y}%` }}
+            />
+            <span
+              className={cn(
+                "absolute whitespace-nowrap font-display text-[clamp(0.52rem,1.5cqw,0.82rem)] font-semibold uppercase leading-none tracking-[0.08em] text-white [text-shadow:0_1px_2px_#0f1830,0_0_6px_#0f1830,0_0_10px_#0f1830]",
+                side === "below" ? "-translate-x-1/2" : "-translate-y-1/2",
+              )}
+              style={
+                side === "left"
+                  ? { right: `calc(${100 - x}% + 0.7em)`, top: `${y}%` }
+                  : side === "right"
+                    ? { left: `calc(${x}% + 0.7em)`, top: `${y}%` }
+                    : { left: `${x}%`, top: `calc(${y}% + 0.9em)` }
+              }
+            >
+              {item.city}
+              {corporate ? (
+                <span className="ml-[0.35em] rounded-[3px] bg-safety-red px-[0.35em] py-[0.15em] [text-shadow:none]">
+                  HQ
+                </span>
+              ) : null}
+            </span>
+          </span>
+        );
+      })}
+
+      {/* OCONUS */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[3%] right-[1.5%] inline-flex items-center gap-[0.4em] rounded-full border border-white/25 bg-navy-deep/80 px-[0.7em] py-[0.35em] font-display text-[clamp(0.5rem,1.4cqw,0.74rem)] font-semibold uppercase leading-none tracking-[0.12em] text-white"
+      >
+        <Earth className="size-[1.1em]" /> + OCONUS
+      </span>
 
       {hovered ? (
         <span
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-white px-2.5 py-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card"
+          className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-white px-2.5 py-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card sm:block"
           style={{
-            left: `${(hovered.c[0] / vbW) * 100}%`,
-            top: `calc(${(hovered.c[1] / vbH) * 100}% - 0.75rem)`,
+            left: `${pct(hovered.c).x}%`,
+            top: `calc(${pct(hovered.c).y}% - 0.75rem)`,
           }}
         >
           {hovered.name}
-          <span className="ml-1.5 text-brand/70">
-            {hoveredRegion ? `· ${hoveredRegion.short} region` : "· Nationwide deployment"}
+          <span className="ml-1.5 text-brand">
+            {hoveredTeam ? `· ${hoveredTeam.short} regional team` : "· Nationwide deployment"}
           </span>
         </span>
       ) : null}
@@ -335,17 +259,11 @@ export function ContactPage() {
           interestOptions.filter((item) => item === option || current.includes(item)),
     );
   };
-  /** The headquarters (0) or one of the five regional offices. */
-  const [regionIndex, setRegionIndex] = useState(0);
-  /** Map view: the regional teams, or the full nationwide reach. */
-  const [mapView, setMapView] = useState<MapView>("regions");
-  const region = serviceRegions[regionIndex] ?? serviceRegions[0]!;
-  const regionOffices = region.offices
-    .map((name) => offices.find((item) => item.name === name))
-    .filter((item): item is (typeof offices)[number] => Boolean(item));
+  /** A regional team highlighted from the map key (hover only, optional). */
+  const [focusRegion, setFocusRegion] = useState<string | null>(null);
   /** The option a visitor arrived for (e.g. "Partner with RAS"), shown above the form. */
   const [prefilled, setPrefilled] = useState<string | null>(null);
-  /** A served state highlighted from the map, the directory or the state chips. */
+  /** The state under the pointer on the map. */
   const [hoveredState, setHoveredState] = useState<string | null>(null);
 
   // "#partner" or "#interest-<division>" (from anywhere on the site, or the
@@ -462,19 +380,7 @@ export function ContactPage() {
         />
         <div className="site-container grid gap-6 py-7 sm:py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-14 lg:py-11">
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-700">
-            <nav aria-label="Breadcrumb">
-              <ol className="flex items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-on-dark-muted">
-                <li>
-                  <Link to="/" className="transition-colors hover:text-on-dark">
-                    Home
-                  </Link>
-                </li>
-                <li aria-hidden="true">/</li>
-                <li aria-current="page" className="text-on-dark">
-                  Contact
-                </li>
-              </ol>
-            </nav>
+            <HeroBreadcrumbs crumbs={[{ label: "Contact" }]} />
             <h1 className="display-title mt-3 text-[2.5rem] text-on-dark sm:text-[3.3rem] lg:text-[3.9rem]">
               Let’s build what’s next.
             </h1>
@@ -973,384 +879,208 @@ export function ContactPage() {
             }
           />
 
-          <div className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-12 lg:gap-6">
+          <div className="mt-8 grid gap-5 lg:mt-10">
             {/* Map card */}
-            <Reveal className="min-w-0 lg:col-span-8">
-              <div className="surface-dark relative isolate flex h-full flex-col overflow-hidden rounded-xl bg-navy-deep shadow-[0_40px_80px_-50px_rgb(5_10_25/0.9)]">
+            <Reveal className="min-w-0">
+              <div className="surface-dark relative isolate flex flex-col overflow-hidden rounded-xl bg-navy-deep shadow-[0_40px_80px_-50px_rgb(5_10_25/0.9)]">
                 <div
-                  className="diagonal-lines absolute inset-0 -z-10 opacity-20"
+                  className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_40%,rgb(91_127_196/0.16),transparent_65%)]"
                   aria-hidden="true"
                 />
 
-                {/* Toolbar: view switch + OCONUS */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-on-dark/10 px-4 py-3 sm:px-6">
-                  <div
-                    role="radiogroup"
-                    aria-label="Map view"
-                    className="inline-flex rounded-full border border-on-dark/15 bg-on-dark/[0.06] p-1"
-                  >
-                    {(
-                      [
-                        ["regions", "Regional teams"],
-                        ["nationwide", "Nationwide reach"],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        role="radio"
-                        aria-checked={mapView === id}
-                        onClick={() => setMapView(id)}
-                        className={cn(
-                          "min-h-9 rounded-full px-3.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.1em] transition-colors sm:px-4",
-                          mapView === id
-                            ? "bg-white text-navy-deep shadow-sm"
-                            : "text-on-dark hover:text-on-dark",
-                        )}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-mist/40 bg-mist/10 px-3 py-1.5 font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-mist">
-                    <Earth className="size-3.5" aria-hidden="true" /> + OCONUS deployment
-                  </span>
-                </div>
-
-                <div className="px-2 pt-3 sm:px-5 sm:pt-4">
-                  <CoverageMap
-                    view={mapView}
-                    regionIndex={regionIndex}
-                    onSelectRegion={(index) => {
-                      if (index < 0) return;
-                      setRegionIndex(index);
-                      setMapView("regions");
-                    }}
-                    hoveredState={hoveredState}
-                    onHoverState={setHoveredState}
-                  />
-                </div>
-
-                {/* Legend */}
-                <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 pb-4 pt-1 font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-on-dark-muted">
-                  <li className="flex items-center gap-2">
-                    <span
-                      className="size-3 rounded-[3px] border-2 border-white bg-safety-red"
-                      aria-hidden="true"
-                    />
-                    Headquarters
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span
-                      className="size-3 rounded-full border-2 border-white bg-safety-red"
-                      aria-hidden="true"
-                    />
-                    Field offices
-                  </li>
-                  {mapView === "regions" ? (
-                    <>
-                      <li className="flex items-center gap-2">
-                        <span className="size-3 rounded-[3px] bg-[#46679f]" aria-hidden="true" />
-                        States we serve
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <span className="size-3 rounded-[3px] bg-[#7d9fe0]" aria-hidden="true" />
-                        Selected region
-                      </li>
-                    </>
-                  ) : (
+                {/* Header + pin legend */}
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-b border-on-dark/10 px-4 py-3.5 sm:px-6">
+                  <p className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-on-dark">
+                    {offices.length} offices · {teamRegions.length} regional teams ·{" "}
+                    <span className="text-mist">Nationwide deployment</span>
+                  </p>
+                  <ul className="flex items-center gap-4 font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-on-dark">
                     <li className="flex items-center gap-2">
-                      <span className="size-3 rounded-[3px] bg-[#5276bb]" aria-hidden="true" />
-                      Deployable nationwide
+                      <span
+                        className="size-3 rounded-[2px] bg-safety-red ring-2 ring-white"
+                        aria-hidden="true"
+                      />
+                      Headquarters
                     </li>
-                  )}
-                </ul>
-
-                {/* Phones & tablets: region selector */}
-                <div
-                  role="tablist"
-                  aria-label="Offices and regions"
-                  className="flex gap-2 overflow-x-auto border-t border-on-dark/10 px-4 py-3 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
-                >
-                  {serviceRegions.map((item, index) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={index === regionIndex && mapView === "regions"}
-                      onClick={() => {
-                        setRegionIndex(index);
-                        setMapView("regions");
-                      }}
-                      className={cn(
-                        "shrink-0 rounded-full border px-3.5 py-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.08em] transition-colors",
-                        index === regionIndex && mapView === "regions"
-                          ? "border-white bg-white text-navy-deep"
-                          : "border-on-dark/25 text-on-dark",
-                      )}
-                    >
-                      {item.id === "corporate" ? "Headquarters" : item.short}
-                    </button>
-                  ))}
+                    <li className="flex items-center gap-2">
+                      <span
+                        className="size-2.5 rounded-full bg-safety-red ring-2 ring-white"
+                        aria-hidden="true"
+                      />
+                      Field office
+                    </li>
+                  </ul>
                 </div>
 
-                {/* Details */}
-                <div
-                  key={`${region.id}-${mapView}`}
-                  className="mt-auto border-t border-on-dark/10 bg-navy-deep/60 p-5 animate-in fade-in duration-300 sm:p-6"
-                  aria-live="polite"
-                >
-                  {mapView === "nationwide" ? (
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div className="min-w-0 max-w-xl">
-                        <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
-                          Nationwide deployment capability
-                        </p>
-                        <h3 className="mt-1 font-display text-[1.7rem] font-semibold uppercase leading-tight text-on-dark">
-                          Anywhere the work is
-                        </h3>
-                        <p className="mt-2 text-[0.95rem] leading-relaxed text-on-dark">
-                          From our five offices, RAS mobilizes labor, equipment and resources to any
-                          state—Alaska and Hawaii included—and supports OCONUS requirements.
-                        </p>
-                      </div>
-                      <a
-                        href={OFFICE_TEL}
-                        className="flex min-h-11 items-center justify-center gap-2 rounded-sm bg-white px-4 font-display text-sm font-semibold tracking-[0.04em] text-navy-deep transition-colors hover:bg-mist"
-                      >
-                        <Phone className="size-4" aria-hidden="true" /> {OFFICE_PHONE}
-                      </a>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
-                            {region.id === "corporate"
-                              ? "Anaheim, California"
-                              : `Serving ${region.states.length} state${region.states.length === 1 ? "" : "s"}`}
-                          </p>
-                          <h3 className="mt-1 font-display text-[1.7rem] font-semibold uppercase leading-tight text-on-dark">
-                            {region.name}
-                          </h3>
-                        </div>
-                        <div className="flex flex-wrap gap-2.5">
-                          <a
-                            href={OFFICE_TEL}
-                            className="flex min-h-11 items-center justify-center gap-2 rounded-sm bg-white px-4 font-display text-sm font-semibold tracking-[0.04em] text-navy-deep transition-colors hover:bg-mist"
-                          >
-                            <Phone className="size-4" aria-hidden="true" /> {OFFICE_PHONE}
-                          </a>
-                          <a
-                            href={SERVICE_REQUEST_URL}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex min-h-11 items-center justify-center gap-2 rounded-sm border border-on-dark/30 px-4 font-display text-xs font-semibold uppercase tracking-[0.14em] text-on-dark transition-colors hover:bg-on-dark/10"
-                          >
-                            Request service <ArrowUpRight className="size-4" aria-hidden="true" />
-                          </a>
-                        </div>
-                      </div>
+                <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_21rem]">
+                  <div className="self-center px-2 pb-2 pt-4 sm:px-6 sm:pb-4 sm:pt-6">
+                    <CoverageMap
+                      focusRegion={focusRegion}
+                      hoveredState={hoveredState}
+                      onHoverState={setHoveredState}
+                    />
+                  </div>
 
-                      {region.id === "corporate" ? (
-                        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-on-dark">
-                          <address className="not-italic">{offices[0]!.lines.join(" · ")}</address>
-                          <a
-                            href={offices[0]!.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-mist hover:text-white"
-                          >
-                            Directions <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                          </a>
-                        </div>
-                      ) : (
-                        <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:gap-6">
-                          <div>
-                            <p className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-on-dark-muted">
-                              States served
-                            </p>
-                            <ul className="mt-2 flex flex-wrap gap-1.5">
-                              {region.states.map((code) => (
-                                <li key={code}>
-                                  <button
-                                    type="button"
-                                    aria-label={`${stateName(code)}: a state we serve`}
-                                    onMouseEnter={() => setHoveredState(code)}
-                                    onMouseLeave={() => setHoveredState(null)}
-                                    onFocus={() => setHoveredState(code)}
-                                    onBlur={() => setHoveredState(null)}
-                                    className={cn(
-                                      "min-h-8 rounded-sm border px-2.5 font-display text-[0.85rem] font-semibold tracking-[0.04em] transition-colors",
-                                      hoveredState === code
-                                        ? "border-white bg-white text-navy-deep"
-                                        : "border-on-dark/20 bg-on-dark/[0.06] text-on-dark hover:border-on-dark/50",
-                                    )}
-                                  >
-                                    {stateName(code)}
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <p className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-on-dark-muted">
-                              Field offices
-                            </p>
-                            {regionOffices.length ? (
-                              <ul className="mt-2 space-y-1.5">
-                                {regionOffices.map((item) => (
-                                  <li key={item.name}>
-                                    <a
-                                      href={item.href}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="group inline-flex items-center gap-2 text-on-dark hover:text-mist"
-                                    >
-                                      <MapPin
-                                        className="size-4 shrink-0 text-safety-red"
-                                        aria-hidden="true"
-                                      />
-                                      <span className="font-display text-[1.02rem] font-semibold uppercase tracking-[0.04em]">
-                                        {item.city}, {item.state}
-                                      </span>
-                                      <ArrowUpRight
-                                        className="size-3.5 text-on-dark/50 group-hover:text-mist"
-                                        aria-hidden="true"
-                                      />
-                                    </a>
-                                  </li>
-                                ))}
-                              </ul>
+                  {/* Colour key: every region, its offices and states */}
+                  <ul
+                    aria-label="Regional teams and coverage"
+                    className="grid gap-px border-t border-on-dark/10 bg-on-dark/10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1 xl:border-l xl:border-t-0"
+                  >
+                    {teamRegions.map((item) => {
+                      const fill = REGION_STYLE[item.id]?.fill;
+                      const here = officesIn(item.states);
+                      return (
+                        <li
+                          key={item.id}
+                          onMouseEnter={() => setFocusRegion(item.id)}
+                          onMouseLeave={() => setFocusRegion(null)}
+                          className="bg-navy-deep px-4 py-3.5 transition-colors hover:bg-[#16223f] sm:px-5"
+                        >
+                          <p className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-on-dark">
+                            <span
+                              className="size-3.5 shrink-0 rounded-[3px]"
+                              style={{ background: fill }}
+                              aria-hidden="true"
+                            />
+                            {item.short}
+                            <span className="ml-auto font-display text-[0.72rem] tracking-[0.12em] text-mist">
+                              {item.states.length} state{item.states.length === 1 ? "" : "s"}
+                            </span>
+                          </p>
+                          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] font-semibold text-on-dark">
+                            {here.length ? (
+                              here.map((office) => (
+                                <a
+                                  key={office.name}
+                                  href={office.href}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 hover:text-mist"
+                                >
+                                  <MapPin
+                                    className="size-3.5 shrink-0 text-safety-red"
+                                    aria-hidden="true"
+                                  />
+                                  {office.city}, {office.state}
+                                  {office.name === "Corporate Office" ? " (HQ)" : ""}
+                                </a>
+                              ))
                             ) : (
-                              <p className="mt-2 text-[0.93rem] leading-snug text-on-dark">
-                                Served by our regional team and the Anaheim headquarters.
-                              </p>
+                              <span className="font-normal">Served by our regional team</span>
                             )}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
+                          </p>
+                          <p className="mt-1 text-[0.82rem] leading-snug text-on-dark">
+                            {item.states.map(stateName).join(", ")}
+                          </p>
+                        </li>
+                      );
+                    })}
+                    <li className="bg-navy-deep px-4 py-3.5 sm:px-5">
+                      <p className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-on-dark">
+                        <span
+                          className="size-3.5 shrink-0 rounded-[3px] ring-1 ring-white/30"
+                          style={{ background: DEPLOY_FILL }}
+                          aria-hidden="true"
+                        />
+                        Nationwide deployment
+                      </p>
+                      <p className="mt-1.5 text-[0.88rem] font-semibold text-on-dark">
+                        All 50 states + OCONUS
+                      </p>
+                      <p className="mt-1 text-[0.82rem] leading-snug text-on-dark">
+                        Crews, equipment and resources mobilize from any office.
+                      </p>
+                    </li>
+                  </ul>
                 </div>
               </div>
             </Reveal>
 
-            {/* Directory + nationwide */}
-            <Reveal delay={120} className="flex min-w-0 flex-col gap-4 lg:col-span-4">
-              <div className="hidden overflow-hidden rounded-xl border border-border bg-card lg:block">
-                <p className="flex items-baseline justify-between gap-3 border-b border-border px-5 py-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
-                  Offices &amp; regions
-                  <span className="text-muted-foreground">
-                    {servedStates.length} states · {offices.length} offices
-                  </span>
+            {/* Headquarters, deployment, licence */}
+            <Reveal
+              delay={120}
+              className="grid min-w-0 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+            >
+              <div className="rounded-xl border border-border bg-card p-5">
+                <p className="flex items-center gap-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
+                  <Building2 className="size-4 text-brand" aria-hidden="true" />
+                  Corporate headquarters
                 </p>
-                <ul
-                  role="tablist"
-                  aria-label="Offices and regions"
-                  className="divide-y divide-border"
-                >
-                  {serviceRegions.map((item, index) => {
-                    const active = index === regionIndex && mapView === "regions";
-                    const cities = item.offices
-                      .map((name) => offices.find((office) => office.name === name))
-                      .filter(Boolean)
-                      .map((office) => `${office!.city}, ${office!.state}`);
-                    return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => {
-                            setRegionIndex(index);
-                            setMapView("regions");
-                          }}
-                          className={cn(
-                            "relative flex w-full items-center gap-3.5 px-5 py-3 text-left transition-colors",
-                            active ? "bg-tint" : "hover:bg-tint/60",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "absolute inset-y-0 left-0 w-1",
-                              active ? "bg-brand" : "bg-transparent",
-                            )}
-                            aria-hidden="true"
-                          />
-                          <span
-                            className={cn(
-                              "grid size-9 shrink-0 place-items-center rounded-full",
-                              active ? "bg-brand text-white" : "bg-tint text-brand",
-                            )}
-                          >
-                            {item.id === "corporate" ? (
-                              <Building2 className="size-4" aria-hidden="true" />
-                            ) : (
-                              <MapPin className="size-4" aria-hidden="true" />
-                            )}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block font-display text-[1.02rem] font-semibold uppercase leading-tight text-brand-ink">
-                              {item.name}
-                            </span>
-                            <span className="mt-0.5 block text-[0.82rem] leading-snug text-muted-foreground">
-                              {item.id === "corporate"
-                                ? "Anaheim, CA"
-                                : [item.states.join(", "), ...cities].join(" · ")}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <address className="mt-2.5 text-[0.98rem] not-italic leading-relaxed text-foreground">
+                  {HQ.lines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </address>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <a
+                    href={OFFICE_TEL}
+                    className="flex min-h-11 items-center justify-center gap-2 rounded-sm bg-brand px-4 font-display text-sm font-semibold tracking-[0.04em] text-white transition-colors hover:bg-brand-ink"
+                  >
+                    <Phone className="size-4" aria-hidden="true" /> {OFFICE_PHONE}
+                  </a>
+                  <a
+                    href={HQ.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-sm border border-border px-4 font-display text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink transition-colors hover:border-brand/40"
+                  >
+                    Directions <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setMapView("nationwide")}
-                aria-pressed={mapView === "nationwide"}
-                className={cn(
-                  "group rounded-xl border p-5 text-left transition-[border-color,background-color,box-shadow]",
-                  mapView === "nationwide"
-                    ? "border-brand bg-brand/[0.05] shadow-[inset_0_0_0_1px_var(--color-brand)]"
-                    : "border-border bg-tint hover:border-brand/40",
-                )}
-              >
-                <span className="flex items-center gap-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
+              <div className="rounded-xl border border-border bg-tint p-5 md:row-span-2 lg:row-span-1">
+                <p className="flex items-center gap-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
                   <Earth className="size-4 text-brand" aria-hidden="true" />
-                  Nationwide deployment
-                  <ArrowRight
-                    className="ml-auto size-4 text-brand/50 transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className="mt-2 block text-[0.93rem] leading-relaxed text-foreground">
-                  Our offices anchor five regions, but our crews aren’t limited to them. RAS
-                  mobilizes labor, equipment and resources anywhere in the country—and OCONUS.
-                </span>
-                <span className="mt-3 block font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-brand">
-                  {mapView === "nationwide" ? "Showing on the map" : "Show on the map"}
-                </span>
-              </button>
+                  Nationwide deployment capability
+                </p>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-foreground">
+                  Our offices anchor five regional teams, but our crews aren’t limited to them. RAS
+                  mobilizes labor, equipment and resources to any state, and provides remote,
+                  contingency, expeditionary and international (OCONUS) support.
+                </p>
+                <ul className="mt-4 grid grid-cols-3 gap-2 text-center">
+                  {[
+                    ["50", "States"],
+                    ["24/7/365", "Response"],
+                    ["OCONUS", "Support"],
+                  ].map(([value, label]) => (
+                    <li key={label} className="rounded-md border border-border bg-card px-2 py-2.5">
+                      <span className="block font-display text-[1.05rem] font-bold leading-none text-brand-ink">
+                        {value}
+                      </span>
+                      <span className="mt-1 block font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-foreground">
+                        {label}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               <a
                 href={CSLB_LICENSE.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-3.5 transition-colors hover:border-brand/40"
+                className="group flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-brand/40"
               >
-                <span className="min-w-0">
-                  <span className="block font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                    California Contractor License
-                  </span>
-                  <span className="block font-display text-[1.05rem] font-semibold tracking-[0.03em] text-brand-ink">
-                    CSLB #{CSLB_LICENSE.number}
-                  </span>
+                <span className="flex items-center gap-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
+                  <ClipboardCheck className="size-4 text-brand" aria-hidden="true" />
+                  California contractor license
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1 font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-brand">
-                  Verify <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                <span className="mt-2.5 block font-display text-[1.6rem] font-bold leading-none tracking-[0.02em] text-brand-ink">
+                  CSLB #{CSLB_LICENSE.number}
+                </span>
+                <span className="mt-2 block text-[0.93rem] text-foreground">
+                  Classifications {CSLB_LICENSE.classes}
+                </span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-4 font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-brand">
+                  Verify with the CSLB{" "}
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </span>
               </a>
             </Reveal>

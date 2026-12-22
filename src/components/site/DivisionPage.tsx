@@ -2,11 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, MessageSquareText, Phone, Send } from "lucide-react";
 
-import { capabilityStatement, naicsFor, pastPerformanceFor } from "@/data/company";
-import { capabilitiesFor } from "@/data/capabilities";
+import { capabilityStatement, naicsFor } from "@/data/company";
 import { divisionFaqs } from "@/data/faqs";
 import { marketsForDivision } from "@/data/markets";
-import { marketDetails, projectDetails, projectLink } from "@/data/panels";
 import {
   EMERGENCY_PHONE,
   EMERGENCY_TEL,
@@ -15,15 +13,7 @@ import {
   type Division,
 } from "@/data/site";
 import { cn } from "@/lib/utils";
-import {
-  BandHeading,
-  BandIcon,
-  FaqBand,
-  LandingHero,
-  PanelStrip,
-  PhotoCredit,
-  PartnerBand,
-} from "./Landing";
+import { BandHeading, FaqBand, LandingHero, PhotoCredit, PartnerBand } from "./Landing";
 import { SectionNav } from "./Enterprise";
 import { ButtonLink, CheckList, Paragraphs, Reveal, TrustBadges } from "./Shared";
 
@@ -402,26 +392,27 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
 }
 
 /**
- * The last section on every division page: all six divisions in one compact
- * row (the current one marked), so visitors can move on without scrolling back.
+ * The last section on every division page: all six divisions as one row of
+ * cards (the current one marked), so visitors can move on without scrolling
+ * back. Each card carries the division's own two-line tagline.
  */
 function DivisionNavigator({ current }: { current: string }) {
   return (
-    <section aria-labelledby="all-divisions-title" className="border-t border-border bg-white">
-      <div className="site-container py-9 lg:py-11">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <section aria-labelledby="all-divisions-title" className="border-t border-border bg-tint">
+      <div className="site-container py-8 sm:py-9 lg:py-10">
+        <div className="flex items-end justify-between gap-6">
           <div>
             <p className="eyebrow tracking-[0.24em]">Connected expertise</p>
             <h2
               id="all-divisions-title"
-              className="mt-1.5 font-display text-[1.75rem] font-semibold uppercase leading-tight text-brand-ink sm:text-[2rem]"
+              className="display-title mt-1.5 text-[1.7rem] text-brand-ink sm:text-[2.1rem]"
             >
               Explore other divisions.
             </h2>
           </div>
           <Link
             to="/divisions"
-            className="group inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
+            className="group hidden min-h-10 shrink-0 items-center gap-2.5 rounded-sm border border-brand/30 bg-white px-4 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:inline-flex"
           >
             All six divisions
             <ArrowRight
@@ -430,27 +421,30 @@ function DivisionNavigator({ current }: { current: string }) {
             />
           </Link>
         </div>
-        <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          {divisions.map((item) => {
+        <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-6">
+          {divisions.map((item, index) => {
             const active = item.path === current;
             return (
-              <li key={item.path}>
+              <Reveal as="li" key={item.path} delay={index * 40} className="h-full">
                 <Link
                   to={item.path}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group flex h-full items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] duration-200 sm:p-3.5",
+                    "group relative flex h-full items-center gap-3 overflow-hidden rounded-lg border bg-white p-3 outline-none transition-[border-color,box-shadow,transform] duration-300 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-tint motion-reduce:transition-none sm:p-3.5",
                     active
-                      ? "border-brand bg-brand text-white"
-                      : "border-border bg-white hover:border-brand/40 hover:shadow-[0_12px_28px_-20px_rgb(15_25_55/0.6)]",
+                      ? "border-brand/50 shadow-[0_14px_30px_-22px_rgb(15_25_55/0.55)]"
+                      : "border-border hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_18px_34px_-24px_rgb(15_25_55/0.6)] motion-reduce:hover:translate-y-0",
                   )}
                 >
+                  {/* Accent bar: always on for the current division, slides in on hover. */}
                   <span
                     className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-md",
-                      active ? "bg-white" : "bg-tint",
+                      "absolute inset-x-0 top-0 h-[3px] origin-left bg-brand transition-transform duration-500 ease-out motion-reduce:transition-none",
+                      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                     )}
-                  >
+                    aria-hidden="true"
+                  />
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-tint ring-1 ring-border sm:size-11">
                     <img
                       src={item.icon.dark}
                       alt=""
@@ -462,23 +456,34 @@ function DivisionNavigator({ current }: { current: string }) {
                   <span className="min-w-0">
                     <span
                       className={cn(
-                        "block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.03em]",
-                        active ? "text-white" : "text-brand-ink group-hover:text-brand",
+                        "block font-display text-[0.98rem] font-semibold uppercase leading-tight tracking-[0.03em] sm:text-[1.05rem]",
+                        active ? "text-brand" : "text-brand-ink group-hover:text-brand",
                       )}
                     >
                       {item.title}
                     </span>
                     {active ? (
-                      <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-mist">
+                      <span className="mt-0.5 block font-display text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-brand">
                         You’re here
                       </span>
-                    ) : null}
+                    ) : (
+                      <span className="mt-0.5 hidden text-[0.8rem] leading-snug text-muted-foreground sm:line-clamp-2 xl:hidden">
+                        {item.lines.join(" ")}
+                      </span>
+                    )}
                   </span>
                 </Link>
-              </li>
+              </Reveal>
             );
           })}
         </ul>
+        <Link
+          to="/divisions"
+          className="group mt-4 flex min-h-11 items-center justify-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand sm:hidden"
+        >
+          All six divisions
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );
@@ -511,18 +516,13 @@ export function QuestionsAside() {
 
 export function DivisionPage({ division }: { division: Division }) {
   const served = marketsForDivision(division.path);
-  const proof = pastPerformanceFor(division.path);
   const naics = naicsFor(division.path);
   const faqs = divisionFaqs(division);
   const number = divisions.findIndex((item) => item.path === division.path) + 1;
-  const caps = capabilitiesFor(division.path);
-  // Markets appear in the photo strip when there's little past performance;
-  // otherwise they sit in "Where we deliver" beside the capabilities.
-  const marketsInStrip = proof.length < 2;
 
   // Flow for a buyer, kept tight: who we are and our credentials at a glance
-  // → what we do → why trust us (and how we deliver) → proof → where it
-  // applies → answers → act → explore the other divisions.
+  // → what we do → why trust us (and how we deliver) → markets served →
+  // answers → act → explore the other divisions.
   return (
     <div className="compact-sections">
       <LandingHero
@@ -571,10 +571,7 @@ export function DivisionPage({ division }: { division: Division }) {
         items={[
           { id: "capabilities", label: "Services" },
           { id: "experience", label: "Why RAS" },
-          marketsInStrip
-            ? { id: "markets-served", label: "Markets" }
-            : { id: "proven-results", label: "Results" },
-          { id: "where-we-deliver", label: "Where we deliver" },
+          ...(served.length ? [{ id: "markets-served", label: "Markets" }] : []),
           { id: "faq", label: "FAQ" },
         ]}
         cta={
@@ -601,34 +598,35 @@ export function DivisionPage({ division }: { division: Division }) {
         aria-labelledby="expertise-title"
         className="scroll-mt-28 border-y border-border bg-tint"
       >
-        <div className="site-container py-11 sm:py-12 lg:py-16">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
-            <Reveal>
+        <div className="site-container py-10 sm:py-12 lg:py-14">
+          {/* Two equal-height columns: the photo stretches to match the text. */}
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-stretch lg:gap-12">
+            <Reveal className="flex flex-col">
               <p className="eyebrow tracking-[0.24em]">Experience you can verify</p>
               <h2
                 id="expertise-title"
-                className="display-title mt-2 text-[2.3rem] text-brand-ink sm:text-5xl"
+                className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem] lg:text-[2.6rem]"
               >
                 {division.intro.title}
               </h2>
               <Paragraphs items={division.intro.paragraphs} visible={1} collapse="all" />
               {/* How we deliver — the four commitments, condensed */}
-              <div className="mt-7">
-                <h3 className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
+              <div className="mt-6">
+                <h3 className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
                   How we deliver
                 </h3>
-                <ol className="mt-3 grid grid-cols-2 gap-2.5">
+                <ol className="mt-2.5 grid grid-cols-2 gap-2">
                   {capabilityStatement.motto.map((step, index) => (
-                    <li key={step} className="rounded-lg border border-border bg-white p-3.5">
-                      <span className="flex items-center gap-2.5">
-                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand font-display text-[0.8rem] font-bold text-white">
+                    <li key={step} className="rounded-md border border-border bg-white px-3 py-2.5">
+                      <span className="flex items-center gap-2">
+                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand font-display text-[0.75rem] font-bold text-white">
                           {index + 1}
                         </span>
-                        <span className="font-display text-[1rem] font-semibold uppercase leading-tight text-brand-ink">
+                        <span className="font-display text-[0.95rem] font-semibold uppercase leading-tight text-brand-ink">
                           {step.replace(/\.$/, "")}
                         </span>
                       </span>
-                      <p className="mt-2 hidden text-[0.88rem] leading-snug text-muted-foreground sm:block">
+                      <p className="mt-1.5 hidden text-[0.85rem] leading-snug text-muted-foreground sm:block">
                         {division.approach[index]}
                       </p>
                     </li>
@@ -636,15 +634,15 @@ export function DivisionPage({ division }: { division: Division }) {
                 </ol>
               </div>
               {naics.length ? (
-                <div className="mt-6">
+                <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    NAICS codes
+                    NAICS
                   </p>
-                  <ul className="mt-2.5 flex flex-wrap gap-2">
+                  <ul className="flex flex-wrap gap-2">
                     {naics.map((code) => (
                       <li
                         key={code.code}
-                        className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-3 py-2 text-sm"
+                        className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.85rem]"
                       >
                         <span className="font-display font-bold tracking-[0.06em] text-brand">
                           {code.code}
@@ -657,7 +655,7 @@ export function DivisionPage({ division }: { division: Division }) {
               ) : null}
             </Reveal>
 
-            <Reveal delay={120} className="relative">
+            <Reveal delay={120} className="relative hidden sm:block">
               <img
                 src={division.images.feature}
                 alt={`${division.title} work by Right Angle Solutions`}
@@ -667,198 +665,108 @@ export function DivisionPage({ division }: { division: Division }) {
                     ? { objectPosition: division.images.featurePosition }
                     : undefined
                 }
-                className="hidden aspect-[4/3] w-full rounded-lg object-cover shadow-card sm:block"
+                className="aspect-[21/9] w-full rounded-lg object-cover shadow-card lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
               />
-              {proof.length ? (
-                <div className="surface-dark relative sm:-mt-16 sm:ml-4 sm:mr-4 overflow-hidden rounded-lg bg-navy-deep p-6 shadow-[0_30px_60px_-30px_rgb(5_10_25/0.85)] sm:ml-10 sm:mr-0 sm:p-7 lg:-ml-10">
-                  <span className="absolute inset-y-0 left-0 w-1 bg-mist" aria-hidden="true" />
-                  <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-mist">
-                    Proven with
-                  </p>
-                  <ul className="mt-3 divide-y divide-on-dark/10">
-                    {proof.map((item) => (
-                      <li key={item.id} className="flex items-center gap-5 py-3.5">
-                        <span className="min-w-[4.5rem] shrink-0 font-display text-[2rem] font-bold leading-none text-on-dark">
-                          {item.metric.value}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block font-display text-[1.05rem] font-semibold uppercase leading-tight text-on-dark">
-                            {item.client}
-                          </span>
-                          <span className="mt-1 block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-mist">
-                            {item.metric.label}
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 3. Proof */}
-      {marketsInStrip ? (
-        <PanelStrip
+      {/* 3. Markets served — the same clean card row on every division page */}
+      {served.length ? (
+        <section
           id="markets-served"
-          eyebrow="Markets served"
-          title="Where this division delivers."
-          lead={`${division.title} supports ${served.length} of the four markets we serve nationwide.`}
-          panels={served.map((market) => ({
-            key: market.path,
-            title: market.title,
-            tagline: market.tagline,
-            description: market.evidence[division.path]?.quote,
-            image: market.card.image.src,
-            imageAlt: market.card.image.alt,
-            to: market.path,
-            tag: "Market",
-            details: marketDetails(market),
-          }))}
-          action={{ label: "View all markets", to: "/markets" }}
-        />
-      ) : (
-        <PanelStrip
-          id="proven-results"
-          eyebrow="Proven results"
-          title="Trusted where it matters most."
-          lead={`Engagements where our ${division.title} capabilities delivered.`}
-          panels={proof.map((item) => ({
-            key: item.id,
-            title: item.client,
-            tagline: item.scope,
-            image: item.image,
-            metric: item.metric,
-            tag: "Past performance",
-            details: projectDetails(item),
-            ...projectLink(item, division.path),
-          }))}
-          action={{ label: "View all past performance", to: "/capabilities" }}
-        />
-      )}
-
-      {/* 4. Where it applies — capabilities and markets, side by side */}
-      <section
-        id="where-we-deliver"
-        aria-labelledby="where-title"
-        className="scroll-mt-28 bg-white"
-      >
-        <div className="site-container py-11 sm:py-12 lg:py-16">
-          <BandHeading
-            id="where-title"
-            eyebrow="Where we deliver"
-            title={`Where ${division.title} fits.`}
-            lead={
-              <>
-                The core capabilities the {division.title} division leads or supports
-                {marketsInStrip ? "" : ", and the markets it serves"}.{" "}
-                <Link to="/capabilities" className="font-semibold text-brand hover:underline">
-                  All capabilities
-                </Link>
-              </>
-            }
-          />
-          <div
-            className={cn(
-              "mt-8 grid gap-5 lg:mt-10",
-              !marketsInStrip &&
-                served.length &&
-                "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start",
-            )}
-          >
-            <Reveal className="overflow-hidden rounded-lg border border-border">
-              <p className="border-b border-border bg-tint px-5 py-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
-                Core capabilities
-              </p>
-              <ul className={cn("grid", marketsInStrip && "md:grid-cols-2")}>
-                {caps.map((capability) => {
-                  const led = capability.division === division.path;
-                  return (
-                    <li
-                      key={capability.id}
-                      className={cn(
-                        "border-b border-border last:border-b-0",
-                        marketsInStrip &&
-                          "md:odd:border-r md:[&:nth-last-child(2):nth-child(odd)]:border-b-0",
-                      )}
+          aria-labelledby="markets-title"
+          className="scroll-mt-28 bg-white"
+        >
+          <div className="site-container py-11 sm:py-12 lg:py-16">
+            <BandHeading
+              id="markets-title"
+              eyebrow="Markets served"
+              title="Where this division delivers."
+              lead={
+                <>
+                  The {division.title} division supports {served.length} of the four markets we
+                  serve nationwide.{" "}
+                  <Link to="/markets" className="font-semibold text-brand hover:underline">
+                    All markets
+                  </Link>
+                </>
+              }
+            />
+            <ul
+              className={cn(
+                "mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-10 lg:gap-5",
+                served.length === 3 && "lg:grid-cols-3",
+                served.length >= 4 && "lg:grid-cols-4",
+              )}
+            >
+              {served.map((market, index) => {
+                // An odd last card spans the row on two-column tablets.
+                const wide = served.length % 2 === 1 && index === served.length - 1;
+                return (
+                  <Reveal
+                    as="li"
+                    key={market.path}
+                    delay={index * 70}
+                    className={cn("h-full", wide && "sm:col-span-2 lg:col-span-1")}
+                  >
+                    <Link
+                      to={market.path}
+                      className="group flex h-full overflow-hidden rounded-lg border border-border bg-white outline-none sm:flex-col transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_24px_44px_-28px_rgb(15_25_55/0.6)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
-                      <Link
-                        to={capability.path}
-                        className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-tint"
-                      >
-                        <span className="grid size-11 shrink-0 place-items-center rounded-md bg-tint [&>svg]:size-7">
-                          <BandIcon icon={capability.icon} className="size-7" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                            <span className="font-display text-[1.08rem] font-semibold uppercase leading-tight text-brand-ink group-hover:text-brand">
-                              {capability.title}
-                            </span>
-                            <span
-                              className={cn(
-                                "rounded-full px-2 py-0.5 font-display text-[0.72rem] font-semibold uppercase tracking-[0.12em]",
-                                led ? "bg-brand text-white" : "bg-mist-soft text-brand",
-                              )}
-                            >
-                              {led ? "Led" : "Supported"}
-                            </span>
-                          </span>
-                          <span className="mt-1 hidden text-[0.9rem] leading-snug text-muted-foreground sm:block">
-                            {capability.summary}
-                          </span>
-                        </span>
-                        <ArrowRight
-                          className="size-4 shrink-0 text-brand/50 transition-transform group-hover:translate-x-1 group-hover:text-brand"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Reveal>
-
-            {!marketsInStrip && served.length ? (
-              <Reveal delay={100} className="overflow-hidden rounded-lg border border-border">
-                <p className="border-b border-border bg-tint px-5 py-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
-                  Markets served
-                </p>
-                <ul>
-                  {served.map((market) => (
-                    <li key={market.path} className="border-b border-border last:border-b-0">
-                      <Link
-                        to={market.path}
-                        className="group flex items-center gap-4 p-3 pr-5 transition-colors hover:bg-tint"
+                      <span
+                        className={cn(
+                          // Phones: a square thumbnail beside the text.
+                          "relative block w-28 shrink-0 overflow-hidden bg-navy sm:w-auto",
+                          served.length <= 2 ? "sm:aspect-[16/8]" : "sm:aspect-[16/9]",
+                          wide && "sm:aspect-[21/8] lg:aspect-[16/9]",
+                        )}
                       >
                         <img
                           src={market.card.image.src}
                           alt=""
                           loading="lazy"
-                          className="size-16 shrink-0 rounded-md object-cover"
+                          className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                         />
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-display text-[1.08rem] font-semibold uppercase leading-tight text-brand-ink group-hover:text-brand">
-                            {market.title}
-                          </span>
-                          <span className="mt-0.5 block text-[0.9rem] text-muted-foreground">
-                            {market.tagline}
-                          </span>
-                        </span>
-                        <ArrowRight
-                          className="size-4 shrink-0 text-brand/50 transition-transform group-hover:translate-x-1 group-hover:text-brand"
+                        <span
+                          className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,color-mix(in_oklab,var(--navy-deep)_55%,transparent)_100%)]"
                           aria-hidden="true"
                         />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            ) : null}
+                        <span className="absolute bottom-3 left-4 hidden font-display text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-white sm:block [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] sm:left-5">
+                          {market.tagline}
+                        </span>
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:justify-start sm:p-5 lg:p-6">
+                        <span className="mb-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand sm:hidden">
+                          {market.tagline}
+                        </span>
+                        <span className="font-display text-[1.12rem] font-semibold uppercase leading-tight text-brand-ink transition-colors group-hover:text-brand sm:text-[1.3rem]">
+                          {market.title}
+                        </span>
+                        <span className="mt-1.5 text-[0.9rem] leading-snug text-muted-foreground sm:mt-2 sm:text-[0.95rem]">
+                          {market.card.summary}
+                        </span>
+                        <span className="mt-auto hidden pt-5 sm:block">
+                          <span className="flex items-center justify-between border-t border-border pt-4 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand">
+                            Explore market
+                            <span
+                              className="grid size-8 place-items-center rounded-full border border-border transition-colors duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-white"
+                              aria-hidden="true"
+                            >
+                              <ArrowRight className="size-3.5" />
+                            </span>
+                          </span>
+                        </span>
+                      </span>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {/* 5. Answers */}
       <FaqBand
@@ -876,6 +784,7 @@ export function DivisionPage({ division }: { division: Division }) {
         text={division.cta.text}
         primary={{ label: division.cta.label, to: "/contact", hash: `interest-${division.slug}` }}
         promises={actionPromises}
+        panelLabel="Three ways to reach us"
         image={division.images.hero}
       />
 

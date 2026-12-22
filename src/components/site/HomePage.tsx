@@ -51,6 +51,7 @@ export function HomePage() {
         action={{ label: "View all markets", to: "/markets" }}
       />
       <WaterBand />
+      <CapabilityIndex />
       <StatBand
         label="RAS by the numbers"
         stats={[
@@ -129,87 +130,114 @@ function WaterBand() {
         label: "Explore water & wastewater",
         to: "/capabilities/stormwater-water-systems",
       }}
-      footer={<CapabilityIndex />}
       accent
     />
   );
 }
 
-/** Every core capability, one tap away — the highlighted one first. */
+/**
+ * Every core capability, one tap away — the one highlighted above first.
+ * Phones: a 2-column grid of compact tiles. Tablets/laptops: 4 columns of
+ * stacked tiles. Wide screens: 4 columns of single-row tiles.
+ */
 function CapabilityIndex() {
   const ordered = [
     ...capabilities.filter((item) => item.id === "stormwater-water-systems"),
     ...capabilities.filter((item) => item.id !== "stormwater-water-systems"),
   ];
+  const viewAll = (
+    <Link
+      to="/capabilities"
+      className="group inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand underline-offset-4 hover:underline focus-visible:underline"
+    >
+      View all capabilities
+      <ArrowRight
+        className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+        aria-hidden="true"
+      />
+    </Link>
+  );
   return (
-    <Reveal delay={160} className="mt-10 border-t border-border pt-8 lg:mt-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow tracking-[0.24em]">All eight core capabilities</p>
-          <h3 className="mt-1 font-display text-2xl font-semibold uppercase leading-tight text-brand-ink sm:text-[1.75rem]">
-            Every capability, one accountable partner.
-          </h3>
+    <section
+      id="all-capabilities"
+      aria-labelledby="all-capabilities-title"
+      className="scroll-mt-28 border-b border-border bg-tint"
+    >
+      <Reveal className="site-container py-9 sm:py-10 lg:py-12">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <p className="eyebrow tracking-[0.24em]">All eight core capabilities</p>
+            <h2
+              id="all-capabilities-title"
+              className="mt-1 font-display text-[1.55rem] font-semibold uppercase leading-tight text-brand-ink sm:text-[1.75rem]"
+            >
+              Every capability, one accountable partner.
+            </h2>
+          </div>
+          <div className="hidden sm:block">{viewAll}</div>
         </div>
-        <Link
-          to="/capabilities"
-          className="group inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
-        >
-          View all capabilities
-          <ArrowRight
-            className="size-4 transition-transform group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
-      <ul className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border bg-border min-[480px]:grid-cols-2 lg:grid-cols-4">
-        {ordered.map((capability, index) => {
-          const Icon = capability.icon;
-          const featured = index === 0;
-          return (
-            <li key={capability.id}>
-              <Link
-                to={capability.path}
-                className={cn(
-                  "group flex h-full min-h-[4.5rem] items-center gap-4 px-5 py-4 transition-colors",
-                  featured
-                    ? "bg-brand text-white hover:bg-primary-hover"
-                    : "bg-background hover:bg-mist-soft/60",
-                )}
-              >
-                <span
+
+        <ul className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:mt-6 md:grid-cols-4">
+          {ordered.map((capability, index) => {
+            const Icon = capability.icon;
+            const featured = index === 0;
+            return (
+              <li key={capability.id} className="min-w-0">
+                <Link
+                  to={capability.path}
                   className={cn(
-                    "grid size-10 shrink-0 place-items-center rounded-full",
-                    featured ? "bg-white/15 text-white" : "bg-mist-soft text-brand",
+                    "group flex h-full min-h-[6.5rem] flex-col gap-3 p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset sm:p-5 xl:min-h-[4.75rem] xl:flex-row xl:items-center xl:gap-4 xl:py-4",
+                    featured
+                      ? "bg-brand text-white hover:bg-primary-hover focus-visible:ring-white"
+                      : "bg-white hover:bg-mist-soft/50 focus-visible:ring-brand",
                   )}
                 >
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <span
-                  className={cn(
-                    "min-w-0 flex-1 font-display text-[0.98rem] font-semibold uppercase leading-tight tracking-[0.03em]",
-                    featured ? "text-white" : "text-brand-ink group-hover:text-brand",
-                  )}
-                >
-                  {featured ? (
-                    <span className="mb-1 block text-[0.75rem] tracking-[0.2em] text-mist">
-                      Highlighted above
+                  <span className="flex items-center justify-between xl:contents">
+                    <span
+                      className={cn(
+                        "grid size-9 shrink-0 place-items-center rounded-full xl:size-10",
+                        featured ? "bg-white/15 text-white" : "bg-mist-soft text-brand",
+                      )}
+                    >
+                      <Icon className="size-[1.15rem] xl:size-5" aria-hidden="true" />
                     </span>
-                  ) : null}
-                  {capability.title}
-                </span>
-                <ArrowRight
-                  className={cn(
-                    "size-4 shrink-0 transition-transform group-hover:translate-x-0.5",
-                    featured ? "text-white" : "text-brand/60",
-                  )}
-                  aria-hidden="true"
-                />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </Reveal>
+                    <ArrowRight
+                      className={cn(
+                        "size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none xl:hidden",
+                        featured ? "text-white" : "text-brand",
+                      )}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span
+                    className={cn(
+                      "min-w-0 flex-1 text-balance font-display text-[0.9rem] font-semibold uppercase leading-[1.15] tracking-[0.03em] sm:text-[0.98rem]",
+                      featured ? "text-white" : "text-brand-ink group-hover:text-brand",
+                    )}
+                  >
+                    {featured ? (
+                      <span className="mb-1 hidden text-[0.7rem] tracking-[0.2em] text-mist xl:block">
+                        Highlighted above
+                      </span>
+                    ) : null}
+                    {capability.title}
+                  </span>
+                  <ArrowRight
+                    className={cn(
+                      "hidden size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none xl:block",
+                      featured ? "text-white" : "text-brand",
+                    )}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-3 flex justify-center sm:hidden">{viewAll}</div>
+      </Reveal>
+    </section>
   );
 }
 

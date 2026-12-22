@@ -5,7 +5,7 @@ import {
   BadgeCheck,
   Check,
   ChevronDown,
-  ChevronRight,
+  House,
   Clock3,
   MapPinned,
   Phone,
@@ -160,6 +160,53 @@ export function SectionHeading({
 
 export type Crumb = { label: string; to?: SitePath };
 
+/**
+ * Hero breadcrumbs: small, quiet and on one line on every device. Home is a
+ * house icon (named for screen readers); a long current page truncates
+ * rather than wrapping.
+ */
+export function HeroBreadcrumbs({ crumbs, className }: { crumbs: Crumb[]; className?: string }) {
+  const linkClass =
+    "inline-flex min-h-6 items-center rounded-sm outline-none transition-colors hover:text-on-dark focus-visible:text-on-dark focus-visible:underline";
+  return (
+    <nav aria-label="Breadcrumb" className={cn("min-w-0", className)}>
+      <ol className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.76rem] font-medium leading-none tracking-[0.02em] text-on-dark/70 sm:text-[0.8rem]">
+        <li className="shrink-0">
+          <Link to="/" className={linkClass}>
+            <House className="size-3.5" aria-hidden="true" />
+            <span className="sr-only">Home</span>
+          </Link>
+        </li>
+        {crumbs.map((crumb, index) => {
+          const current = index === crumbs.length - 1;
+          return (
+            <li
+              key={crumb.label}
+              className={cn("flex items-center gap-1.5", current ? "min-w-0" : "shrink-0")}
+            >
+              <span className="text-on-dark/35" aria-hidden="true">
+                /
+              </span>
+              {crumb.to && !current ? (
+                <Link to={crumb.to} className={linkClass}>
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span
+                  aria-current={current ? "page" : undefined}
+                  className="truncate text-on-dark/90"
+                >
+                  {crumb.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 const DEFAULT_RIBBON = [
   { icon: ShieldCheck, label: "Licensed, bonded & insured" },
   { icon: Clock3, label: "24/7 emergency response" },
@@ -168,7 +215,7 @@ const DEFAULT_RIBBON = [
 ];
 
 /**
- * The site-wide hero: breadcrumb bar, headline column, an optional white side
+ * The site-wide hero: breadcrumbs, headline column, an optional white side
  * card, a trust ribbon, and an optional navigation rail beneath.
  */
 export function PageHero({
@@ -229,42 +276,8 @@ export function PageHero({
       />
       <div className="diagonal-lines absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
 
-      {/* Breadcrumb bar */}
-      <div className="border-b border-on-dark/10">
-        <div className="site-container flex h-12 items-center justify-between gap-6">
-          <nav aria-label="Breadcrumb" className="min-w-0">
-            <ol className="flex items-center gap-2 overflow-hidden whitespace-nowrap font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-on-dark-muted">
-              <li>
-                <Link to="/" className="transition-colors hover:text-on-dark">
-                  Home
-                </Link>
-              </li>
-              {crumbs.map((crumb, index) => (
-                <li key={crumb.label} className="flex min-w-0 items-center gap-2">
-                  <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
-                  {crumb.to && index < crumbs.length - 1 ? (
-                    <Link to={crumb.to} className="transition-colors hover:text-on-dark">
-                      {crumb.label}
-                    </Link>
-                  ) : (
-                    <span aria-current="page" className="truncate text-on-dark">
-                      {crumb.label}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <a
-            href={EMERGENCY_TEL}
-            className="hidden shrink-0 items-center gap-2 rounded-sm bg-safety-red px-3 py-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-safety-red-hover md:flex"
-          >
-            <Phone className="size-3.5" aria-hidden="true" /> 24/7 Emergency {EMERGENCY_PHONE}
-          </a>
-        </div>
-      </div>
-
-      <div className="site-container py-12 sm:py-12 lg:py-16">
+      <div className="site-container pb-12 pt-5 sm:pt-6 lg:pb-16 lg:pt-7">
+        <HeroBreadcrumbs crumbs={crumbs} className="mb-7 lg:mb-9" />
         <div className={cn("grid gap-10", aside && "lg:grid-cols-12 lg:items-center lg:gap-8")}>
           <div
             className={cn(

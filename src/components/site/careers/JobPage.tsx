@@ -6,21 +6,19 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  ArrowUpRight,
   Briefcase,
   CalendarClock,
-  Check,
   Clock,
   Copy,
   DollarSign,
   Flame,
   GraduationCap,
-  MapPin,
   Plane,
   ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
+import { ArrowUpRight, Check, MapPin } from "@/components/site/icons";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { jobLocation, payRange, postedAgo, type Job } from "@/data/careers";

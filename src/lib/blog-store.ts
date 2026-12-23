@@ -7,7 +7,8 @@
  *   blog/media-index/<id>   MediaItem — the image library listing
  */
 import { byPublished, isLivePost, type BlogPost } from "@/data/blog";
-import { seedPosts } from "@/data/blog-posts";
+import { SHIPPED_REVISIONS, seedPosts } from "@/data/blog-posts";
+import { fillMarkdown, fillText, phrases, visible } from "./credentials/model";
 import { readingMinutes } from "./blog-format";
 import { all, kv } from "./store";
 
@@ -27,15 +28,39 @@ export type MediaItem = {
 
 let seeding: Promise<void> | undefined;
 
-/** Copies each shipped article into storage once (edits and deletions then stick). */
+/**
+ * The newer shipped version of a stored article, when the stored copy is an
+ * earlier shipped version nobody has edited in /admin › Blog. Edited copies
+ * are never replaced.
+ */
+function newerShipped(stored: BlogPost | null | undefined) {
+  if (!stored) return null;
+  const shipped = seedPosts.find((post) => post.id === stored.id);
+  if (!shipped || shipped.updatedAt === stored.updatedAt) return null;
+  if (!SHIPPED_REVISIONS[stored.id]?.includes(stored.updatedAt)) return null;
+  return { ...shipped, createdAt: stored.createdAt };
+}
+
+/** Local development reads the live database: show upgrades, don't write them. */
+const PREVIEW_ONLY = import.meta.env.DEV;
+
+/**
+ * Copies each shipped article into storage once (edits and deletions then
+ * stick), and replaces unedited copies of earlier shipped versions.
+ */
 export function ensureSeeded() {
   seeding ??= (async () => {
     const store = await kv();
     await Promise.all(
       seedPosts.map(async (post) => {
-        if (await store.get(`blog/seeded/${post.id}`)) return;
-        if (!(await store.get(`blog/posts/${post.id}`)))
-          await store.set(`blog/posts/${post.id}`, post);
+        const key = `blog/posts/${post.id}`;
+        if (await store.get(`blog/seeded/${post.id}`)) {
+          const newer = newerShipped(await store.get<BlogPost>(key));
+          if (newer && !PREVIEW_ONLY) await store.set(key, newer);
+          return;
+        }
+        if (PREVIEW_ONLY) return;
+        if (!(await store.get(key))) await store.set(key, post);
         await store.set(`blog/seeded/${post.id}`, new Date().toISOString());
       }),
     );
@@ -48,17 +73,54 @@ export function ensureSeeded() {
 
 export async function allPosts(): Promise<BlogPost[]> {
   await ensureSeeded();
-  return (await all<BlogPost>("blog/posts/")).sort(byPublished);
+  const posts = await all<BlogPost>("blog/posts/");
+  return (PREVIEW_ONLY ? posts.map((post) => newerShipped(post) ?? post) : posts).sort(byPublished);
+}
+
+/**
+ * Fill credential tokens ({{cage}}, {{cslb}}, {{naics_list}} …) from the live
+ * credential records, so articles always match /admin › Credentials.
+ */
+export function fillPost(post: BlogPost, values: Record<string, string>): BlogPost {
+  const text = (value: string) => fillText(value, values);
+  return {
+    ...post,
+    title: text(post.title) || post.title,
+    dek: text(post.dek),
+    excerpt: text(post.excerpt),
+    body: fillMarkdown(post.body, values),
+    faqs: post.faqs.flatMap((faq) => {
+      const answer = text(faq.answer);
+      return answer ? [{ ...faq, answer }] : [];
+    }),
+    cta: { ...post.cta, text: text(post.cta.text) },
+    seo: { ...post.seo, description: text(post.seo.description) },
+    cover: { ...post.cover, caption: text(post.cover.caption) },
+  };
+}
+
+async function credentialValues() {
+  try {
+    const { readPublic } = await import("./credentials/repo.server");
+    return phrases(visible((await readPublic()).items));
+  } catch (error) {
+    console.warn("[blog] credentials unavailable; credential sentences are left out", error);
+    return {};
+  }
 }
 
 export async function livePosts(): Promise<BlogPost[]> {
-  try {
-    return (await allPosts()).filter((post) => isLivePost(post));
-  } catch (error) {
-    // Storage unavailable: the shipped articles still render.
-    console.warn("[blog] storage unavailable, serving shipped articles", error);
-    return seedPosts.filter((post) => isLivePost(post));
-  }
+  const [posts, values] = await Promise.all([
+    allPosts()
+      .then((list) => list.filter((post) => isLivePost(post)))
+      .catch((error) => {
+        // Storage unavailable: the shipped articles still render.
+        console.warn("[blog] storage unavailable, serving shipped articles", error);
+        return seedPosts.filter((post) => isLivePost(post));
+      }),
+    credentialValues(),
+  ]);
+  return posts.map((post) => fillPost(post, values));
 }
 
 export function summarize(post: BlogPost): PostSummary {

@@ -1,4 +1,17 @@
-import { Download, Inbox, Mail, Phone, Search, ShieldAlert, Siren, Trash2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Clock3,
+  Download,
+  Inbox,
+  Mail,
+  Phone,
+  Search,
+  ShieldAlert,
+  Siren,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -15,9 +28,14 @@ import {
   Button,
   Empty,
   Field,
+  Fill,
+  Kpi,
+  KpiRow,
   Loading,
   PageHeader,
+  Panel,
   Pill,
+  Screen,
   Segmented,
   inputClass,
   timeAgo,
@@ -174,11 +192,18 @@ export function RequestsScreen() {
     URL.revokeObjectURL(url);
   };
 
+  const visible = selected && rows.some((row) => row.id === selected.id) ? selected : null;
+  const open = (item: Submission) => {
+    setOpenId(item.id);
+    if (!item.read) update.mutate({ id: item.id, read: true });
+  };
+  const index = visible ? rows.findIndex((row) => row.id === visible.id) : -1;
+
   return (
-    <div>
+    <Screen>
       <PageHeader
         title="Form submissions"
-        description="Every message sent through the website’s Contact form, with a reference number, smart tags and how the visitor found you. Track each one from new to closed and keep notes for your team."
+        description="Every message from the website’s Contact form, with smart tags and how the visitor found you."
         actions={
           <Button variant="secondary" onClick={exportCsv} disabled={!rows.length}>
             <Download className="size-4" /> Export CSV
@@ -186,134 +211,173 @@ export function RequestsScreen() {
         }
       />
 
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Segmented
-          label="Filter by status"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: "all", label: `All (${data.submissions.filter((s) => !s.spam).length})` },
-            { value: "new", label: `New (${count("new")})` },
-            { value: "in_progress", label: `In progress (${count("in_progress")})` },
-            { value: "closed", label: `Closed (${count("closed")})` },
-            ...(emergencies
-              ? [{ value: "emergency" as const, label: `Emergency (${emergencies})` }]
-              : []),
-            { value: "spam", label: "Spam" },
-          ]}
+      <KpiRow>
+        <Kpi
+          label="New"
+          value={count("new")}
+          icon={<Inbox />}
+          hint={`${data.submissions.filter((s) => !s.spam && !s.read).length} unread`}
         />
-        <label className="relative w-full lg:w-80">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-          <input
-            className={cn(inputClass, "pl-9")}
-            placeholder="Search name, company, reference, message…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      </div>
+        <Kpi
+          label="Open emergencies"
+          value={emergencies}
+          icon={<Siren />}
+          tone={emergencies ? "alert" : "default"}
+          hint={emergencies ? "Call them back first" : "None waiting"}
+        />
+        <Kpi
+          label="In progress"
+          value={count("in_progress")}
+          icon={<Clock3 />}
+          hint="Being handled"
+        />
+        <Kpi
+          label="This month"
+          value={
+            data.submissions.filter(
+              (s) => !s.spam && Date.now() - new Date(s.createdAt).getTime() < 30 * 86_400_000,
+            ).length
+          }
+          icon={<Mail />}
+          hint={`${count("closed")} closed all time`}
+        />
+      </KpiRow>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]">
-        {rows.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-500">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Contact</th>
-                  <th className="px-5 py-3 font-medium">Interested in</th>
-                  <th className="px-5 py-3 font-medium">Message</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 text-right font-medium">Received</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {rows.map((item) => (
-                  <tr
-                    key={item.id}
-                    onClick={() => {
-                      setOpenId(item.id);
-                      if (!item.read) update.mutate({ id: item.id, read: true });
-                    }}
-                    className="cursor-pointer transition-colors hover:bg-slate-50"
+      <Fill className="grid gap-4 lg:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
+        <Panel
+          fill
+          flush
+          className={cn(visible && "hidden lg:flex")}
+          bodyClassName="flex flex-col lg:overflow-hidden"
+        >
+          <div className="shrink-0 space-y-2 border-b border-slate-100 p-3">
+            <label className="relative block">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                className={cn(inputClass, "pl-9")}
+                placeholder="Search name, company, reference, message…"
+                aria-label="Search form submissions"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <div className="overflow-x-auto [scrollbar-width:none]">
+              <Segmented
+                label="Filter by status"
+                value={view}
+                onChange={setView}
+                options={[
+                  {
+                    value: "all",
+                    label: `All (${data.submissions.filter((s) => !s.spam).length})`,
+                  },
+                  { value: "new", label: `New` },
+                  { value: "in_progress", label: `In progress` },
+                  { value: "closed", label: `Closed` },
+                  ...(emergencies ? [{ value: "emergency" as const, label: `Emergency` }] : []),
+                  { value: "spam", label: "Spam" },
+                ]}
+              />
+            </div>
+          </div>
+          {rows.length ? (
+            <ul className="divide-y divide-slate-100 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+              {rows.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => open(item)}
+                    aria-current={visible?.id === item.id ? "true" : undefined}
+                    className={cn(
+                      "block w-full px-3.5 py-3 text-left transition-colors",
+                      visible?.id === item.id
+                        ? "bg-brand/[0.06] shadow-[inset_3px_0_0_var(--brand)]"
+                        : "hover:bg-slate-50",
+                    )}
                   >
-                    <td className="px-5 py-3.5">
-                      <span className="flex items-center gap-2">
-                        {!item.read ? (
-                          <span
-                            className="size-2 shrink-0 rounded-full bg-brand"
-                            aria-label="Unread"
-                          />
-                        ) : (
-                          <span className="size-2 shrink-0" />
-                        )}
-                        <span>
-                          <span
-                            className={cn("block text-brand-ink", !item.read && "font-semibold")}
-                          >
-                            {fullName(item)}
-                          </span>
-                          <span className="block text-xs text-slate-500">
-                            {item.fields.business || item.fields.email}
-                            {reference(item) ? (
-                              <span className="text-slate-400"> · {reference(item)}</span>
-                            ) : null}
-                          </span>
-                        </span>
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-slate-600">
-                      <span className="block">{item.fields.interest || "—"}</span>
-                      {item.tags?.length ? (
-                        <span className="mt-1.5 block">
-                          <Tags item={item} />
-                        </span>
+                    <span className="flex items-center gap-2">
+                      {!item.read ? (
+                        <span
+                          className="size-2 shrink-0 rounded-full bg-brand"
+                          aria-label="Unread"
+                        />
                       ) : null}
-                    </td>
-                    <td className="max-w-sm px-5 py-3.5">
-                      <span className="line-clamp-2 text-slate-600">
-                        {item.fields.message || "—"}
+                      <span
+                        className={cn(
+                          "min-w-0 flex-1 truncate text-sm text-slate-900",
+                          !item.read && "font-semibold",
+                        )}
+                      >
+                        {fullName(item)}
                       </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Pill tone={statusTone[item.status]} dot>
-                        {statusLabel(item.status)}
-                      </Pill>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs text-slate-500">
-                      {timeAgo(item.createdAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="p-6">
-            <Empty
-              title={view === "spam" ? "No spam caught" : "No requests here yet"}
-              icon={<Inbox className="size-5" />}
-            >
-              {view === "spam"
-                ? "Spam bots are filtered automatically."
-                : view === "emergency"
-                  ? "No open emergency requests."
-                  : "Messages from the website’s Contact form appear here the moment they’re sent."}
-            </Empty>
-          </div>
-        )}
-      </div>
+                      <span className="shrink-0 text-xs text-slate-400">
+                        {timeAgo(item.createdAt)}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+                      <span className="min-w-0 flex-1 truncate">
+                        {item.fields.business || item.fields.email}
+                        {item.fields.interest ? ` · ${item.fields.interest}` : ""}
+                      </span>
+                      {item.tags?.includes("emergency") ? (
+                        <Pill tone="red">Emergency</Pill>
+                      ) : (
+                        <Pill tone={statusTone[item.status]}>{statusLabel(item.status)}</Pill>
+                      )}
+                    </span>
+                    <span className="mt-1 line-clamp-1 text-xs text-slate-400">
+                      {item.fields.message || "—"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="p-4">
+              <Empty
+                title={view === "spam" ? "No spam caught" : "No form submissions here"}
+                icon={<Inbox className="size-5" />}
+              >
+                {view === "spam"
+                  ? "Spam bots are filtered automatically."
+                  : view === "emergency"
+                    ? "No open emergency requests."
+                    : query
+                      ? "Try another search."
+                      : "Messages from the website’s Contact form appear here the moment they’re sent."}
+              </Empty>
+            </div>
+          )}
+        </Panel>
 
-      {selected ? (
-        <RequestPanel
-          item={selected}
-          onClose={() => setOpenId(null)}
-          onDelete={() => {
-            remove.mutate(selected.id);
-            setOpenId(null);
-          }}
-        />
-      ) : null}
-    </div>
+        {visible ? (
+          <RequestPanel
+            key={visible.id}
+            item={visible}
+            onClose={() => setOpenId(null)}
+            onStep={(step) => {
+              const next = rows[index + step];
+              if (next) open(next);
+            }}
+            canStep={{ prev: index > 0, next: index >= 0 && index < rows.length - 1 }}
+            onDelete={() => {
+              const next = rows[index + 1] ?? rows[index - 1];
+              remove.mutate(visible.id);
+              setOpenId(next?.id ?? null);
+            }}
+          />
+        ) : (
+          <Panel fill className="hidden lg:flex">
+            <div className="grid h-full place-items-center py-16 text-center text-sm text-slate-500">
+              <div>
+                <Inbox className="mx-auto mb-2 size-6 text-slate-300" />
+                {rows.length ? "Select a submission to read it." : "Nothing to show yet."}
+              </div>
+            </div>
+          </Panel>
+        )}
+      </Fill>
+    </Screen>
   );
 }
 
@@ -321,19 +385,31 @@ function RequestPanel({
   item,
   onClose,
   onDelete,
+  onStep,
+  canStep,
 }: {
   item: Submission;
   onClose: () => void;
   onDelete: () => void;
+  onStep: (step: 1 | -1) => void;
+  canStep: { prev: boolean; next: boolean };
 }) {
   const update = useUpdateSubmission();
   const [notes, setNotes] = useState(item.notes);
-  useEffect(() => setNotes(item.notes), [item.id, item.notes]);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    setNotes(item.notes);
+  }, [item.id, item.notes]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (event.key === "Escape") onClose();
+      if (event.key === "j" || event.key === "ArrowDown") onStep(1);
+      if (event.key === "k" || event.key === "ArrowUp") onStep(-1);
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, onStep]);
 
   const details: [string, string][] = [
     ["Email", item.fields.email],
@@ -360,140 +436,149 @@ function RequestPanel({
   ).filter(([, value]) => value);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Request from ${fullName(item)}`}
-    >
-      <button
-        type="button"
-        className="absolute inset-0 bg-slate-900/30 backdrop-blur-[1px]"
-        onClick={onClose}
-        aria-label="Close"
-      />
-      <div className="relative flex h-full w-full max-w-xl flex-col bg-white shadow-2xl animate-in slide-in-from-right-8 duration-200">
-        <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
-          <div>
-            <Pill tone={statusTone[item.status]} dot>
-              {statusLabel(item.status)}
-            </Pill>
-            <h2 className="mt-2 text-xl font-semibold text-brand-ink">{fullName(item)}</h2>
-            <p className="text-sm text-slate-500">
-              {item.fields.business || "No company provided"}
-            </p>
-          </div>
+    <Panel fill flush bodyClassName="flex flex-col lg:overflow-hidden">
+      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
+        <button
+          type="button"
+          onClick={onClose}
+          className="-ml-1 grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
+          aria-label="Back to the list"
+        >
+          <ArrowLeft className="size-4" />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-[1rem] font-semibold text-slate-900">{fullName(item)}</h2>
+          <p className="truncate text-xs text-slate-500">
+            {item.fields.business || "No company provided"} · {reference(item) || "No reference"} ·{" "}
+            {new Date(item.createdAt).toLocaleString()}
+          </p>
+        </div>
+        <Segmented
+          label="Status"
+          value={item.status}
+          onChange={(status) => update.mutate({ id: item.id, status })}
+          options={SUBMISSION_STATUSES.map((s) => ({ value: s.id, label: s.label }))}
+        />
+        <div className="hidden items-center lg:flex">
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-            aria-label="Close"
+            disabled={!canStep.prev}
+            onClick={() => onStep(-1)}
+            className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+            aria-label="Previous submission (K)"
+            title="Previous (K)"
           >
-            <X className="size-5" />
+            <ChevronUp className="size-4" />
           </button>
-        </header>
+          <button
+            type="button"
+            disabled={!canStep.next}
+            onClick={() => onStep(1)}
+            className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+            aria-label="Next submission (J)"
+            title="Next (J)"
+          >
+            <ChevronDown className="size-4" />
+          </button>
+        </div>
+      </header>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-          {item.spam && item.spamReason ? (
-            <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
-              <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Caught by the spam filter: {item.spamReason.toLowerCase()}.
-            </p>
+      <div className="space-y-4 px-4 py-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+        {item.spam && item.spamReason ? (
+          <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            Caught by the spam filter: {item.spamReason.toLowerCase()}.
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {item.fields.email ? (
+            <a
+              href={`mailto:${item.fields.email}?subject=${encodeURIComponent(`Re: your request to Right Angle Solutions${reference(item) ? ` (${reference(item)})` : ""}`)}`}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-3 text-sm font-medium text-white hover:bg-primary-hover"
+            >
+              <Mail className="size-4" /> Reply by email
+            </a>
+          ) : null}
+          {item.fields.phone ? (
+            <a
+              href={`tel:${item.fields.phone.replace(/[^\d+]/g, "")}`}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <Phone className="size-4" /> Call {item.fields.phone}
+            </a>
           ) : null}
           {item.tags?.length ? <Tags item={item} /> : null}
-          <div className="flex flex-wrap gap-2">
-            {item.fields.email ? (
-              <a
-                href={`mailto:${item.fields.email}?subject=${encodeURIComponent(`Re: your request to Right Angle Solutions${reference(item) ? ` (${reference(item)})` : ""}`)}`}
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-hover"
-              >
-                <Mail className="size-4" /> Reply by email
-              </a>
-            ) : null}
-            {item.fields.phone ? (
-              <a
-                href={`tel:${item.fields.phone.replace(/[^\d+]/g, "")}`}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
-              >
-                <Phone className="size-4" /> Call {item.fields.phone}
-              </a>
-            ) : null}
-          </div>
+        </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
-            <p className="text-xs font-medium text-slate-500">Message</p>
-            <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
-              {item.fields.message || "—"}
-            </p>
-          </div>
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+            {item.fields.message || "No message."}
+          </p>
+        </div>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
+        <div className="grid gap-4 xl:grid-cols-2">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-slate-200 p-3.5">
             {details.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-xs font-medium text-slate-500">{label}</dt>
+              <div key={label} className="min-w-0">
+                <dt className="text-xs text-slate-500">{label}</dt>
                 <dd className="mt-0.5 break-words text-sm text-slate-800">{value || "—"}</dd>
               </div>
             ))}
           </dl>
-
           {visit.length ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Visit details
-              </p>
-              <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-slate-200 p-4">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-slate-200 p-3.5">
                 {visit.map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="text-xs font-medium text-slate-500">{label}</dt>
+                  <div key={label} className="min-w-0">
+                    <dt className="text-xs text-slate-500">{label}</dt>
                     <dd className="mt-0.5 break-words text-sm text-slate-800">{value}</dd>
                   </div>
                 ))}
               </dl>
               <p className="mt-1.5 text-xs text-slate-400">
-                Collected without cookies. Location is city-level; no IP address is stored.
+                Visit details are collected without cookies. Location is city-level; no IP address
+                is stored.
               </p>
             </div>
           ) : null}
-
-          <Field label="Status">
-            <Segmented
-              label="Status"
-              value={item.status}
-              onChange={(status) => update.mutate({ id: item.id, status })}
-              options={SUBMISSION_STATUSES.map((s) => ({ value: s.id, label: s.label }))}
-            />
-          </Field>
-
-          <Field label="Internal notes" hint="Only visible in this portal.">
-            <textarea
-              rows={4}
-              className={inputClass}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Called back 12/21 — site walk scheduled for Tuesday."
-            />
-          </Field>
-          <Button
-            variant="secondary"
-            disabled={notes === item.notes}
-            onClick={() => update.mutate({ id: item.id, notes })}
-          >
-            Save notes
-          </Button>
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-slate-200 px-6 py-4">
-          <Button variant="ghost" onClick={() => update.mutate({ id: item.id, spam: !item.spam })}>
+        <Field label="Internal notes" hint="Only visible in this portal.">
+          <textarea
+            rows={3}
+            className={inputClass}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="e.g. Called back 12/21. Site walk scheduled for Tuesday."
+          />
+        </Field>
+      </div>
+
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-2.5">
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => update.mutate({ id: item.id, spam: !item.spam })}
+          >
             <ShieldAlert className="size-4" /> {item.spam ? "Not spam" : "Mark as spam"}
           </Button>
           <Button
-            variant="danger"
-            onClick={() => window.confirm("Delete this request permanently?") && onDelete()}
+            variant="ghost"
+            size="sm"
+            onClick={() => window.confirm("Delete this submission permanently?") && onDelete()}
           >
             <Trash2 className="size-4" /> Delete
           </Button>
-        </footer>
-      </div>
-    </div>
+        </div>
+        <Button
+          size="sm"
+          disabled={notes === item.notes}
+          onClick={() => update.mutate({ id: item.id, notes })}
+        >
+          Save notes
+        </Button>
+      </footer>
+    </Panel>
   );
 }

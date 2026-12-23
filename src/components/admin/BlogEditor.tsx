@@ -9,6 +9,7 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  BadgeCheck,
   BarChart3,
   Bold,
   Check,
@@ -74,8 +75,16 @@ import {
 import type { MediaItem } from "@/lib/blog-store";
 import { cn } from "@/lib/utils";
 import { ArticleBody } from "../site/blog/ArticleBody";
+import { useCredentials } from "../site/credentials/context";
 import { BlogArticle } from "../site/blog/BlogArticle";
-import { useDeletePost, useDuplicatePost, useSavePost } from "./blog-data";
+import { hasRichStructure, htmlToMarkdown } from "@/lib/blog-paste";
+import {
+  prepareImage,
+  useDeletePost,
+  useDuplicatePost,
+  useSavePost,
+  useUploadImage,
+} from "./blog-data";
 import { Button, Pill, inputClass, timeAgo } from "./kit";
 import { MediaPicker } from "./MediaPicker";
 
@@ -360,6 +369,7 @@ const FORMAT_GUIDE: [string, string][] = [
   ["| A | B |\n|---|---|", "Table (cards on phones)"],
   ['![Alt](/images/… "Caption")', "Image (add {wide} to widen)"],
   ["[[cta]]", "Call to action (or [[cta:emergency]])"],
+  ["{{cslb}}", "Live credential fact: always current, hidden if the credential is off"],
   ["---", "Divider"],
 ];
 
@@ -400,9 +410,13 @@ export function BlogEditor({
   }, [notice]);
   const [error, setError] = useState("");
   const [linkOpen, setLinkOpen] = useState(false);
+  const [factsOpen, setFactsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(post?.updatedAt ?? null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const [uploading, setUploading] = useState(0);
+  const [dropping, setDropping] = useState(false);
+  const uploadImage = useUploadImage();
   const save = useSavePost();
   const duplicate = useDuplicatePost();
   const remove = useDeletePost();
@@ -627,6 +641,14 @@ export function BlogEditor({
     { label: "Bold (⌘B)", icon: Bold, run: () => wrap("**", "**", "bold text"), divider: true },
     { label: "Italic (⌘I)", icon: Italic, run: () => wrap("*", "*", "italic text") },
     { label: "Link (⌘K)", icon: Link2, run: () => setLinkOpen(true) },
+    {
+      label: "Insert a live credential fact",
+      icon: BadgeCheck,
+      run: () => {
+        setLinkOpen(false);
+        setFactsOpen((open) => !open);
+      },
+    },
     { label: "Bulleted list", icon: List, run: () => prefixLines("ul"), divider: true },
     { label: "Numbered list", icon: ListOrdered, run: () => prefixLines("ol") },
     { label: "Checklist", icon: ListChecks, run: () => prefixLines("check") },
@@ -662,7 +684,7 @@ export function BlogEditor({
       icon: BarChart3,
       run: () =>
         insertBlock(
-          ":::stats\n24/7/365 | Emergency response & support\n17+ | Years of proven performance\nNationwide | Deployment capability\n:::",
+          ":::stats\n24/7/365 | Emergency response & support\n{{license_state_count}} | States licensed or registered\n{{training_count}} | Safety training programs\nNationwide | Deployment capability\n:::",
         ),
     },
     {
@@ -677,6 +699,63 @@ export function BlogEditor({
     { label: "Call to action", icon: Megaphone, run: () => insertBlock("[[cta]]") },
     { label: "Divider", icon: Minus, run: () => insertBlock("---") },
   ];
+
+  /** Upload dropped or pasted photos and place them where the cursor is. */
+  const addImages = async (files: File[]) => {
+    const images = files.filter(
+      (file) => file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name),
+    );
+    if (!images.length) return false;
+    for (const file of images.slice(0, 6)) {
+      setUploading((count) => count + 1);
+      try {
+        const ready = await prepareImage(file);
+        const upload = new FormData();
+        upload.set("file", ready.file);
+        upload.set("width", String(ready.width));
+        upload.set("height", String(ready.height));
+        const item = await uploadImage.mutateAsync(upload);
+        const alt = "Describe the photo";
+        insertBlock(`![${alt}](${item.src} "Caption")`, 2, 2 + alt.length);
+        setNotice({ text: "Photo added. Describe it in the highlighted text for search engines." });
+      } catch (caught) {
+        setNotice({
+          text:
+            caught instanceof Error
+              ? caught.message
+              : "That image couldn’t be uploaded. Try saving it as a JPG first.",
+        });
+      } finally {
+        setUploading((count) => count - 1);
+      }
+    }
+    return true;
+  };
+
+  /** Paste from Word / Google Docs / a web page keeps its structure as markdown. */
+  const onBodyPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(event.clipboardData.files);
+    if (files.some((file) => file.type.startsWith("image/"))) {
+      event.preventDefault();
+      void addImages(files);
+      return;
+    }
+    const html = event.clipboardData.getData("text/html");
+    if (!html || !hasRichStructure(html)) return;
+    const markdown = htmlToMarkdown(html, { origin: window.location.origin });
+    if (!markdown) return;
+    event.preventDefault();
+    const { start, end, value } = selection();
+    const previous = value;
+    setBody(value.slice(0, start) + markdown + value.slice(end), start + markdown.length);
+    setNotice({
+      text: "Pasted with formatting kept: headings, bold, links and lists.",
+      undo: () => {
+        update({ body: previous });
+        setNotice(null);
+      },
+    });
+  };
 
   const onBodyKey = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!(event.metaKey || event.ctrlKey)) return;
@@ -882,6 +961,20 @@ export function BlogEditor({
       </div>
 
       {linkOpen ? <LinkPicker onPick={insertLink} onClose={() => setLinkOpen(false)} /> : null}
+      {factsOpen ? (
+        <FactPicker
+          onPick={(token) => {
+            const { start, end, value } = selection();
+            setBody(
+              value.slice(0, start) + token + value.slice(end),
+              start + token.length,
+              start + token.length,
+            );
+            setFactsOpen(false);
+          }}
+          onClose={() => setFactsOpen(false)}
+        />
+      ) : null}
       {guideOpen ? (
         <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <div className="flex items-center justify-between">
@@ -918,13 +1011,36 @@ export function BlogEditor({
         value={form.body}
         onChange={(event) => update({ body: event.target.value })}
         onKeyDown={onBodyKey}
+        onPaste={onBodyPaste}
+        onDragOver={(event) => {
+          if (Array.from(event.dataTransfer.items).some((item) => item.kind === "file")) {
+            event.preventDefault();
+            setDropping(true);
+          }
+        }}
+        onDragLeave={() => setDropping(false)}
+        onDrop={(event) => {
+          setDropping(false);
+          const files = Array.from(event.dataTransfer.files);
+          if (!files.length) return;
+          event.preventDefault();
+          void addImages(files);
+        }}
         spellCheck
         placeholder={
-          "Start writing, or paste an article from Word or Google Docs and press Auto-format.\n\n## A section heading\n\nYour paragraph…"
+          "Start writing, or paste an article from Word or Google Docs (formatting is kept).\n\nDrag photos in, or paste a screenshot.\n\n## A section heading\n\nYour paragraph…"
         }
-        className="mt-3 min-h-[60vh] w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-4 font-mono text-[0.86rem] leading-[1.75] text-slate-800 shadow-[inset_0_1px_2px_rgb(15_23_42/0.04)] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10 sm:px-5"
+        className={cn(
+          "mt-3 min-h-[60vh] w-full resize-y rounded-xl border bg-white px-4 py-4 font-mono text-[0.86rem] leading-[1.75] text-slate-800 shadow-[inset_0_1px_2px_rgb(15_23_42/0.04)] outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10 sm:px-5",
+          dropping ? "border-brand ring-4 ring-brand/15" : "border-slate-200",
+        )}
       />
       <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+        {uploading ? (
+          <span className="inline-flex items-center gap-1.5 font-medium text-brand">
+            <Loader2 className="size-3.5 animate-spin" /> Uploading photo…
+          </span>
+        ) : null}
         <span>{analysis.stats.words.toLocaleString()} words</span>
         <span>{analysis.stats.minutes} min read</span>
         <span>{analysis.stats.sections} sections</span>
@@ -1752,6 +1868,67 @@ function TagInput({
 }
 
 /* --------------------------------------------------------------- Links -- */
+
+/** Credential facts a writer can drop into an article. Each one is filled from
+ * the live credentials list when the page is shown, so it never goes stale; a
+ * sentence whose credential is hidden or expired is left out automatically. */
+const FACTS: { token: string; label: string }[] = [
+  { token: "sam_ids", label: "SAM.gov registration with UEI and CAGE" },
+  { token: "uei", label: "UEI number" },
+  { token: "cage", label: "CAGE code" },
+  { token: "cslb", label: "California license (CSLB #)" },
+  { token: "cslb_classes", label: "California license classes" },
+  { token: "licensed_since", label: "Year first licensed" },
+  { token: "license_states", label: "States licensed or registered" },
+  { token: "license_state_count", label: "Number of licensed states" },
+  { token: "training", label: "Safety training programs" },
+  { token: "training_count", label: "Number of training programs" },
+  { token: "mbe_name", label: "Minority Business Enterprise (MBE)" },
+  { token: "epa", label: "EPA ID" },
+  { token: "usdot", label: "USDOT number" },
+  { token: "naics_primary", label: "Primary NAICS code" },
+  { token: "naics_count", label: "Number of NAICS codes" },
+  { token: "memberships", label: "Memberships" },
+];
+
+function FactPicker({ onPick, onClose }: { onPick: (token: string) => void; onClose: () => void }) {
+  const { phrases } = useCredentials();
+  const facts = FACTS.filter((fact) => phrases[fact.token]);
+  return (
+    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[0.8rem] text-slate-600">
+          Insert a fact from your credentials. It updates on its own when a number or date changes,
+          and the sentence is left out if that credential is hidden.
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+          aria-label="Close"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+      <ul className="mt-2 grid max-h-64 gap-1 overflow-y-auto sm:grid-cols-2">
+        {facts.map((fact) => (
+          <li key={fact.token}>
+            <button
+              type="button"
+              onClick={() => onPick(`{{${fact.token}}}`)}
+              className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-left hover:border-brand"
+            >
+              <span className="block text-[0.78rem] font-medium text-slate-800">{fact.label}</span>
+              <span className="mt-0.5 block truncate text-[0.74rem] text-slate-500">
+                {phrases[fact.token]}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function LinkPicker({
   onPick,

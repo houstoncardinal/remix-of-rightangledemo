@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "@/components/site/icons";
 
 import { INDEED_URL, SERVICE_REQUEST_URL, divisions, type SitePath } from "@/data/site";
 import { coreCapabilities } from "@/data/company";
@@ -62,7 +62,6 @@ export function SiteMapPage() {
         title="Site map"
         text="Every page on the Right Angle Solutions website, in one place."
         image="/images/field/plant-panorama.jpg"
-        imageAlt=""
       />
       <section className="section-space bg-background">
         <div className="site-container grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

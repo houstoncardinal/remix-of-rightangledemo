@@ -20,4 +20,6 @@ export default defineConfig({
   // In Lovable builds, LOVABLE_NITRO_PRESET takes precedence; on Netlify this pins netlify.
   nitro: { preset: "netlify" },
   plugins: [netlify()],
+  // The build day, used as <lastmod> for static pages in /sitemap.xml.
+  vite: { define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) } },
 });

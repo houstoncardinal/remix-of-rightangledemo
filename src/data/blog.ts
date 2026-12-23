@@ -64,7 +64,7 @@ export const CTA_VARIANTS = [
     label: "Government contracting",
     hint: "Contracting POC, UEI and CAGE",
     headline: "Contracting officers and primes: let’s connect.",
-    text: "RAS is SAM-registered and contract-ready, with certified crews and the registrations federal work requires.",
+    text: "RAS is contract-ready, with {{sam_ids}} and trained crews for federal facility work.",
   },
 ] as const;
 export type CtaVariant = (typeof CTA_VARIANTS)[number]["id"];

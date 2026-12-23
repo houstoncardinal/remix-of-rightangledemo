@@ -8,7 +8,6 @@ import {
   emptyDay,
   pacificDate,
   pacificHour,
-  PORTAL_OWNER,
   tagsFor,
   type DayStats,
   type SubmissionContext,
@@ -270,7 +269,7 @@ export function demoSubmissions(now = Date.now()): Submission[] {
 }
 
 export function demoTickets(now = Date.now()): Ticket[] {
-  const client = { ...PORTAL_OWNER };
+  const client = { name: "RAS Operations", email: "info@rightanglesolutionsinc.com" };
   const team = "Web Team";
   const base = { ...client, replies: [] as Ticket["replies"] };
   return [
@@ -306,12 +305,14 @@ export function demoTickets(now = Date.now()): Ticket[] {
           id: "demo-r1",
           at: ago(now, 26),
           author: team,
+          side: "support",
           text: "Great shot — we’ll swap it in. Could you send the full-resolution original (at least 2400px wide)?",
         },
         {
           id: "demo-r2",
           at: ago(now, 6),
           author: client.name,
+          side: "requester",
           text: "Uploaded to the shared folder as safety-hero-2026.jpg.",
         },
       ],
@@ -348,12 +349,14 @@ export function demoTickets(now = Date.now()): Ticket[] {
           id: "demo-r3",
           at: ago(now, 160),
           author: team,
+          side: "support",
           text: "Found it — Safari was blocking the download. The PDF now opens in a new tab on all devices.",
         },
         {
           id: "demo-r4",
           at: ago(now, 150),
           author: client.name,
+          side: "requester",
           text: "Confirmed working. Thank you!",
         },
       ],
@@ -375,6 +378,7 @@ export function demoTickets(now = Date.now()): Ticket[] {
           id: "demo-r5",
           at: ago(now, 300),
           author: team,
+          side: "support",
           text: "Done — the hours are on the Contact page and the announcement banner is scheduled.",
         },
       ],

@@ -1,18 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  Check,
-  ChevronDown,
-  House,
-  Clock3,
-  MapPinned,
-  Phone,
-  ShieldCheck,
-  Siren,
-  Star,
-} from "lucide-react";
+import { BadgeCheck, House, Clock3, MapPinned, ShieldCheck, Siren } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Phone, Star } from "@/components/site/icons";
 import {
   useEffect,
   useRef,
@@ -28,12 +16,14 @@ import {
   EMERGENCY_TEL,
   REVIEW_URL,
   SERVICE_REQUEST_URL,
-  certifications,
   type SitePath,
 } from "@/data/site";
 import { servicePartnerCta } from "@/data/content";
 import { PHONES, formatPhone, telHref } from "@/data/contact";
+import { inPlacement, type PublicCredential } from "@/lib/credentials/model";
 import { cn } from "@/lib/utils";
+import { altFor, srcSetFor } from "@/data/image-catalog";
+import { useCredentials } from "./credentials/context";
 
 /* ------------------------------------------------------------- Buttons -- */
 
@@ -265,7 +255,8 @@ export function PageHero({
     <section className="surface-dark relative isolate overflow-hidden bg-navy-deep">
       <img
         src={image}
-        alt={imageAlt}
+        srcSet={srcSetFor(image)}
+        alt={imageAlt || altFor(image)}
         className="absolute inset-0 -z-20 size-full object-cover animate-in fade-in zoom-in-[1.03] duration-1000"
         style={{ objectPosition: imagePosition }}
         fetchPriority="high"
@@ -516,37 +507,28 @@ export function LogoWall({
   );
 }
 
-/** Per-shape logo heights, so a round emblem and a wide wordmark read as equals. */
-const BADGE_SIZE = {
-  square: "max-h-11 sm:max-h-12 lg:max-h-[3.25rem]",
-  standard: "max-h-7 sm:max-h-8 lg:max-h-9",
-  wide: "max-h-6 sm:max-h-7 lg:max-h-8",
-} as const;
-
-function BadgeLogo({ badge }: { badge: (typeof certifications)[number] }) {
+function BadgeLogo({ badge }: { badge: PublicCredential }) {
   return (
     <img
-      src={badge.image}
-      alt={badge.name}
+      src={badge.logoUrl}
+      alt={badge.logoAlt || badge.name}
       title={badge.name}
-      width={badge.width}
-      height={badge.height}
       loading="lazy"
       decoding="async"
-      className={cn("h-auto w-auto max-w-full object-contain", BADGE_SIZE[badge.shape])}
+      className="h-auto max-h-11 w-auto max-w-full object-contain lg:max-h-12"
     />
   );
 }
 
 /**
- * Official credential and membership badges: NSC, TWIC, BCSP and ISNetworld.
- * `band` is a slim full-width white strip (directly under a hero); `inline` is
- * the same strip framed for use inside a section; `card` is a captioned 2 × 2
- * block.
+ * Credential and membership logos, live from /admin › Credentials (the "Logo
+ * strip" placement); renders nothing when none are placed. `band` is a slim
+ * full-width strip (directly under a hero); `inline` is the same strip framed
+ * for use inside a section; `card` is a captioned 2 × 2 block.
  */
 export function TrustBadges({
   layout = "band",
-  eyebrow = "Credentialed & verified",
+  eyebrow = "Safety credentials & memberships",
   text = "The safety credentials and memberships procurement and safety teams look for.",
   className,
 }: {
@@ -555,6 +537,10 @@ export function TrustBadges({
   text?: string;
   className?: string;
 }) {
+  const certifications = inPlacement(useCredentials().items, "logo_strip").filter(
+    (item) => item.logoUrl,
+  );
+  if (!certifications.length) return null;
   if (layout === "card") {
     return (
       <div className={cn("rounded-sm bg-card p-5 shadow-card sm:p-6", className)}>
@@ -565,14 +551,14 @@ export function TrustBadges({
         >
           {certifications.map((badge) => (
             <li
-              key={badge.name}
+              key={badge.id}
               className="flex flex-col items-center justify-center gap-2.5 bg-card px-4 py-4 text-center"
             >
               <span className="flex h-14 w-full items-center justify-center">
                 <BadgeLogo badge={badge} />
               </span>
               <span className="font-display text-[0.78rem] font-semibold uppercase leading-snug tracking-[0.16em] text-muted-foreground">
-                {badge.label}
+                {badge.shortLabel || badge.name}
               </span>
             </li>
           ))}
@@ -613,7 +599,7 @@ export function TrustBadges({
       >
         {certifications.map((badge, index) => (
           <li
-            key={badge.name}
+            key={badge.id}
             className={cn(
               "flex h-[4.25rem] items-center justify-center rounded-md border border-border bg-white px-4 shadow-[0_1px_2px_rgb(15_25_55/0.05)]",
               "lg:h-14 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-5 lg:shadow-none",
@@ -665,7 +651,8 @@ export function ServicePartnerCta({
     >
       <img
         src={image}
-        alt=""
+        srcSet={srcSetFor(image)}
+        alt={altFor(image)}
         className="absolute inset-0 -z-20 size-full object-cover object-[center_40%] opacity-55"
         loading="lazy"
       />

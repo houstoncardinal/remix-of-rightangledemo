@@ -5,18 +5,11 @@
  * emitted once from the root route; page-level graphs reference those nodes by
  * @id so search engines see one connected entity.
  */
-import {
-  capabilityStatement,
-  coreCapabilities,
-  credentialNames,
-  companyInfo,
-  governmentRegistrations,
-  naicsCodes,
-} from "@/data/company";
+import { capabilityStatement, coreCapabilities, companyInfo } from "@/data/company";
 import { about, fieldOffices, servedStates } from "@/data/content";
-import type { Capability } from "@/data/capabilities";
+import { capabilityById, type Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
-import type { Market } from "@/data/markets";
+import { markets, type Market } from "@/data/markets";
 import {
   INDEED_URL,
   CONTACT_EMAIL,
@@ -27,9 +20,19 @@ import {
   SERVICE_REQUEST_URL,
   SITE_URL,
   divisions,
-  registrations,
   type Division,
 } from "@/data/site";
+import {
+  fillText,
+  joinList,
+  ofCategory,
+  shownNumber,
+  visible,
+  type Category,
+  type PublicCredential,
+} from "./credentials/model";
+import { credentialSnapshot } from "./credentials/snapshot";
+import { KEYWORD_NAMES, keywordNames } from "@/data/keywords";
 import { absoluteUrl, canonicalUrl, SITE_NAME } from "./seo";
 
 type Node = Record<string, unknown>;
@@ -82,8 +85,17 @@ const address: Node = {
 
 const ref = (id: string) => ({ "@id": id });
 
-/** Descriptive service name for a division, e.g. "Safety & Confined Space Rescue". */
-const serviceName = (division: Division) => division.metaTitle.split(" | ")[0] ?? division.title;
+/** Descriptive service name for a division, e.g. "Confined space rescue, safety audits & emergency response". */
+const serviceName = (division: Division) =>
+  division.heading.charAt(0).toUpperCase() + division.heading.slice(1);
+
+/** Every state RAS serves, plus the country, for Service.areaServed. */
+const serviceArea = (): Node[] => [
+  { "@type": "Country", name: "United States" },
+  ...servedStates.map(state),
+];
+
+const allWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const emergencyContact: Node = {
   "@type": "ContactPoint",
@@ -129,8 +141,50 @@ function offerCatalog(): Node {
 
 /* ------------------------------------------------------------ Site-wide -- */
 
-export function siteGraph(): Node[] {
+const CREDENTIAL_CATEGORY: Partial<Record<Category, string>> = {
+  contractor_license: "license",
+  government_registration: "registration",
+  certification: "certification",
+  compliance: "compliance",
+  training: "training",
+};
+
+/** Credentials as schema.org, from the same live records the pages show. */
+function credentialNodes(items: PublicCredential[]) {
+  const live = visible(items);
+  return {
+    identifier: live
+      .filter((item) => item.category !== "naics" && shownNumber(item))
+      .map((item) => ({
+        "@type": "PropertyValue",
+        propertyID: item.name,
+        value: shownNumber(item),
+      })),
+    naics: ofCategory(live, "naics").map((item) => item.number),
+    hasCredential: live
+      .filter((item) => CREDENTIAL_CATEGORY[item.category])
+      .map((item) => ({
+        "@type": "EducationalOccupationalCredential",
+        name: shownNumber(item) ? `${item.name} ${shownNumber(item)}` : item.name,
+        credentialCategory: CREDENTIAL_CATEGORY[item.category],
+        ...(item.classifications.length
+          ? { description: `Classifications: ${joinList(item.classifications)}` }
+          : item.description
+            ? { description: item.description }
+            : {}),
+        ...(item.issuer ? { recognizedBy: { "@type": "Organization", name: item.issuer } } : {}),
+        ...(item.showExpiration && item.expirationDate ? { expires: item.expirationDate } : {}),
+      })),
+    memberOf: ofCategory(live, "membership").map((item) => ({
+      "@type": "Organization",
+      name: item.name,
+    })),
+  };
+}
+
+export function siteGraph(credentials: PublicCredential[] = []): Node[] {
   const allStates = servedStates;
+  const creds = credentialNodes(credentials);
   return [
     {
       "@type": "ImageObject",
@@ -202,30 +256,20 @@ export function siteGraph(): Node[] {
           url: canonicalUrl("/contact"),
         },
       ],
-      identifier: [
-        { "@type": "PropertyValue", propertyID: "UEI", value: companyInfo.uei },
-        { "@type": "PropertyValue", propertyID: "CAGE Code", value: companyInfo.cage },
-        ...registrations.map((registration) => ({
-          "@type": "PropertyValue",
-          propertyID: {
-            "CSLB Lic.": "California Contractor License (CSLB)",
-            DOT: "USDOT Number",
-            EPA: "EPA ID Number",
-            MC: "FMCSA MC Number",
-          }[registration.label],
-          value: registration.value,
-        })),
-      ],
-      naics: naicsCodes.map((naics) => naics.code),
-      hasCredential: [...credentialNames, ...governmentRegistrations].map((name) => ({
-        "@type": "EducationalOccupationalCredential",
-        name,
-      })),
+      ...(creds.identifier.length ? { identifier: creds.identifier } : {}),
+      ...(creds.naics.length ? { naics: creds.naics } : {}),
+      ...(creds.hasCredential.length ? { hasCredential: creds.hasCredential } : {}),
+      ...(creds.memberOf.length ? { memberOf: creds.memberOf } : {}),
       founder: ref(ids.ceo),
       knowsAbout: [
         ...coreCapabilities.map((capability) => capability.title),
         ...divisions.flatMap((division) => division.capabilities.map((item) => item.title)),
-      ].filter((item, index, list) => list.indexOf(item) === index),
+        // The service keywords on the RAS SBA profile.
+        ...KEYWORD_NAMES,
+      ].filter(
+        (item, index, list) =>
+          list.findIndex((other) => other.toLowerCase() === item.toLowerCase()) === index,
+      ),
       hasOfferCatalog: offerCatalog(),
       potentialAction: {
         "@type": "OrderAction",
@@ -310,6 +354,7 @@ export function webPage({
       url,
       name,
       description,
+      ...(keywordNames(path).length ? { keywords: keywordNames(path).join(", ") } : {}),
       inLanguage: "en-US",
       isPartOf: ref(ids.website),
       about: ref(
@@ -327,15 +372,25 @@ export function webPage({
 }
 
 export function faqPage(path: string, faqs: Faq[]): Node {
+  // Credential details in answers come from the live records ({{tokens}}),
+  // exactly as the page shows them; answers left empty are dropped.
+  const values = credentialSnapshot().phrases;
   return {
     "@type": "FAQPage",
     "@id": `${canonicalUrl(path)}#faq`,
     isPartOf: ref(`${canonicalUrl(path)}#webpage`),
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
-    })),
+    mainEntity: faqs.flatMap((faq) => {
+      const answer = fillText(faq.answer, values);
+      return answer
+        ? [
+            {
+              "@type": "Question",
+              name: faq.question,
+              acceptedAnswer: { "@type": "Answer", text: answer },
+            },
+          ]
+        : [];
+    }),
   };
 }
 
@@ -352,7 +407,7 @@ export function divisionService(division: Division): Node {
     image: absoluteUrl(division.images.hero),
     provider: ref(ids.organization),
     brand: ref(ids.organization),
-    areaServed: { "@type": "Country", name: "United States" },
+    areaServed: serviceArea(),
     audience: {
       "@type": "BusinessAudience",
       audienceType: "Facility managers, corporate offices, government agencies",
@@ -370,7 +425,10 @@ export function divisionService(division: Division): Node {
         "@type": "OfferCatalog",
         name: capability.title,
         url: `${url}#${capability.id}`,
-        itemListElement: capability.items.map((item) => serviceOffer(item, division.title)),
+        // Credential lines ({{token}} copy) aren't services.
+        itemListElement: capability.items
+          .filter((item) => !item.includes("{{"))
+          .map((item) => serviceOffer(item, division.title)),
       })),
     },
     subjectOf: ref(`${url}#webpage`),
@@ -383,15 +441,57 @@ export function capabilityService(capability: Capability): Node {
     "@type": "Service",
     "@id": `${url}#service`,
     name: capability.title,
-    serviceType: capability.title,
+    serviceType: [
+      capability.title,
+      ...keywordNames(capability.path).filter(
+        (name) => name.toLowerCase() !== capability.title.toLowerCase(),
+      ),
+    ],
     description: capability.heroText,
     disambiguatingDescription: capability.summary,
     url,
     image: absoluteUrl(capability.images.hero.src),
     provider: ref(ids.organization),
     brand: ref(ids.organization),
-    areaServed: { "@type": "Country", name: "United States" },
-    category: capability.naics.map((code) => `NAICS ${code}`),
+    areaServed: serviceArea(),
+    category: capability.naics
+      .filter((code) =>
+        credentialSnapshot().items.some(
+          (item) => item.category === "naics" && item.number === code,
+        ),
+      )
+      .map((code) => `NAICS ${code}`),
+    audience: markets.map((market) => ({
+      "@type": "BusinessAudience",
+      name: market.title,
+      audienceType: market.sectors.join(", "),
+    })),
+    ...(capability.id === "emergency-response"
+      ? {
+          hoursAvailable: {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: allWeek,
+            opens: "00:00",
+            closes: "23:59",
+          },
+        }
+      : {}),
+    offers: {
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      areaServed: { "@type": "Country", name: "United States" },
+      seller: ref(ids.organization),
+      url: SERVICE_REQUEST_URL,
+    },
+    isRelatedTo: capability.related
+      .map((id) => capabilityById[id])
+      .filter(Boolean)
+      .map((related) => ({
+        "@type": "Service",
+        "@id": `${canonicalUrl(related!.path)}#service`,
+        name: related!.title,
+        url: canonicalUrl(related!.path),
+      })),
     availableChannel: {
       "@type": "ServiceChannel",
       serviceUrl: SERVICE_REQUEST_URL,
@@ -457,7 +557,8 @@ export function regionalOffices(): Node[] {
     "@id": `${SITE_URL}/#${`${office.city}-${office.state}-office`.toLowerCase().replace(/[^a-z]+/g, "-")}`,
     name: `${SITE_NAME} — ${office.city}, ${office.state} ${office.region}`,
     parentOrganization: ref(ids.organization),
-    telephone: "+1-951-934-3081",
+    telephone: office.tel.replace(/^tel:/, ""),
+    email: office.email,
     address: {
       "@type": "PostalAddress",
       addressLocality: office.city,
@@ -481,6 +582,12 @@ export function blogPosting(post: {
   tags: string[];
   words: number;
   author: { name: string; role: string };
+  /** Reading time in minutes. */
+  minutes?: number;
+  /** Official sources the article cites (outbound links). */
+  citations?: { name: string; url: string }[];
+  /** The RAS service pages the article is about. */
+  about?: { name: string; path: string }[];
 }): Node {
   const url = canonicalUrl(post.path);
   return {
@@ -503,6 +610,29 @@ export function blogPosting(post: {
     articleSection: post.section,
     keywords: post.tags.join(", "),
     wordCount: post.words,
+    ...(post.minutes ? { timeRequired: `PT${post.minutes}M` } : {}),
+    ...(post.about?.length
+      ? {
+          about: post.about.map((item) => ({
+            "@type": "Service",
+            name: item.name,
+            url: canonicalUrl(item.path),
+            provider: ref(ids.organization),
+          })),
+        }
+      : {}),
+    ...(post.citations?.length
+      ? {
+          citation: post.citations.map((item) => ({
+            "@type": "CreativeWork",
+            name: item.name,
+            url: item.url,
+          })),
+        }
+      : {}),
+    isAccessibleForFree: true,
+    copyrightHolder: ref(ids.organization),
+    copyrightYear: Number(post.publishAt.slice(0, 4)),
     inLanguage: "en-US",
   };
 }

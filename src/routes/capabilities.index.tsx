@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { CapabilitiesPage } from "@/components/site/CapabilitiesPage";
 import { capabilityStatement, coreCapabilities } from "@/data/company";
-import { itemList, webPage } from "@/lib/schema";
+import { capabilitiesFaqs } from "@/data/faqs";
+import { faqPage, itemList, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
-const title = "Capabilities & Capability Statement | UEI, CAGE, NAICS | RAS";
+const title = "Services & Capability Statement | UEI, CAGE, NAICS | RAS";
 const description =
-  "Core capabilities, past performance, NAICS codes, certifications, UEI and CAGE code for Right Angle Solutions—mission-critical facilities, infrastructure and operational support.";
+  "Facility support, general construction, civil infrastructure, water and wastewater systems, emergency response and O&M—plus UEI, CAGE and NAICS codes.";
 
 export const Route = createFileRoute("/capabilities/")({
   head: () =>
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/capabilities/")({
             description: capability.summary,
           })),
         ),
+        faqPage("/capabilities", capabilitiesFaqs),
       ],
     }),
   component: CapabilitiesPage,

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Linkedin, Mail, MapPin, Phone, Siren, Star } from "lucide-react";
+import { Linkedin, Siren } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone, Star } from "@/components/site/icons";
 
 import {
   CONTACT_EMAIL,
@@ -14,15 +15,17 @@ import {
   REVIEW_URL,
   SERVICE_REQUEST_URL,
   divisions,
-  registrations,
   type SitePath,
 } from "@/data/site";
-import { companyInfo, coreCapabilities } from "@/data/company";
+import { coreCapabilities } from "@/data/company";
+import { inPlacement, label, shownNumber } from "@/lib/credentials/model";
 import { cn } from "@/lib/utils";
+import { useCredentials } from "./credentials/context";
+import { CredentialText } from "./credentials/parts";
 import { AddressText, Email } from "./Shared";
 
-const linkClass =
-  "inline-flex min-h-8 items-center gap-1.5 text-[0.92rem] text-muted-foreground transition-colors hover:text-brand";
+/** Footer link; styles live in styles.css (.footer-link). */
+const linkClass = "footer-link";
 const headingClass =
   "font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand-ink";
 
@@ -39,11 +42,11 @@ const company: { label: string; to?: SitePath; href?: string }[] = [
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const ids = [
-    { label: "UEI", value: companyInfo.uei },
-    { label: "CAGE", value: companyInfo.cage },
-    ...registrations,
-  ];
+  // License and registration numbers, live from /admin › Credentials (Footer placement).
+  const ids = inPlacement(useCredentials().items, "footer").flatMap((item) => {
+    const value = shownNumber(item);
+    return value ? [{ id: item.id, label: label(item), value, name: item.name }] : [];
+  });
 
   return (
     <footer className="border-t border-border bg-card text-foreground">
@@ -60,10 +63,10 @@ export function Footer() {
               loading="lazy"
             />
           </Link>
-          <p className="mt-4 max-w-sm text-[0.92rem] leading-relaxed text-muted-foreground lg:mt-0 lg:max-w-xl lg:flex-1 xl:mt-4 xl:max-w-sm">
-            Integrated construction, technical services, and workforce solutions for the most
-            demanding commercial, industrial, and government organizations.
-          </p>
+          <CredentialText
+            className="mt-4 max-w-sm text-[0.92rem] leading-relaxed text-muted-foreground lg:mt-0 lg:max-w-xl lg:flex-1 xl:mt-4 xl:max-w-sm"
+            text="Integrated construction, technical services, and workforce solutions for the most demanding commercial, industrial, and government organizations. Right Angle Solutions, Inc. is headquartered in Anaheim, California. RAS is an {{mbe_name}}. Licensed under {{cslb}}. Registered for federal work with {{sam_ids}}."
+          />
           <div className="mt-5 flex items-center gap-3 lg:mt-0 xl:mt-5">
             <a
               href={SERVICE_REQUEST_URL}
@@ -210,16 +213,18 @@ export function Footer() {
         <div className="site-container flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             <p>©{year} Right Angle Solutions. All rights reserved.</p>
-            <ul
-              className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
-              aria-label="Licenses and registrations"
-            >
-              {ids.map((id) => (
-                <li key={id.label} className="whitespace-nowrap">
-                  {id.label} <span className="text-brand-ink">{id.value}</span>
-                </li>
-              ))}
-            </ul>
+            {ids.length ? (
+              <ul
+                className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+                aria-label="Licenses and registrations"
+              >
+                {ids.map((id) => (
+                  <li key={id.id} className="whitespace-nowrap" title={id.name}>
+                    {id.label} <span className="text-brand-ink">{id.value}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           <nav
             aria-label="Legal"

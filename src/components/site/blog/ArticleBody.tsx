@@ -4,25 +4,24 @@
  * so both always match. Content becomes React elements only — never raw HTML.
  */
 import { Link } from "@tanstack/react-router";
-import {
-  AlertTriangle,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Info,
-  Lightbulb,
-  Phone,
-  Quote,
-  Siren,
-} from "lucide-react";
+import { AlertTriangle, Info, Lightbulb, Quote, Siren } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Phone } from "@/components/site/icons";
 import { Fragment, type ReactNode } from "react";
 
 import { ctaInfo, type BlogPost } from "@/data/blog";
-import { companyInfo } from "@/data/company";
+import {
+  fillMarkdown,
+  fillText,
+  identifierCell,
+  inPlacement,
+  leadIdentifiers,
+} from "@/lib/credentials/model";
+import { useCredentials } from "../credentials/context";
 import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL } from "@/data/site";
 import { parseArticle, parseInline, type Block, type InlineToken } from "@/lib/blog-format";
 import { cn } from "@/lib/utils";
 
+import { srcSetFor } from "@/data/image-catalog";
 /* -------------------------------------------------------------- Inline -- */
 
 function InlineLink({ href, children }: { href: string; children: ReactNode }) {
@@ -118,9 +117,15 @@ export function ArticleCta({
 }) {
   const info = ctaInfo(cta.variant);
   const headline = cta.headline || info.headline;
-  const text = cta.text || info.text;
   const emergency = cta.variant === "emergency";
   const federal = cta.variant === "federal";
+  const { items, phrases } = useCredentials();
+  // Live credential facts ({{sam_ids}} etc.); a sentence whose credential is
+  // hidden drops out rather than showing a gap.
+  const text = fillText(cta.text || info.text, phrases);
+  const identifiers = leadIdentifiers(inPlacement(items, "summary_government"), 4).map(
+    identifierCell,
+  );
   const primary =
     cta.variant === "contact" || federal
       ? {
@@ -205,15 +210,12 @@ export function ArticleCta({
           <h2 className="display-title mt-3 text-[2.4rem] text-on-dark sm:text-[3.2rem]">
             {headline}
           </h2>
-          <p className="mt-4 max-w-xl text-[1.08rem] leading-relaxed text-on-dark/90">{text}</p>
-          {federal ? (
+          {text ? (
+            <p className="mt-4 max-w-xl text-[1.08rem] leading-relaxed text-on-dark/90">{text}</p>
+          ) : null}
+          {federal && identifiers.length ? (
             <dl className="mt-5 flex flex-wrap gap-2">
-              {[
-                ["UEI", companyInfo.uei],
-                ["CAGE", companyInfo.cage],
-                ["SAM", companyInfo.sam],
-                ["CMMC", companyInfo.cmmc],
-              ].map(([label, value]) => (
+              {identifiers.map(({ label, value }) => (
                 <div
                   key={label}
                   className="flex items-baseline gap-2 rounded-sm border border-white/20 bg-white/[0.06] px-3 py-1.5"
@@ -254,9 +256,11 @@ export function ArticleCta({
         <p className="mt-2 font-display text-[1.75rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-white sm:text-[2rem]">
           {headline}
         </p>
-        <p className="mt-2.5 max-w-xl font-sans text-[1rem] leading-relaxed text-white/88">
-          {text}
-        </p>
+        {text ? (
+          <p className="mt-2.5 max-w-xl font-sans text-[1rem] leading-relaxed text-white/88">
+            {text}
+          </p>
+        ) : null}
         <div className="mt-5">{buttons}</div>
       </div>
     </aside>
@@ -539,6 +543,7 @@ function BlockView({
         <figure className={cn("my-10", block.wide && "lg:-mx-16 xl:-mx-24")}>
           <img
             src={block.src}
+            srcSet={srcSetFor(block.src)}
             alt={block.alt}
             loading={index < 3 ? "eager" : "lazy"}
             decoding="async"
@@ -650,7 +655,10 @@ export function ArticleBody({
   blocks?: Block[];
   className?: string;
 }) {
-  const blocks = parsed ?? parseArticle(body);
+  // Credential tokens are filled on the server for the public site; the admin
+  // preview fills them here from the same live records.
+  const { phrases } = useCredentials();
+  const blocks = parsed ?? parseArticle(fillMarkdown(body, phrases));
   const firstParagraph = blocks.findIndex((block) => block.type === "p");
   let section = 0;
   return (

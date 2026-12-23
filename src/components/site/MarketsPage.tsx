@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, Factory, Layers, MapPinned } from "lucide-react";
+import { CalendarDays, Factory, Layers, MapPinned } from "lucide-react";
+import { ArrowRight } from "@/components/site/icons";
 
 import { pastPerformance } from "@/data/company";
 import { industries } from "@/data/content";
@@ -17,16 +18,19 @@ import {
   StatBand,
 } from "./Landing";
 import { industryIcon, marketIcon } from "./MarketPage";
-import { SectionNav } from "./Enterprise";
 import { ButtonLink, CheckList, Reveal } from "./Shared";
+import { useFill } from "./credentials/context";
+import { srcSetFor } from "@/data/image-catalog";
 
 export function MarketsPage() {
+  const { list } = useFill();
   return (
     <div className="compact-sections">
       <LandingHero
         crumbs={[{ label: "Markets" }]}
         kicker={["Our markets", "Four markets. One partner."]}
         title="Solutions for a more resilient tomorrow."
+        subtitle="Commercial, government, infrastructure & sustainability markets"
         titleClassName="lg:text-[4.3rem]"
         text="From mission-critical government facilities to complex industrial environments, we deliver the people, expertise, and execution to keep our customers moving forward."
         image="/images/field/crew-trio-golden-hour.jpg"
@@ -54,22 +58,6 @@ export function MarketsPage() {
           icon: <BandIcon icon={marketIcon(market.path)} className="size-14" />,
           to: market.path,
         }))}
-      />
-
-      <SectionNav
-        items={[
-          ...markets.map((market) => ({ id: `market-${market.slug}`, label: market.title })),
-          { id: "industries", label: "Industries" },
-        ]}
-        cta={
-          <a
-            href={SERVICE_REQUEST_URL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
-          >
-            Request Service
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
-        }
       />
 
       {/* Market detail rows */}
@@ -109,7 +97,8 @@ export function MarketsPage() {
                     >
                       <img
                         src={market.image}
-                        alt=""
+                        srcSet={srcSetFor(market.image)}
+                        alt={market.imageAlt}
                         loading="lazy"
                         className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
                       />
@@ -142,7 +131,7 @@ export function MarketsPage() {
                         {market.card.summary}
                       </p>
                       <ul className="mt-4 flex flex-wrap gap-2">
-                        {market.highlights.map((highlight) => (
+                        {list(market.highlights).map((highlight) => (
                           <li
                             key={highlight}
                             className="rounded-full border border-brand/20 bg-tint px-3 py-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-brand"

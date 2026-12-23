@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, MessageSquareText, Phone, Send } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { MessageSquareText, Send } from "lucide-react";
+import { ArrowRight, Phone } from "@/components/site/icons";
 
-import { capabilityStatement, naicsFor } from "@/data/company";
+import { capabilityStatement, naicsDivision } from "@/data/company";
+import { ofCategory } from "@/lib/credentials/model";
+import { useCredentials, useFill } from "./credentials/context";
 import { divisionFaqs } from "@/data/faqs";
 import { markets } from "@/data/markets";
 import {
@@ -15,8 +18,8 @@ import {
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
 import { BandHeading, FaqBand, LandingHero, PhotoCredit, PartnerBand } from "./Landing";
-import { SectionNav } from "./Enterprise";
 import { ButtonLink, CheckList, Paragraphs, Reveal, TrustBadges } from "./Shared";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
 /** Promises shown beside the partner band on division, market and capability pages. */
 export const actionPromises = [
@@ -52,7 +55,17 @@ export const actionPromises = [
  * Deep links such as /divisions/sustainables#stormwater-water open that line.
  */
 function ServiceExplorer({ division, number }: { division: Division; number: number }) {
-  const items = division.capabilities;
+  const { list } = useFill();
+  // Copy that cites a credential is filled from the live records.
+  const items = useMemo(
+    () =>
+      division.capabilities.map((item) => ({
+        ...item,
+        paragraphs: list(item.paragraphs),
+        items: list(item.items),
+      })),
+    [division.capabilities, list],
+  );
   const [active, setActive] = useState(0);
   // Phones start with every line folded: the whole list is visible at a glance.
   const [open, setOpen] = useState<number | null>(null);
@@ -261,7 +274,8 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
             <div className="relative min-h-[26rem] overflow-hidden bg-navy">
               <img
                 src={current.image}
-                alt={`${current.title} — Right Angle Solutions`}
+                srcSet={srcSetFor(current.image)}
+                alt={altFor(current.image, `${current.title} by Right Angle Solutions`)}
                 loading="lazy"
                 className="absolute inset-0 size-full object-cover"
               />
@@ -347,7 +361,8 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                       <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-navy">
                         <img
                           src={item.image}
-                          alt={`${item.title} — Right Angle Solutions`}
+                          srcSet={srcSetFor(item.image)}
+                          alt={altFor(item.image, `${item.title} by Right Angle Solutions`)}
                           loading="lazy"
                           className="absolute inset-0 size-full object-cover"
                         />
@@ -521,8 +536,12 @@ const FEDERAL_DIVISIONS: string[] = ["safety", "strategic", "sustainables"];
 export function DivisionPage({ division }: { division: Division }) {
   // Every division serves all four markets — no inferred pairing.
   const served = markets;
-  const naics = naicsFor(division.path);
+  const naics = ofCategory(useCredentials().items, "naics").filter(
+    (item) => naicsDivision[item.number] === division.path,
+  );
   const faqs = divisionFaqs(division);
+  const { list } = useFill();
+  const introParagraphs = list(division.intro.paragraphs);
   const number = divisions.findIndex((item) => item.path === division.path) + 1;
 
   // Flow for a buyer, kept tight: who we are
@@ -535,10 +554,14 @@ export function DivisionPage({ division }: { division: Division }) {
         icon={division.icon.light}
         kicker={division.lines}
         title={division.title}
+        subtitle={division.heading}
         titleClassName="sm:text-[4.25rem] lg:text-[5rem]"
         text={division.heroText}
         image={division.images.hero}
-        imageAlt={`${division.title} division — Right Angle Solutions crews at work`}
+        imageAlt={altFor(
+          division.images.hero,
+          `${division.title} division — Right Angle Solutions crews at work`,
+        )}
         compact
         actions={
           <>
@@ -549,24 +572,6 @@ export function DivisionPage({ division }: { division: Division }) {
               {division.cta.label}
             </ButtonLink>
           </>
-        }
-      />
-
-      <SectionNav
-        items={[
-          { id: "capabilities", label: "Services" },
-          { id: "experience", label: "Why RAS" },
-          ...(served.length ? [{ id: "markets-served", label: "Markets" }] : []),
-          { id: "faq", label: "FAQ" },
-        ]}
-        cta={
-          <a
-            href={SERVICE_REQUEST_URL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
-          >
-            Request Service
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
         }
       />
 
@@ -594,7 +599,7 @@ export function DivisionPage({ division }: { division: Division }) {
               >
                 {division.intro.title}
               </h2>
-              <Paragraphs items={division.intro.paragraphs} visible={1} collapse="all" />
+              <Paragraphs items={introParagraphs} visible={1} collapse="all" />
               {/* How we deliver — the four commitments, condensed */}
               <div className="mt-6">
                 <h3 className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
@@ -626,13 +631,13 @@ export function DivisionPage({ division }: { division: Division }) {
                   <ul className="flex flex-wrap gap-2">
                     {naics.map((code) => (
                       <li
-                        key={code.code}
+                        key={code.id}
                         className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.85rem]"
                       >
                         <span className="font-display font-bold tracking-[0.06em] text-brand">
-                          {code.code}
+                          {code.number}
                         </span>
-                        <span className="text-foreground">{code.title}</span>
+                        <span className="text-foreground">{code.name}</span>
                       </li>
                     ))}
                   </ul>
@@ -643,7 +648,11 @@ export function DivisionPage({ division }: { division: Division }) {
             <Reveal delay={120} className="relative hidden sm:block">
               <img
                 src={division.images.feature}
-                alt={`${division.title} work by Right Angle Solutions`}
+                srcSet={srcSetFor(division.images.feature)}
+                alt={altFor(
+                  division.images.feature,
+                  `${division.title} work by Right Angle Solutions`,
+                )}
                 loading="lazy"
                 style={
                   division.images.featurePosition
@@ -709,6 +718,7 @@ export function DivisionPage({ division }: { division: Division }) {
                       >
                         <img
                           src={market.card.image.src}
+                          srcSet={srcSetFor(market.card.image.src)}
                           alt=""
                           loading="lazy"
                           className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
@@ -754,7 +764,7 @@ export function DivisionPage({ division }: { division: Division }) {
 
       {/* Federal readiness — divisions that deliver government work */}
       {FEDERAL_DIVISIONS.includes(division.slug) ? (
-        <FederalCredentials eyebrow="Federal & government" />
+        <FederalCredentials placement="summary_government" eyebrow="Federal & government" />
       ) : null}
 
       {/* 5. Answers */}

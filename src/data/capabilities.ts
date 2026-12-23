@@ -53,7 +53,6 @@ import {
 } from "lucide-react";
 
 import type { Faq } from "./faqs";
-import type { MarketPath } from "./site";
 
 export type CapabilityPath =
   | "/capabilities/facility-support-services"
@@ -93,8 +92,8 @@ export type Capability = {
   /** Past performance ids (company.ts). */
   proof: string[];
   naics: string[];
+  /** Credential slugs (from /admin › Credentials); unpublished ones are skipped. */
   credentials: string[];
-  markets: MarketPath[];
   stats: CapabilityStat[];
   faqs: Faq[];
   related: string[];
@@ -112,15 +111,15 @@ export const capabilities: Capability[] = [
     id: "facility-support-services",
     path: "/capabilities/facility-support-services",
     title: "Facility Support Services",
-    summary: "O&M, repairs, renovations, sustainment & facility operations support",
+    summary: "Facility maintenance, base operations support, sustainment & range maintenance",
     icon: Building2,
     kicker: "Mission-ready facilities.",
     heroText:
-      "Comprehensive facility support—operations, repairs, renovations, and sustainment—that keeps campuses, plants, and installations running while the mission continues.",
+      "Facility support services, facility maintenance and facility sustainment—operations, repairs, renovations and base operations support—that keep campuses, plants and mission-critical installations running.",
     statement: ["Operate.", "Repair.", "Sustain.", "Every day."],
-    metaTitle: "Facility Support Services | Right Angle Solutions",
+    metaTitle: "Facility Support Services & Base Operations Support | RAS",
     metaDescription:
-      "Facility operations support, repairs, renovations and sustainment for commercial, industrial and federal facilities. NAICS 561210. Self-performed, 24/7/365.",
+      "Facility support services, base operations support (BOS), facility sustainment, facility operations and range maintenance for commercial and federal sites.",
     images: {
       hero: field(
         "aerial-lift-ceiling",
@@ -154,8 +153,8 @@ export const capabilities: Capability[] = [
     },
     scope: [
       {
-        title: "Facility operations support",
-        text: "Day-to-day support that keeps building systems and spaces working.",
+        title: "Base operations support",
+        text: "Facility operations and base operations support (BOS) that keep buildings, grounds and systems working day to day.",
         icon: Building2,
       },
       {
@@ -169,8 +168,8 @@ export const capabilities: Capability[] = [
         icon: Construction,
       },
       {
-        title: "Sustainment",
-        text: "Keeping assets in service and performing across their life cycle.",
+        title: "Facility sustainment",
+        text: "Sustainment that keeps assets in service and performing across their life cycle.",
         icon: ShieldCheck,
       },
       {
@@ -191,16 +190,16 @@ export const capabilities: Capability[] = [
       "Reliable facilities, transparent reporting, and work done right the first time.",
     ],
     environments: [
-      "Manufacturing facilities",
-      "Distribution centers",
-      "Government installations",
+      "Manufacturing & distribution facilities",
+      "Government & military installations",
       "Theme parks & live venues",
       "Corporate & institutional campuses",
+      "Municipal & utility facilities",
+      "Water & wastewater plants",
     ],
     proof: ["theme-park-resort", "food-beverage-programs", "aerospace-design-build"],
-    naics: ["561210"],
-    credentials: ["OSHA 10 & 30", "Confined Space", "CPR / First Aid AED"],
-    markets: ["/markets/commercial-industrial", "/markets/federal-defense"],
+    naics: ["561210", "561790", "811310"],
+    credentials: ["osha-10-30", "confined-space", "cpr-first-aid-aed"],
     stats: [
       { icon: Network, value: "Nationwide", caption: "Multi-site facility programs" },
       {
@@ -209,7 +208,12 @@ export const capabilities: Capability[] = [
         label: "Years",
         caption: "With our longest-standing client",
       },
-      { icon: Layers, value: "561210", label: "NAICS", caption: "Facility Support Services" },
+      {
+        icon: Layers,
+        value: "{{!code:561210}}",
+        label: "NAICS",
+        caption: "Facility Support Services",
+      },
       { icon: Clock3, value: "24/7/365", caption: "Planned or emergency service" },
     ],
     faqs: [
@@ -226,7 +230,12 @@ export const capabilities: Capability[] = [
       {
         question: "Which NAICS code covers RAS facility support work?",
         answer:
-          "RAS facility support work is registered under NAICS 561210, Facility Support Services. RAS holds an active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7).",
+          "RAS facility support work is registered under {{naics:561210}}. RAS holds {{sam_ids}}.",
+      },
+      {
+        question: "Does RAS provide base operations support (BOS) and range maintenance?",
+        answer:
+          "Yes. RAS provides base operations support for government and military installations—facility operations, facility maintenance, repairs and facility sustainment—along with range maintenance and range operations support, under one contract with self-performing crews.",
       },
     ],
     related: [
@@ -242,15 +251,15 @@ export const capabilities: Capability[] = [
     id: "construction-renovation",
     path: "/capabilities/construction-renovation",
     title: "Construction & Renovation",
-    summary: "Commercial, institutional, design-build, tenant improvements",
+    summary: "General construction services, design-build, EPC & tenant improvements",
     icon: Construction,
     kicker: "Built around operations.",
     heroText:
-      "Commercial and institutional construction, design-build delivery, and tenant improvements—planned and sequenced to keep active facilities running while the work gets done.",
+      "General construction for commercial and industrial facilities—institutional building, design-build and EPC delivery, and tenant improvements—sequenced to keep active facilities running while the work gets done.",
     statement: ["Design.", "Build.", "Improve.", "Deliver."],
-    metaTitle: "Commercial Construction & Design-Build | Right Angle Solutions",
+    metaTitle: "General Construction & Design-Build Contractor | RAS",
     metaDescription:
-      "Commercial and institutional construction, design-build facility improvements, tenant improvements and construction management. NAICS 236220.",
+      "General construction services for commercial and industrial facilities: design-build and EPC delivery, tenant improvements and construction management.",
     images: {
       hero: field(
         "new-building-docks",
@@ -284,7 +293,7 @@ export const capabilities: Capability[] = [
     },
     scope: [
       {
-        title: "Commercial construction",
+        title: "General construction",
         text: "New construction for commercial and industrial facilities.",
         icon: Building2,
       },
@@ -294,8 +303,8 @@ export const capabilities: Capability[] = [
         icon: Landmark,
       },
       {
-        title: "Design-build",
-        text: "One contract from concept and engineering to completion.",
+        title: "Design-build & EPC",
+        text: "One contract from engineering and procurement through construction and completion.",
         icon: DraftingCompass,
       },
       {
@@ -322,18 +331,23 @@ export const capabilities: Capability[] = [
     ],
     environments: [
       "Aerospace & industrial facilities",
-      "Manufacturing plants",
-      "Distribution centers",
-      "Institutional & government buildings",
+      "Manufacturing & distribution",
+      "Government & military buildings",
       "Retail & commercial properties",
+      "Utility & treatment facilities",
+      "EV charging & energy sites",
     ],
     proof: ["aerospace-design-build", "food-beverage-programs", "ev-charging-program"],
-    naics: ["236220"],
-    credentials: ["OSHA 10 & 30", "NMSDC MBE Certified"],
-    markets: ["/markets/commercial-industrial", "/markets/federal-defense"],
+    naics: ["236220", "236210", "238110", "238160", "238210", "238220", "238290"],
+    credentials: ["osha-10-30", "nmsdc-mbe"],
     stats: [
       { icon: DraftingCompass, value: "Design-Build", caption: "Single-source delivery" },
-      { icon: Layers, value: "236220", label: "NAICS", caption: "Commercial & institutional" },
+      {
+        icon: Layers,
+        value: "{{!code:236220}}",
+        label: "NAICS",
+        caption: "Commercial & institutional",
+      },
       { icon: Network, value: "Nationwide", caption: "Programs incl. construction" },
       {
         icon: BadgeCheck,
@@ -343,6 +357,11 @@ export const capabilities: Capability[] = [
       },
     ],
     faqs: [
+      {
+        question: "Is RAS bonded for construction projects?",
+        answer:
+          "Yes. RAS carries bonding capacity of {{!bonding}}. RAS also holds {{cslb}}, with classifications {{cslb_classes}}.",
+      },
       {
         question: "Does RAS deliver design-build projects?",
         answer:
@@ -358,6 +377,11 @@ export const capabilities: Capability[] = [
         answer:
           "RAS performs commercial and institutional construction, design-build projects, tenant improvements, and construction management, registered under NAICS 236220 (Commercial & Institutional Building Construction).",
       },
+      {
+        question: "Does RAS deliver EPC (engineering, procurement and construction) projects?",
+        answer:
+          "Yes. RAS delivers design-build and EPC projects, bringing engineering, procurement of equipment and materials, and construction under one contract. RAS also provides construction management for owners who run their own design team.",
+      },
     ],
     related: [
       "program-project-management",
@@ -372,15 +396,15 @@ export const capabilities: Capability[] = [
     id: "civil-utility-infrastructure",
     path: "/capabilities/civil-utility-infrastructure",
     title: "Civil & Utility Infrastructure",
-    summary: "Site work, utility systems, underground utilities, earthwork, grading",
+    summary: "Site development, utility infrastructure & infrastructure support",
     icon: Shovel,
     kicker: "From the ground up.",
     heroText:
-      "Site work, utility systems, underground utilities, earthwork, and grading—self-performed with RAS crews and equipment to prepare and protect the ground every facility stands on.",
+      "Civil infrastructure and site development—site work, utility infrastructure, underground utilities, earthwork and grading—self-performed with RAS crews and equipment to prepare and protect the ground every facility stands on.",
     statement: ["Excavate.", "Grade.", "Connect.", "Build on it."],
-    metaTitle: "Civil, Site Work & Underground Utilities | Right Angle Solutions",
+    metaTitle: "Civil Infrastructure & Site Development Contractor | RAS",
     metaDescription:
-      "Site work, earthwork and grading, utility systems and underground utilities for facilities and installations. NAICS 237990 and 237310. Self-performed crews.",
+      "Civil infrastructure and site development: earthwork, grading, utility infrastructure and utility maintenance for facilities and installations, self-performed.",
     images: {
       hero: field("grader-sitework", "A motor grader preparing a site for paving"),
       gallery: [
@@ -408,8 +432,8 @@ export const capabilities: Capability[] = [
     },
     scope: [
       {
-        title: "Site work",
-        text: "Site preparation, layout and pads for new and expanded facilities.",
+        title: "Site development",
+        text: "Site work, preparation, layout and pads for new and expanded facilities.",
         icon: MapPinned,
       },
       {
@@ -418,8 +442,8 @@ export const capabilities: Capability[] = [
         icon: Shovel,
       },
       {
-        title: "Utility systems",
-        text: "Installation and tie-ins for the systems a facility runs on.",
+        title: "Utility infrastructure",
+        text: "Installation, tie-ins and utility maintenance for the systems a facility runs on.",
         icon: PlugZap,
       },
       {
@@ -446,22 +470,28 @@ export const capabilities: Capability[] = [
     ],
     environments: [
       "Industrial & manufacturing sites",
-      "Government installations",
+      "Government & military installations",
       "Utility corridors",
-      "Commercial campuses & parking areas",
       "Streets & roadways",
+      "Commercial campuses & parking areas",
+      "Stormwater & environmental sites",
     ],
     proof: ["federal-stormwater", "ev-charging-program", "theme-park-resort"],
-    naics: ["237990", "237310", "238990"],
-    credentials: ["OSHA 10 & 30", "Confined Space", "HAZWOPER 40"],
-    markets: [
-      "/markets/infrastructure",
-      "/markets/federal-defense",
-      "/markets/commercial-industrial",
-    ],
+    naics: ["237990", "238190", "238990"],
+    credentials: ["osha-10-30", "confined-space", "hazwoper-40"],
     stats: [
-      { icon: Shovel, value: "237990", label: "NAICS", caption: "Heavy & civil construction" },
-      { icon: Route, value: "237310", label: "NAICS", caption: "Highway, street & bridge" },
+      {
+        icon: Shovel,
+        value: "{{!code:237990}}",
+        label: "NAICS",
+        caption: "Heavy & civil construction",
+      },
+      {
+        icon: Route,
+        value: "{{!code:238190}}",
+        label: "NAICS",
+        caption: "Foundation, structure & exterior",
+      },
       { icon: Droplets, value: "Federal", caption: "Stormwater infrastructure program" },
       { icon: HardHat, value: "Self-performed", caption: "RAS crews & equipment" },
     ],
@@ -474,12 +504,17 @@ export const capabilities: Capability[] = [
       {
         question: "Which NAICS codes cover RAS civil work?",
         answer:
-          "RAS civil work is registered under NAICS 237990 (Other Heavy & Civil Engineering Construction) and 237310 (Highway, Street & Bridge Construction), with specialty trade work under 238990.",
+          "RAS civil work is registered under {{!naics:237990}}. Foundation, structure and exterior work is registered under {{naics:238190}}, and specialty trade work under {{naics:238990}}.",
       },
       {
         question: "Can RAS work around live utilities and traffic?",
         answer:
           "Yes. RAS plans excavation around existing utilities, active traffic and operating facilities, with confined space–qualified crews for vaults and underground systems.",
+      },
+      {
+        question: "Does RAS provide utility maintenance as well as new site development?",
+        answer:
+          "Yes. Beyond site development, RAS maintains and repairs utility infrastructure—underground utilities, drainage and utility systems—for facilities, campuses and installations, with crews and equipment that work around live utilities and traffic.",
       },
     ],
     related: [
@@ -495,15 +530,15 @@ export const capabilities: Capability[] = [
     id: "stormwater-water-systems",
     path: "/capabilities/stormwater-water-systems",
     title: "Water, Wastewater & Stormwater",
-    summary: "Water & wastewater systems, water reuse, stormwater, pump stations, pipelines",
+    summary: "Water, wastewater & stormwater systems, pump & lift stations, environmental services",
     icon: Droplets,
     kicker: "Water, managed end to end.",
     heroText:
-      "Stormwater, water and wastewater systems, water reuse, pump stations, and pipelines—inspected, cleaned, repaired, and kept compliant by the team behind a federal military installation’s stormwater infrastructure program.",
+      "Water systems, wastewater systems and stormwater systems—pump stations, lift stations, pipelines and water reuse—inspected, cleaned, repaired and kept compliant by the team behind a federal military installation’s stormwater infrastructure program.",
     statement: ["Inspect.", "Clean.", "Repair.", "Reuse.", "Comply."],
-    metaTitle: "Stormwater, Wastewater & Water Reuse Services | RAS",
+    metaTitle: "Water, Wastewater, Stormwater & Lift Stations | RAS",
     metaDescription:
-      "Stormwater, wastewater and water reuse systems, pump stations and pipelines: CCTV inspection, hydro-jetting, CIPP lining and NPDES compliance. NAICS 237110.",
+      "Water, wastewater and stormwater systems, pump stations and lift stations: CCTV inspection, hydro-jetting, CIPP lining, repairs and NPDES compliance support.",
     images: {
       hero: field(
         "wastewater-plant-crane",
@@ -534,7 +569,7 @@ export const capabilities: Capability[] = [
         },
         {
           label: "Stay compliant",
-          text: "Clean Water Act, NPDES/SWPPP, FOG and industrial discharge programs—from an EPA-registered contractor.",
+          text: "Clean Water Act, NPDES/SWPPP, FOG and industrial discharge programs—backed by an EPA ID and HAZWOPER-trained crews.",
         },
         {
           label: "Proven at scale",
@@ -560,7 +595,7 @@ export const capabilities: Capability[] = [
       },
       {
         title: "Pump & lift stations",
-        text: "Maintenance, repair and emergency service for pump stations.",
+        text: "Maintenance, repair and emergency service for pump stations and lift stations.",
         icon: Gauge,
       },
       {
@@ -577,24 +612,24 @@ export const capabilities: Capability[] = [
     approach: [
       "We inventory and inspect the system, map its condition, and identify the regulatory obligations attached to it.",
       "Inspection data, permits and confined-space plans are in hand before crews go below grade.",
-      "Certified crews clean, repair and rehabilitate with minimal disruption to the facility.",
+      "Trained crews clean, repair and rehabilitate with minimal disruption to the facility.",
       "A compliant system that drains, pumps and flows—and records to prove it.",
     ],
     environments: [
       "Military installations",
-      "Theme parks & venues",
-      "Industrial facilities",
       "Municipal & utility systems",
+      "Industrial facilities",
+      "Theme parks & venues",
       "Commercial campuses",
+      "Water reuse & treatment sites",
     ],
     proof: ["federal-stormwater", "theme-park-resort"],
-    naics: ["237110", "562998"],
-    credentials: ["Confined Space", "HAZWOPER 40", "OSHA 10 & 30"],
-    markets: ["/markets/infrastructure", "/markets/sustainability", "/markets/federal-defense"],
+    naics: ["237110", "541620"],
+    credentials: ["confined-space", "hazwoper-40", "osha-10-30"],
     stats: [
       { icon: Droplets, value: "Federal", caption: "Stormwater infrastructure program" },
-      { icon: Layers, value: "237110", label: "NAICS", caption: "Water & sewer line" },
-      { icon: BadgeCheck, value: "EPA", label: "Registered", caption: "CAR000276337" },
+      { icon: Layers, value: "{{!code:237110}}", label: "NAICS", caption: "Water & sewer line" },
+      { icon: BadgeCheck, value: "EPA", label: "ID", caption: "{{!epa_number}}" },
       { icon: ScanSearch, value: "CCTV", caption: "Pipeline inspection & hydro-jetting" },
     ],
     faqs: [
@@ -616,7 +651,12 @@ export const capabilities: Capability[] = [
       {
         question: "Can RAS help with NPDES and Clean Water Act compliance?",
         answer:
-          "Yes. RAS supports Clean Water Act / NPDES stormwater compliance (SWPPP), FOG compliance and industrial wastewater discharge requirements, and is registered with the EPA (ID CAR000276337).",
+          "Yes. RAS supports Clean Water Act / NPDES stormwater compliance (SWPPP), FOG compliance and industrial wastewater discharge requirements. RAS holds {{epa}}.",
+      },
+      {
+        question: "Does RAS service lift stations and pump stations?",
+        answer:
+          "Yes. RAS installs, maintains, repairs and rehabilitates pump stations and lift stations—pumps, wet wells, valves and force mains—and sets up temporary bypass pumping so flow keeps moving during the work. RAS crews hold {{cred:confined-space}} training for wet well entry.",
       },
     ],
     related: [
@@ -632,14 +672,14 @@ export const capabilities: Capability[] = [
     id: "emergency-response",
     path: "/capabilities/emergency-response",
     title: "Emergency Response",
-    summary: "24/7/365 response, disaster recovery, infrastructure failure response",
+    summary: "24/7/365 emergency & disaster response for critical infrastructure",
     icon: Siren,
     kicker: "Any hour. Any day.",
     heroText:
-      "24/7/365 emergency response, disaster recovery, and infrastructure failure response—one call mobilizes the people, equipment, and expertise to stabilize the situation and restore operations.",
+      "24/7/365 emergency response, disaster response and recovery, and infrastructure failure response—one call mobilizes the people, equipment and expertise to stabilize the situation and restore operations.",
     statement: ["Call.", "Mobilize.", "Stabilize.", "Restore."],
-    metaTitle: "24/7 Emergency Response & Disaster Recovery | RAS",
-    metaDescription: `24/7/365 emergency response, disaster recovery and infrastructure failure response. HAZWOPER 40 and FEMA incident management–trained crews. Call ${EMERGENCY_PHONE}.`,
+    metaTitle: "24/7 Emergency & Disaster Response Contractor | RAS",
+    metaDescription: `24/7/365 emergency response, disaster response and recovery, infrastructure failure response and spill remediation nationwide. Call ${EMERGENCY_PHONE}.`,
     images: {
       hero: field(
         "bypass-pump-night",
@@ -658,7 +698,7 @@ export const capabilities: Capability[] = [
       lead: `24/7/365 response for disaster recovery and infrastructure failure—one call to ${EMERGENCY_PHONE} mobilizes labor, equipment and resources.`,
       points: [
         {
-          label: "Certified crews",
+          label: "Trained crews",
           text: "40-hour HAZWOPER, FEMA incident management trained and confined space qualified.",
         },
         {
@@ -694,7 +734,7 @@ export const capabilities: Capability[] = [
       },
       {
         title: "Hazardous spill response",
-        text: "Containment and mitigation by HAZWOPER-certified crews.",
+        text: "Containment and mitigation by HAZWOPER-trained crews.",
         icon: Biohazard,
       },
       {
@@ -711,28 +751,19 @@ export const capabilities: Capability[] = [
     ],
     environments: [
       "Manufacturing & distribution",
-      "Theme parks & live venues",
       "Government installations",
       "Utility & stormwater systems",
+      "Theme parks & live venues",
       "Commercial & retail properties",
+      "Hazardous materials & spill sites",
     ],
     proof: ["theme-park-resort"],
     naics: ["562910"],
-    credentials: [
-      "HAZWOPER 40",
-      "FEMA Incident Management Training",
-      "Confined Space",
-      "CPR / First Aid AED",
-    ],
-    markets: [
-      "/markets/commercial-industrial",
-      "/markets/federal-defense",
-      "/markets/infrastructure",
-    ],
+    credentials: ["hazwoper-40", "fema-incident-management", "confined-space", "cpr-first-aid-aed"],
     stats: [
       { icon: Clock3, value: "24/7/365", caption: "Emergency response" },
       { icon: Siren, value: "FEMA", label: "Incident Mgmt", caption: "Trained leadership" },
-      { icon: Biohazard, value: "40-Hour", label: "HAZWOPER", caption: "Certified personnel" },
+      { icon: Biohazard, value: "40-Hour", label: "HAZWOPER", caption: "Trained personnel" },
       { icon: MapPinned, value: "Nationwide", caption: "Deployment capability" },
     ],
     faqs: [
@@ -743,12 +774,17 @@ export const capabilities: Capability[] = [
       {
         question: "What emergencies does RAS respond to?",
         answer:
-          "RAS responds to infrastructure failures, flooding, water and mold damage, hazardous material spills, and disaster recovery events, with HAZWOPER 40–certified and FEMA incident management–trained crews.",
+          "RAS responds to infrastructure failures, flooding, water and mold damage, hazardous material spills, and disaster recovery events, with HAZWOPER 40– and FEMA incident management–trained crews.",
       },
       {
         question: "Does RAS repair the cause after the emergency?",
         answer:
           "Yes. Because RAS also maintains and builds facilities and infrastructure, the same accountable team repairs the root cause and helps reduce the risk of recurrence.",
+      },
+      {
+        question: "Does RAS provide environmental remediation after a spill?",
+        answer:
+          "Yes. RAS contains hazardous spills and carries the response through cleanup, waste handling and documentation. RAS holds {{epa}}. Its personnel hold {{cred:hazwoper-40}} training.",
       },
     ],
     related: [
@@ -764,15 +800,15 @@ export const capabilities: Capability[] = [
     id: "operations-maintenance",
     path: "/capabilities/operations-maintenance",
     title: "Operations & Maintenance",
-    summary: "Preventive maintenance, reactive maintenance, facility reliability",
+    summary: "Facility maintenance, MRO, infrastructure & utility maintenance",
     icon: Cog,
     kicker: "Reliability by design.",
     heroText:
-      "Preventive maintenance, reactive maintenance, and reliability programs that keep plumbing, electrical, mechanical and life-safety systems performing—so failures are rare and recoveries are fast.",
+      "Facility maintenance, operations and maintenance (O&M) and MRO programs—preventive and reactive maintenance that keeps plumbing, electrical, mechanical and life-safety systems performing, so failures are rare and recoveries are fast.",
     statement: ["Prevent.", "Respond.", "Improve.", "Repeat."],
-    metaTitle: "Operations & Maintenance (O&M) Services | Right Angle Solutions",
+    metaTitle: "Facility Maintenance, O&M & MRO Services | RAS",
     metaDescription:
-      "Preventive and reactive maintenance and facility reliability for plumbing, electrical, HVAC, pumps and life-safety systems. Planned or 24/7/365 service.",
+      "Facility maintenance, O&M and MRO services: preventive and reactive maintenance, facility engineering and infrastructure maintenance, planned or 24/7/365.",
     images: {
       hero: field(
         "pump-skid-crew",
@@ -819,8 +855,8 @@ export const capabilities: Capability[] = [
         icon: Wrench,
       },
       {
-        title: "Facility reliability",
-        text: "Fewer failures, longer asset life, better uptime.",
+        title: "Facility engineering",
+        text: "Reliability fixes for fewer failures, longer asset life and better uptime.",
         icon: Gauge,
       },
       {
@@ -848,14 +884,14 @@ export const capabilities: Capability[] = [
     environments: [
       "Manufacturing plants",
       "Distribution centers",
-      "Theme parks & attractions",
       "Government facilities",
+      "Theme parks & attractions",
       "Corporate campuses",
+      "Pump stations & utility systems",
     ],
     proof: ["food-beverage-programs", "theme-park-resort"],
-    naics: ["561210"],
-    credentials: ["OSHA 10 & 30", "Confined Space", "CPR / First Aid AED"],
-    markets: ["/markets/commercial-industrial", "/markets/federal-defense"],
+    naics: ["561210", "811310", "238220"],
+    credentials: ["osha-10-30", "confined-space", "cpr-first-aid-aed"],
     stats: [
       {
         icon: CalendarDays,
@@ -865,7 +901,12 @@ export const capabilities: Capability[] = [
       },
       { icon: Network, value: "Nationwide", caption: "Facility operations & maintenance" },
       { icon: Clock3, value: "24/7/365", caption: "Reactive response" },
-      { icon: Layers, value: "561210", label: "NAICS", caption: "Facility Support Services" },
+      {
+        icon: Layers,
+        value: "{{!code:561210}}",
+        label: "NAICS",
+        caption: "Facility Support Services",
+      },
     ],
     faqs: [
       {
@@ -882,6 +923,11 @@ export const capabilities: Capability[] = [
         answer:
           "Maintenance records feed RAS lifecycle and predictive failure analysis, which informs capital investment strategy so budgets address assets before they fail.",
       },
+      {
+        question: "Does RAS provide MRO services?",
+        answer:
+          "Yes. RAS provides maintenance, repair and operations (MRO) support for industrial and commercial facilities—preventive maintenance, repairs, equipment and infrastructure maintenance—planned or 24/7/365, so plants and campuses stay productive.",
+      },
     ],
     related: [
       "facility-support-services",
@@ -896,15 +942,15 @@ export const capabilities: Capability[] = [
     id: "expeditionary-oconus-support",
     path: "/capabilities/expeditionary-oconus-support",
     title: "Expeditionary & OCONUS Support",
-    summary: "Remote, contingency, expeditionary and international support",
+    summary: "OCONUS, contingency & range operations support for mission-critical facilities",
     icon: Globe,
     kicker: "Wherever the mission is.",
     heroText:
-      "Remote, contingency, expeditionary, and international support—rapid mobilization of labor, equipment, and resources for missions inside and outside the continental United States.",
+      "Remote, contingency, expeditionary and international support—base operations support, range operations and rapid mobilization of labor, equipment and resources inside and outside the continental United States.",
     statement: ["Mobilize.", "Deploy.", "Sustain.", "Return."],
-    metaTitle: "Expeditionary & OCONUS Contractor Support | RAS",
+    metaTitle: "Expeditionary, OCONUS & Range Operations Support | RAS",
     metaDescription:
-      "Remote, contingency, expeditionary and international (OCONUS) support: rapid mobilization of labor, equipment and resources. Active SAM, CAGE 6BTA7.",
+      "Expeditionary, contingency and OCONUS support, base operations support, range operations and range maintenance: rapid mobilization of labor and equipment.",
     images: {
       hero: field(
         "crane-mobilization",
@@ -932,14 +978,14 @@ export const capabilities: Capability[] = [
         },
         {
           label: "Contract-ready",
-          text: "Active SAM (UEI TZGZZKMX8T44, CAGE 6BTA7), PIEE and SPRS registered, CMMC Level 1.",
+          text: "Federal registrations and compliance include {{!federal}}.",
         },
       ],
     },
     scope: [
       {
-        title: "Remote site support",
-        text: "Crews and equipment where local resources are thin.",
+        title: "Base & remote site support",
+        text: "Base operations support, crews and equipment where local resources are thin.",
         icon: MapPinned,
       },
       {
@@ -964,7 +1010,7 @@ export const capabilities: Capability[] = [
       },
       {
         title: "Credentialed workforce",
-        text: "OSHA, HAZWOPER and TWIC-credentialed personnel.",
+        text: "Trained, credentialed personnel. Training includes {{training}}.",
         icon: UsersRound,
       },
     ],
@@ -980,16 +1026,16 @@ export const capabilities: Capability[] = [
       "Contingency operations",
       "International locations",
       "Critical infrastructure",
+      "Disaster recovery zones",
     ],
     proof: [],
-    naics: ["561990"],
-    credentials: ["TWIC Credential Holders", "OSHA 10 & 30", "HAZWOPER 40", "CMMC Level 1"],
-    markets: ["/markets/federal-defense"],
+    naics: ["561210"],
+    credentials: ["twic", "osha-10-30", "hazwoper-40", "cmmc-level-1"],
     stats: [
       { icon: Globe, value: "OCONUS", caption: "International support" },
       { icon: MapPinned, value: "Nationwide", caption: "Deployment capability" },
       { icon: BadgeCheck, value: "TWIC", caption: "Credential holders" },
-      { icon: Landmark, value: "6BTA7", label: "CAGE", caption: "Active SAM registration" },
+      { icon: Landmark, value: "{{!cage}}", label: "CAGE", caption: "Active SAM registration" },
     ],
     faqs: [
       {
@@ -1005,7 +1051,12 @@ export const capabilities: Capability[] = [
       {
         question: "Is RAS registered for federal contracting?",
         answer:
-          "Yes. RAS has an active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), is PIEE and SPRS registered, is CMMC Level 1 with NIST 800-171 compliance planning, and is an NMSDC-certified Minority Business Enterprise.",
+          "Yes. Federal registrations and compliance include {{!federal}}. RAS is also an {{mbe_name}}.",
+      },
+      {
+        question: "Does RAS support range operations and range maintenance?",
+        answer:
+          "Yes. RAS supports range operations and range maintenance at government and military installations, alongside base operations support for remote and austere sites—mobilizing labor, equipment and materials under one point of accountability.",
       },
     ],
     related: [
@@ -1021,15 +1072,15 @@ export const capabilities: Capability[] = [
     id: "program-project-management",
     path: "/capabilities/program-project-management",
     title: "Program & Project Management",
-    summary: "Multi-site programs, stakeholder coordination, schedule & budget control",
+    summary: "Multi-site programs, construction management, engineering services & EPC",
     icon: ClipboardList,
     kicker: "In control, at every site.",
     heroText:
-      "Multi-site programs, stakeholder coordination, and schedule and budget control—one accountable team that plans the work, manages it across every location, and delivers it.",
+      "Multi-site program management, construction management and engineering services—stakeholder coordination and schedule and budget control from one accountable team that plans, manages and delivers the work.",
     statement: ["Plan.", "Coordinate.", "Control.", "Deliver."],
-    metaTitle: "Program & Project Management | Right Angle Solutions",
+    metaTitle: "Program & Construction Management, Engineering | RAS",
     metaDescription:
-      "Multi-site program management, stakeholder coordination and schedule and budget control—for national manufacturers and federal installations.",
+      "Multi-site program management, construction management, engineering services and facility engineering, with schedule and budget control for national programs.",
     images: {
       hero: field("site-plan-review", "RAS project leads reviewing plans on site"),
       gallery: [
@@ -1080,8 +1131,8 @@ export const capabilities: Capability[] = [
         icon: CircleDollarSign,
       },
       {
-        title: "Planning & asset inventory",
-        text: "Asset inventory, master planning and design.",
+        title: "Engineering & planning",
+        text: "Engineering services, asset inventory, master planning and design.",
         icon: MapIcon,
       },
       {
@@ -1102,6 +1153,7 @@ export const capabilities: Capability[] = [
       "Military installations",
       "Aerospace facilities",
       "Corporate & institutional campuses",
+      "Infrastructure & EV charging programs",
     ],
     proof: [
       "food-beverage-programs",
@@ -1110,17 +1162,17 @@ export const capabilities: Capability[] = [
       "aerospace-design-build",
     ],
     naics: ["541990"],
-    credentials: ["NIST 800-171 Compliance Planning", "CMMC Level 1", "NMSDC MBE Certified"],
-    markets: [
-      "/markets/commercial-industrial",
-      "/markets/federal-defense",
-      "/markets/sustainability",
-    ],
+    credentials: ["nist-800-171-planning", "cmmc-level-1", "nmsdc-mbe"],
     stats: [
       { icon: Network, value: "Multi-site", caption: "Nationwide programs" },
       { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging program" },
       { icon: Landmark, value: "Federal", caption: "Stormwater master planning" },
-      { icon: FileCheck2, value: "541990", label: "NAICS", caption: "Professional & technical" },
+      {
+        icon: FileCheck2,
+        value: "{{!code:541990}}",
+        label: "NAICS",
+        caption: "Professional & technical",
+      },
     ],
     faqs: [
       {
@@ -1137,6 +1189,11 @@ export const capabilities: Capability[] = [
         question: "Does RAS also perform the work it manages?",
         answer:
           "Yes. RAS self-performs across the trades, so its programs are planned by the same accountable team that delivers them in the field.",
+      },
+      {
+        question: "Does RAS provide construction management and engineering services?",
+        answer:
+          "Yes. RAS provides construction management and coordinates engineering services—design, permitting and facility engineering—for single projects and multi-site programs, with one accountable team controlling schedule, budget and quality.",
       },
     ],
     related: [

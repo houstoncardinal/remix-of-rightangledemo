@@ -1,92 +1,14 @@
-import { ArrowUpRight, Check, Phone, Plus } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Check, Phone, Plus } from "@/components/site/icons";
+import { useState, type ReactNode } from "react";
 
 import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL } from "@/data/site";
+import { fillText } from "@/lib/credentials/model";
 import { cn } from "@/lib/utils";
+import { useCredentials } from "./credentials/context";
 import { CheckList, Reveal, ContactText } from "./Shared";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
-/* ---------------------------------------------------------- SectionNav -- */
-
-export type NavItem = { id: string; label: string };
-
-/**
- * Sticky in-page navigation that docks under the site header, highlights the
- * section currently in view, and scrolls horizontally on small screens.
- */
-export function SectionNav({ items, cta }: { items: NavItem[]; cta?: ReactNode }) {
-  const [active, setActive] = useState(items[0]?.id ?? "");
-  const listRef = useRef<HTMLUListElement>(null);
-
-  useEffect(() => {
-    const sections = items
-      .map((item) => document.getElementById(item.id))
-      .filter((node): node is HTMLElement => Boolean(node));
-    if (!sections.length || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-35% 0px -55% 0px" },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [items]);
-
-  // Keep the active pill visible in the horizontally scrolling list.
-  useEffect(() => {
-    const list = listRef.current;
-    const pill = list?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-    if (list && pill) {
-      const left = pill.offsetLeft - list.clientWidth / 2 + pill.clientWidth / 2;
-      list.scrollTo({ left, behavior: "smooth" });
-    }
-  }, [active]);
-
-  return (
-    <nav
-      aria-label="On this page"
-      className="sticky top-[var(--header-h,7.5rem)] z-40 border-b border-border bg-card/90 backdrop-blur-xl"
-    >
-      <div className="site-container flex items-center gap-6">
-        <span className="hidden shrink-0 font-display text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground xl:block">
-          On this page
-        </span>
-        <ul
-          ref={listRef}
-          className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {items.map((item, index) => (
-            <li key={item.id} data-id={item.id} className="shrink-0">
-              <a
-                href={`#${item.id}`}
-                aria-current={active === item.id ? "location" : undefined}
-                className={cn(
-                  "flex items-center gap-2 rounded-sm px-3.5 py-2 font-display text-[0.82rem] font-semibold uppercase tracking-[0.12em] transition-colors",
-                  active === item.id
-                    ? "bg-brand text-primary-foreground"
-                    : "text-muted-foreground hover:bg-mist-soft hover:text-brand",
-                )}
-              >
-                <span
-                  className={cn("tabular-nums", active === item.id ? "text-mist" : "text-brand/60")}
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        {cta ? <div className="hidden shrink-0 md:block">{cta}</div> : null}
-      </div>
-    </nav>
-  );
-}
-
-/** Section wrapper that leaves room for the sticky header + section nav when jumped to. */
+/** Section wrapper that leaves room for the sticky header when jumped to. */
 export function Anchor({
   id,
   className,
@@ -102,7 +24,7 @@ export function Anchor({
     <section
       id={id}
       aria-label={label}
-      className={cn("scroll-mt-[calc(var(--header-h,7.5rem)+4rem)]", className)}
+      className={cn("scroll-mt-[calc(var(--header-h,7.5rem)+1rem)]", className)}
     >
       {children}
     </section>
@@ -256,6 +178,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
             <div className="relative min-h-72 overflow-hidden bg-navy">
               <img
                 src={current.image}
+                srcSet={srcSetFor(current.image)}
                 alt={`${current.title} by Right Angle Solutions`}
                 className="absolute inset-0 size-full object-cover"
               />
@@ -312,6 +235,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
                     {line.image ? (
                       <img
                         src={line.image}
+                        srcSet={srcSetFor(line.image)}
                         alt={`${line.title} by Right Angle Solutions`}
                         loading="lazy"
                         className="mb-5 aspect-[16/9] w-full rounded-sm object-cover"
@@ -375,7 +299,8 @@ export function ResponseBand({
     <div className="surface-dark relative isolate overflow-hidden rounded-sm bg-navy-deep">
       <img
         src="/images/ras/environment-crew.jpg"
-        alt=""
+        srcSet={srcSetFor("/images/ras/environment-crew.jpg")}
+        alt={altFor("/images/ras/environment-crew.jpg")}
         loading="lazy"
         className="absolute inset-0 -z-20 size-full object-cover opacity-30"
       />
@@ -527,7 +452,13 @@ export function FaqAccordion({
 }) {
   const [open, setOpen] = useState<number | null>(0);
   const [all, setAll] = useState(false);
-  const shown = limit && !all ? faqs.slice(0, limit) : faqs;
+  // Credential details come from the live records; answers left empty are dropped.
+  const { phrases } = useCredentials();
+  const filled = faqs.flatMap((faq) => {
+    const answer = fillText(faq.answer, phrases);
+    return answer ? [{ ...faq, answer }] : [];
+  });
+  const shown = limit && !all ? filled.slice(0, limit) : filled;
   return (
     <div className="divide-y divide-border overflow-hidden rounded-sm border border-border bg-card">
       {shown.map((faq, index) => {
@@ -577,13 +508,13 @@ export function FaqAccordion({
           </div>
         );
       })}
-      {shown.length < faqs.length ? (
+      {shown.length < filled.length ? (
         <button
           type="button"
           onClick={() => setAll(true)}
           className="flex min-h-14 w-full items-center justify-center gap-2 bg-tint font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:bg-mist-soft/60"
         >
-          Show all {faqs.length} questions
+          Show all {filled.length} questions
           <Plus className="size-4" aria-hidden="true" />
         </button>
       ) : null}
@@ -652,6 +583,7 @@ export function SwitcherRail({
                 {item.image ? (
                   <img
                     src={item.image}
+                    srcSet={srcSetFor(item.image)}
                     alt=""
                     className={cn(
                       "size-10 shrink-0 rounded-sm object-cover transition-opacity",

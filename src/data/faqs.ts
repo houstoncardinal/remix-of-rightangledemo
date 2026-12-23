@@ -3,9 +3,16 @@
  * Every answer restates facts published elsewhere on the site.
  */
 import type { Market } from "./markets";
-import { fieldOffices, servedStates } from "./content";
-import { EMERGENCY_PHONE, OFFICE_PHONE, type Division } from "./site";
+import { fieldOffices, fieldOfficeSummary, servedStates } from "./content";
+import { companyInfo, coreCapabilities, specialEquipment } from "./company";
+import { EMERGENCY_PHONE, OFFICE_PHONE, divisions, type Division } from "./site";
 
+/**
+ * An answer may use {{tokens}} for credential details (UEI, licenses, NAICS…).
+ * They are filled from the live records in /admin › Credentials wherever the
+ * FAQ is shown or put in structured data (see fillText in
+ * src/lib/credentials/model.ts); {{!token}} hides the answer if it's missing.
+ */
 export type Faq = { question: string; answer: string };
 
 /** Lower-cases a list item's first letter for mid-sentence use, keeping acronyms and proper names. */
@@ -26,7 +33,13 @@ const listSentence = (items: string[]) =>
 
 export const coverageFaq: Faq = {
   question: "Where does Right Angle Solutions provide services?",
-  answer: `RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate office is in Anaheim, California, with field offices in ${listSentence(fieldOffices.map((office) => `${office.city}, ${office.stateName}`))}, and regional teams serving ${servedStates.join(", ")}—with crews that deploy anywhere in the country.`,
+  answer: `RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate headquarters is in Anaheim, California, with ${fieldOfficeSummary}, and regional teams serving ${servedStates.join(", ")}—with crews that deploy anywhere in the country.`,
+};
+
+/** Bonding capacity, live from /admin › Credentials (dropped if the record is hidden). */
+export const bondingFaq: Faq = {
+  question: "What is Right Angle Solutions’ bonding capacity?",
+  answer: `RAS carries bonding capacity of {{!bonding}}, as listed on its SBA Small Business Search profile. Contracting officers, prime contractors and owners can request surety details from our contracting point of contact at ${companyInfo.pointOfContact.email} or ${companyInfo.pointOfContact.phone}.`,
 };
 
 export const emergencyFaq: Faq = {
@@ -63,7 +76,108 @@ export function marketFaqs(market: Market, divisionTitles: string[]): Faq[] {
       question: `Which sectors does RAS serve in the ${market.title.toLowerCase()} market?`,
       answer: `Our ${market.title.toLowerCase()} work spans ${listSentence(market.sectors)}.`,
     },
+    ...(market.slug === "federal-defense" || market.slug === "infrastructure" ? [bondingFaq] : []),
     emergencyFaq,
     coverageFaq,
   ];
 }
+
+/**
+ * Questions buyers ask when deciding whether to shortlist RAS (Why Choose Us).
+ * Credential details come from the live records ({{tokens}}).
+ */
+export const whyFaqs: Faq[] = [
+  {
+    question: "Is Right Angle Solutions licensed, bonded and insured?",
+    answer:
+      "Yes, RAS is {{!coverage}}. Its bonding capacity is {{bonding}}. RAS holds contractor licenses or registrations in {{license_states}}, including {{cslb}}. Other registrations include {{regulatory_ids}}. Every license and registration is listed under Credentials & Compliance on this page.",
+  },
+  {
+    question: "How is RAS different from a general contractor?",
+    answer:
+      "A general contractor mostly manages subcontractors. RAS self-performs across trades—facility maintenance, construction and renovation, civil and utility work, certified welding and fabrication, water systems and safety services—and coordinates them as one team. One partner owns scope, schedule, safety and quality, so nothing falls between contracts.",
+  },
+  {
+    question: "Is RAS a certified minority-owned business?",
+    answer:
+      "Yes, RAS is an {{!mbe_name}}. Federal registrations and compliance include {{federal}}.",
+  },
+  {
+    question: "Can RAS work inside an active facility without stopping operations?",
+    answer:
+      "Yes—it’s most of what we do. RAS crews routinely work inside active manufacturing plants, distribution centers, utility systems, theme parks and government installations, phasing each task around production, guests and mission schedules so the operation keeps running.",
+  },
+  {
+    question: "How quickly can RAS mobilize?",
+    answer: `Our 24/7/365 emergency line (${EMERGENCY_PHONE}) is answered around the clock. Crews, equipment and resources mobilize on compressed timelines from our corporate office in Anaheim, California, and field offices in ${listSentence(fieldOffices.map((office) => `${office.city}, ${office.stateName}`))}.`,
+  },
+  {
+    question: "What safety credentials do RAS crews hold?",
+    answer:
+      "Crew training and credentials include {{!training}}. Memberships include {{memberships}}.",
+  },
+  {
+    question: "Does RAS support projects outside the United States?",
+    answer:
+      "Yes. RAS has OCONUS deployment capability for remote, contingency and expeditionary missions outside the continental United States, planned, staffed and executed with the same discipline as work at home.",
+  },
+  startFaq,
+];
+
+const serviceCount = divisions.reduce(
+  (total, division) =>
+    total + division.capabilities.reduce((sum, capability) => sum + capability.items.length, 0),
+  0,
+);
+
+/**
+ * Questions buyers and contracting officers ask on the capabilities overview.
+ * Every fact comes from the capability statement, NAICS list and catalog.
+ */
+export const capabilitiesFaqs: Faq[] = [
+  {
+    question: "What services does Right Angle Solutions provide?",
+    answer: `RAS provides ${listSentence(coreCapabilities.map((capability) => lowerTitle(capability.title)))}—${serviceCount} services in all across six divisions, for federal, military, utility, industrial and commercial clients. That includes facility maintenance and MRO, base operations support, range maintenance and range operations, construction services and EPC, infrastructure maintenance and infrastructure support, and industrial services for commercial facilities, industrial facilities, critical infrastructure and mission-critical facilities.`,
+  },
+  {
+    question: "Does RAS self-perform its work?",
+    answer:
+      "Yes. RAS combines self-performed crews with broad technical expertise and disciplined project execution, so one accountable team assesses the problem, mobilizes and does the work—in active facilities where operations must continue.",
+  },
+  {
+    question: "What are Right Angle Solutions' UEI, CAGE code and NAICS codes?",
+    answer:
+      "UEI {{uei}}. CAGE code {{cage}}. Federal registrations and compliance include {{federal}}. NAICS codes: {{naics_list}}.",
+  },
+  {
+    question: "Can RAS support federal and military contracts?",
+    answer: `Yes. RAS supports federal agencies and military installations, with nationwide and OCONUS deployment capability. Federal registrations and compliance include {{federal}}. RAS is an {{mbe_name}}. Contracting officers can reach our government contracting point of contact at ${OFFICE_PHONE}.`,
+  },
+  {
+    question: "What equipment does RAS own and operate?",
+    answer: `${specialEquipment.summary} It includes ${listSentence(specialEquipment.items.map((item) => item.toLowerCase()))}, which enable ${specialEquipment.outcome}.`,
+  },
+  bondingFaq,
+  emergencyFaq,
+  coverageFaq,
+  startFaq,
+];
+
+/** Questions people ask before they get in touch (Contact page). */
+export const contactFaqs: Faq[] = [
+  {
+    question: "What is the fastest way to reach Right Angle Solutions?",
+    answer: `For anything urgent—a failure, spill, flood or safety issue—call the 24/7 emergency line at ${EMERGENCY_PHONE}; it is answered every hour of every day. For planned work, request service online or call our office at ${OFFICE_PHONE}.`,
+  },
+  {
+    question: "What should I include in a service request?",
+    answer:
+      "The site address, what you need done, how soon, and any access, safety or permit requirements we should know about. Photos help. The right division reviews it and follows up, usually within one business day.",
+  },
+  coverageFaq,
+  {
+    question: "Who do contracting officers and primes contact?",
+    answer: `Our government contracting point of contact at ${companyInfo.pointOfContact.email} or ${companyInfo.pointOfContact.phone}. Our UEI is {{uei}} and our CAGE code is {{cage}}.`,
+  },
+  bondingFaq,
+];

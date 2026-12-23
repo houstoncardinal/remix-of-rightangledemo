@@ -1,33 +1,23 @@
 import {
-  ArrowRight,
   Award,
   BadgeCheck,
   CalendarDays,
   Clock3,
   Handshake,
-  Mail,
-  Phone,
   Repeat2,
   Scale,
   ShieldCheck,
 } from "lucide-react";
+import { Mail, Phone } from "@/components/site/icons";
 
 import { capabilityStatement, companyInfo, pastPerformance } from "@/data/company";
 import { about, communityPartners, values } from "@/data/content";
 import { SERVICE_REQUEST_URL } from "@/data/site";
 import { projectDetails, projectLink } from "@/data/panels";
-import {
-  BandHeading,
-  BandIcon,
-  LandingHero,
-  PanelStrip,
-  PartnerBand,
-  PillarBand,
-  StatBand,
-} from "./Landing";
+import { BandHeading, LandingHero, PanelStrip, PartnerBand, StatBand } from "./Landing";
 import { ButtonLink, Email, LogoWall, Reveal, TrustBadges } from "./Shared";
-import { SectionNav } from "./Enterprise";
 import { cn } from "@/lib/utils";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
 const valueIcons = [Repeat2, Scale, ShieldCheck, Handshake];
 
@@ -98,26 +88,6 @@ export function AboutPage() {
         }
       />
 
-      <SectionNav
-        items={[
-          { id: "values", label: "Values" },
-          { id: "legacy", label: "Who we are" },
-          { id: "culture", label: "Our people" },
-          { id: "proven-results", label: "Results" },
-          { id: "leadership", label: "Leadership" },
-          { id: "community", label: "Community" },
-        ]}
-        cta={
-          <a
-            href={SERVICE_REQUEST_URL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
-          >
-            Request Service
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
-        }
-      />
-
       <TrustBadges />
 
       <ValuesBand />
@@ -136,6 +106,7 @@ export function AboutPage() {
             />
             <img
               src="/images/field/golden-hour-walkthrough.jpg"
+              srcSet={srcSetFor("/images/field/golden-hour-walkthrough.jpg")}
               alt="Two RAS crew members in safety vests walking through staged equipment at golden hour"
               loading="lazy"
               className="aspect-[4/3] w-full rounded-sm object-cover shadow-card"
@@ -190,6 +161,7 @@ export function AboutPage() {
               >
                 <img
                   src={photo.src}
+                  srcSet={srcSetFor(photo.src)}
                   alt={photo.alt}
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
@@ -282,7 +254,8 @@ export function AboutPage() {
             <div className="surface-dark relative isolate overflow-hidden rounded-sm bg-navy-deep shadow-card">
               <img
                 src={about.images.leadership}
-                alt=""
+                srcSet={srcSetFor(about.images.leadership)}
+                alt={altFor(about.images.leadership)}
                 loading="lazy"
                 className="aspect-[6/5] w-full object-cover opacity-90"
               />

@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, Layers, MapPinned, UsersRound } from "lucide-react";
-import { useEffect, useRef, type RefObject } from "react";
+import { CalendarDays, Layers, MapPinned, UsersRound } from "lucide-react";
+import { ArrowRight } from "@/components/site/icons";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { capabilities } from "@/data/capabilities";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 import { markets } from "@/data/markets";
 import { marketDetails, waterDetails } from "@/data/panels";
 import { cn } from "@/lib/utils";
@@ -63,9 +65,11 @@ export function HomePage() {
         ]}
       />
       <FederalCredentials
-        eyebrow="Certified & registered"
+        placement="summary_home"
+        id="credentials"
+        eyebrow="Credentials & compliance"
         title="Contract-ready."
-        lead="From government and defense installations to industrial sites—certified crews and active federal registrations, ready to engage."
+        lead="From government and defense installations to industrial sites—trained crews and active federal registrations, ready to engage."
       />
       <PartnerBand />
     </>
@@ -263,6 +267,9 @@ const EDGE = 0.08;
  */
 const START = 9.5;
 
+/** The video's opening frame, shown until the footage plays. */
+const POSTER = "/images/hero-video-poster.jpg";
+
 /**
  * The hero's background video, treated as a scroll-linked animation.
  *
@@ -281,9 +288,38 @@ const START = 9.5;
  * reverse half of the boomerang) stays smooth. The video pauses off-screen
  * and stays on its poster frame for reduced motion, "Stop animations" and
  * data saver.
+ *
+ * The poster paints first and the footage is attached only once the page has
+ * finished loading, so the video never competes with the text, styles and
+ * hero image for bandwidth (it is skipped entirely for reduced motion and
+ * data saver). This keeps the mobile Largest Contentful Paint fast.
  */
 function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [attached, setAttached] = useState(false);
+
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    if (connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    let timer: number | undefined;
+    const attach = () => {
+      timer = window.setTimeout(() => setAttached(true), 600);
+    };
+    if (document.readyState === "complete") attach();
+    else window.addEventListener("load", attach, { once: true });
+    return () => {
+      window.removeEventListener("load", attach);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // <source> children added after the first render need an explicit load().
+  useEffect(() => {
+    if (attached) videoRef.current?.load();
+  }, [attached]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -462,23 +498,40 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     };
   }, [section]);
 
+  const fit = "absolute inset-0 -z-20 size-full object-cover object-[68%_center] xl:object-center";
   return (
-    <video
-      ref={videoRef}
-      className="absolute inset-0 -z-20 size-full object-cover object-[68%_center] xl:object-center"
-      poster="/images/hero-video-poster.jpg"
-      autoPlay
-      muted
-      playsInline
-      preload="metadata"
-      aria-hidden="true"
-      tabIndex={-1}
-      disablePictureInPicture
-    >
-      {/* #t= opens the file at START natively, before any script runs. */}
-      <source src={`/hero-720.mp4#t=${START}`} type="video/mp4" media="(max-width: 767px)" />
-      <source src={`/hero.mp4#t=${START}`} type="video/mp4" />
-    </video>
+    <>
+      {/* The opening frame as a responsive image (phones get a small WebP);
+          the video has no poster of its own and covers it once it plays. */}
+      <img
+        src={POSTER}
+        srcSet={srcSetFor(POSTER)}
+        sizes="100vw"
+        alt={altFor(POSTER)}
+        fetchPriority="high"
+        decoding="async"
+        className={fit}
+      />
+      <video
+        ref={videoRef}
+        className={fit}
+        autoPlay
+        muted
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        tabIndex={-1}
+        disablePictureInPicture
+      >
+        {/* #t= opens the file at START natively, before any script runs. */}
+        {attached ? (
+          <>
+            <source src={`/hero-720.mp4#t=${START}`} type="video/mp4" media="(max-width: 767px)" />
+            <source src={`/hero.mp4#t=${START}`} type="video/mp4" />
+          </>
+        ) : null}
+      </video>
+    </>
   );
 }
 
@@ -506,9 +559,14 @@ function Hero() {
             <span className="text-mist">Real solutions.</span>
           </p>
           <h1 className="display-title mt-4 text-[3.9rem] text-on-dark animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both sm:text-[5.5rem] lg:text-[6.6rem]">
-            Built for
-            <br />
-            what’s next.
+            <span className="block">
+              Built for
+              <br />
+              what’s next.
+            </span>
+            <span className="mt-4 block font-display text-[1.1rem] font-semibold uppercase leading-snug tracking-[0.12em] text-mist sm:text-[1.35rem] lg:text-[1.5rem]">
+              Facility services, construction &amp; 24/7 emergency response
+            </span>
           </h1>
           <div
             className="mt-7 h-1 w-14 bg-mist animate-in fade-in delay-300 duration-700 fill-mode-both"

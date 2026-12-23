@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
   CalendarDays,
   Clock3,
   Handshake,
@@ -10,6 +9,7 @@ import {
   Truck,
   Wrench,
 } from "lucide-react";
+import { ArrowRight } from "@/components/site/icons";
 
 import { coreCapabilities } from "@/data/company";
 import { markets } from "@/data/markets";
@@ -25,9 +25,9 @@ import {
   PillarBand,
   StatBand,
 } from "./Landing";
-import { SectionNav } from "./Enterprise";
 import { pillars } from "./pillars";
 import { ButtonLink, Reveal } from "./Shared";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
 export function DivisionsPage() {
   return (
@@ -42,6 +42,7 @@ export function DivisionsPage() {
             One accountable partner.
           </>
         }
+        subtitle="Safety, facility services, specialty construction, planning, workforce & water"
         text="Self-performed services, broad technical expertise, and disciplined execution—organized into six divisions that work as one team for commercial, industrial, and government organizations."
         image="/images/ras/safety-environmental-team.jpg"
         imageAlt="RAS team members in safety vests and protective equipment on an active site"
@@ -71,22 +72,6 @@ export function DivisionsPage() {
             to: pillar.path,
           };
         })}
-      />
-
-      <SectionNav
-        items={divisions.map((division) => ({
-          id: `division-${division.slug}`,
-          label: division.title,
-        }))}
-        cta={
-          <a
-            href={SERVICE_REQUEST_URL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
-          >
-            Request Service
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
-        }
       />
 
       {/* Division detail rows */}
@@ -124,7 +109,8 @@ export function DivisionsPage() {
                   >
                     <img
                       src={division.images.hero}
-                      alt=""
+                      srcSet={srcSetFor(division.images.hero)}
+                      alt={altFor(division.images.hero, `${division.title} division work by RAS`)}
                       loading="lazy"
                       className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
                     />

@@ -61,8 +61,11 @@ import {
   Drawer,
   Empty,
   Field,
+  Fill,
   Kpi,
+  KpiRow,
   Loading,
+  Screen,
   PageHeader,
   Panel,
   Pill,
@@ -162,18 +165,17 @@ export function CareersScreen() {
   const current = applicant ? applications.find((item) => item.id === applicant) : undefined;
 
   return (
-    <div className="space-y-6">
+    <Screen>
       <PageHeader
-        eyebrow="Pipeline"
         title="Careers"
-        description="Post jobs, change their status and manage applicants. Live jobs appear on the careers page instantly. When nothing is live, it says there are no current openings."
+        description="Post jobs and manage applicants. Live jobs appear on the careers page instantly."
         actions={
           <>
             <a
               href="/careers"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               <Eye className="size-4 text-slate-500" /> Careers page
             </a>
@@ -184,7 +186,7 @@ export function CareersScreen() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <KpiRow>
         <Kpi
           label="Live jobs"
           value={live.length}
@@ -211,7 +213,7 @@ export function CareersScreen() {
           hint={`${upcomingInterviews} booked · ${hired} hired`}
           icon={<CheckCircle2 className="size-4" />}
         />
-      </div>
+      </KpiRow>
 
       <Tabs
         label="Careers views"
@@ -223,27 +225,29 @@ export function CareersScreen() {
         ]}
       />
 
-      {tab === "jobs" ? (
-        <JobList
-          jobs={jobs}
-          perJob={perJob}
-          views={views}
-          onEdit={setEditing}
-          onApplicants={(id) => {
-            setJobFilter(id);
-            setTab("applicants");
-          }}
-          onNew={() => setEditing("new")}
-        />
-      ) : (
-        <ApplicantList
-          applications={applications}
-          jobs={jobs}
-          jobFilter={jobFilter}
-          setJobFilter={setJobFilter}
-          onOpen={setApplicant}
-        />
-      )}
+      <Fill className="flex flex-col">
+        {tab === "jobs" ? (
+          <JobList
+            jobs={jobs}
+            perJob={perJob}
+            views={views}
+            onEdit={setEditing}
+            onApplicants={(id) => {
+              setJobFilter(id);
+              setTab("applicants");
+            }}
+            onNew={() => setEditing("new")}
+          />
+        ) : (
+          <ApplicantList
+            applications={applications}
+            jobs={jobs}
+            jobFilter={jobFilter}
+            setJobFilter={setJobFilter}
+            onOpen={setApplicant}
+          />
+        )}
+      </Fill>
 
       {editing ? (
         <JobEditor job={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
@@ -251,7 +255,7 @@ export function CareersScreen() {
       {current ? (
         <ApplicantDrawer application={current} onClose={() => setApplicant(null)} />
       ) : null}
-    </div>
+    </Screen>
   );
 }
 
@@ -293,7 +297,7 @@ function JobList({
 
   if (!jobs.length)
     return (
-      <Panel>
+      <Panel fill>
         <div className="mx-auto max-w-md py-10 text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-mist-soft text-brand">
             <BriefcaseBusiness className="size-6" />
@@ -322,8 +326,8 @@ function JobList({
     );
 
   return (
-    <Panel flush>
-      <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-3 sm:px-5 md:flex-row md:items-center md:justify-between">
+    <Panel fill flush bodyClassName="flex flex-col lg:overflow-hidden">
+      <div className="flex shrink-0 flex-col gap-3 border-b border-slate-100 px-4 py-2.5 md:flex-row md:items-center md:justify-between">
         <Segmented
           label="Status"
           value={status}
@@ -348,7 +352,7 @@ function JobList({
       </div>
 
       {shown.length ? (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-slate-100 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
           {shown.map((job) => {
             const applicants = perJob(job.id);
             const seen = views[`/careers/${job.slug}`] ?? 0;
@@ -356,7 +360,7 @@ function JobList({
             return (
               <li
                 key={job.id}
-                className="grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_9.5rem_7rem_7rem_2.5rem] lg:items-center lg:gap-5"
+                className="grid gap-3 px-4 py-3 lg:grid-cols-[minmax(0,1fr)_9.5rem_7rem_7rem_2.5rem] lg:items-center lg:gap-5"
               >
                 <button
                   type="button"
@@ -1225,9 +1229,9 @@ function ApplicantList({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
       {/* Controls */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_1px_2px_rgb(15_23_42/0.04)] lg:flex-row lg:items-center">
+      <div className="flex shrink-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-2.5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] lg:flex-row lg:items-center">
         <select
           className={cn(inputClass, "lg:w-72")}
           value={jobFilter}
@@ -1271,7 +1275,7 @@ function ApplicantList({
 
       {/* The role being viewed */}
       {job ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex shrink-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2">
               <span className="truncate font-semibold text-brand-ink">{job.title}</span>
@@ -1301,11 +1305,11 @@ function ApplicantList({
 
       {/* Upcoming interviews */}
       {upcoming.length && !showSpam ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3 sm:p-4">
+        <div className="shrink-0 rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2.5">
           <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
             <CalendarClock className="size-4" /> Upcoming interviews ({upcoming.length})
           </p>
-          <ul className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
+          <ul className="mt-2 flex gap-2 overflow-x-auto pb-1">
             {upcoming.slice(0, 12).map((item) => (
               <li key={item.id} className="shrink-0">
                 <button
@@ -1330,7 +1334,7 @@ function ApplicantList({
       ) : null}
 
       {showSpam ? (
-        <div className="flex items-center justify-between rounded-xl bg-slate-100 px-4 py-2.5 text-sm">
+        <div className="flex shrink-0 items-center justify-between rounded-xl bg-slate-100 px-4 py-2.5 text-sm">
           <span className="text-slate-600">Showing {spam} application(s) marked as spam.</span>
           <button
             type="button"
@@ -1345,7 +1349,7 @@ function ApplicantList({
       {view === "board" && !showSpam ? (
         <nav
           aria-label="Jump to stage"
-          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 lg:hidden"
         >
           {APPLICATION_STAGES.map((column) => (
             <button
@@ -1369,8 +1373,8 @@ function ApplicantList({
       ) : null}
 
       {view === "board" && !showSpam ? (
-        <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="flex snap-x snap-mandatory scroll-px-4 gap-3 sm:scroll-px-6 lg:scroll-px-8">
+        <div className="-mx-4 overflow-x-auto px-4 pb-1 lg:mx-0 lg:min-h-0 lg:flex-1 lg:px-0">
+          <div className="flex snap-x snap-mandatory scroll-px-4 gap-3 lg:h-full lg:scroll-px-0">
             {APPLICATION_STAGES.map((column) => {
               const cards = pool.filter((item) => item.stage === column.id);
               return (
@@ -1384,7 +1388,7 @@ function ApplicantList({
                     if (id) update.mutate({ id, stage: column.id });
                   }}
                   className={cn(
-                    "flex w-[82vw] max-w-[18rem] shrink-0 snap-start flex-col rounded-2xl border p-2 sm:w-[17rem]",
+                    "flex w-[82vw] max-w-[18rem] shrink-0 snap-start flex-col rounded-xl border p-2 sm:w-[16rem] lg:min-h-0",
                     column.closed
                       ? "border-slate-200 bg-slate-50"
                       : "border-slate-200/80 bg-[#eef1f6]",
@@ -1399,7 +1403,7 @@ function ApplicantList({
                       {cards.length}
                     </span>
                   </header>
-                  <ul className="flex min-h-24 flex-col gap-2">
+                  <ul className="flex min-h-24 flex-col gap-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                     {cards.map((item) => (
                       <li
                         key={item.id}
@@ -1484,13 +1488,10 @@ function ApplicantList({
               );
             })}
           </div>
-          <p className="mt-2 hidden text-xs text-slate-400 lg:block">
-            Tip: drag a card to another column to move it. Click a card for the full application.
-          </p>
         </div>
       ) : (
-        <Panel flush>
-          <div className="flex gap-1.5 overflow-x-auto border-b border-slate-100 px-4 py-3 sm:px-5">
+        <Panel fill flush bodyClassName="flex flex-col lg:overflow-hidden">
+          <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-slate-100 px-4 py-2.5">
             {[{ id: "all" as const, label: "All" }, ...APPLICATION_STAGES].map((item) => {
               const count =
                 item.id === "all" ? pool.length : pool.filter((a) => a.stage === item.id).length;
@@ -1513,7 +1514,7 @@ function ApplicantList({
             })}
           </div>
           {listed.length ? (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
               {listed.map((item) => (
                 <li key={item.id}>
                   <button
@@ -1588,7 +1589,7 @@ function ApplicantList({
         <button
           type="button"
           onClick={() => setShowSpam(true)}
-          className="text-sm font-medium text-slate-500 hover:text-brand-ink"
+          className="shrink-0 self-start text-xs font-medium text-slate-500 hover:text-brand-ink"
         >
           View {spam} spam application{spam === 1 ? "" : "s"}
         </button>

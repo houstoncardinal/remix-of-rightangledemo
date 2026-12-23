@@ -8,7 +8,7 @@ import { SERIF_FONT_LINKS } from "@/lib/blog-head";
 import { ids, itemList, webPage } from "@/lib/schema";
 import { canonicalUrl, pageHead } from "@/lib/seo";
 
-const title = "Insights: Facilities, Infrastructure & Emergency Response | RAS";
+const title = "Insights on Facilities, Infrastructure & Emergencies | RAS";
 const description =
   "Practical guidance from Right Angle Solutions on emergency response, federal facilities, water and wastewater infrastructure, safety and facility operations.";
 

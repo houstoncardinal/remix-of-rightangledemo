@@ -43,6 +43,7 @@ import {
 import { capabilities, type CapabilityPath } from "./capabilities";
 import type { Faq } from "./faqs";
 import { markets } from "./markets";
+import { searchTerms } from "./keywords";
 
 export const COMPANY = "Right Angle Solutions, Inc.®";
 
@@ -72,21 +73,6 @@ export {
 
 /** Official RAS LinkedIn company page. Leave empty until confirmed — the footer icon only renders when set. */
 export const LINKEDIN_URL = "";
-
-/** Federal regulatory and compliance registrations (Why Choose Us). */
-/** California contractor license (CSLB): classes A, B, C36, C42. Must appear in advertising (B&P §7030.5). */
-export const CSLB_LICENSE = {
-  number: "946386",
-  classes: "A, B, C36, C42",
-  url: "https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=946386",
-} as const;
-
-export const registrations = [
-  { label: "CSLB Lic.", value: CSLB_LICENSE.number },
-  { label: "DOT", value: "2810688" },
-  { label: "EPA", value: "CAR000276337" },
-  { label: "MC", value: "78899" },
-] as const;
 
 /** The six divisions — the six capabilities from the RAS landing page. */
 export type DivisionPath =
@@ -160,6 +146,8 @@ export type Division = {
   /** Stacked statement beside the hero, as on the homepage. */
   statement: string[];
   metaTitle: string;
+  /** Second line of the page's H1: the services this division covers, in search terms. */
+  heading: string;
   metaDescription: string;
   heroText: string;
   /** One-paragraph summary used on cards, menus and search. */
@@ -193,7 +181,8 @@ export const divisions: Division[] = [
     tagline: "Protecting people. Protecting operations.",
     lines: ["Protecting people.", "Protecting operations."],
     statement: ["Trained.", "Credentialed.", "Ready.", "Every shift.", "Every site."],
-    metaTitle: "Safety & Emergency Response | Right Angle Solutions",
+    metaTitle: "Safety Division: Confined Space Rescue & Safety Audits | RAS",
+    heading: "Confined space rescue, safety audits & emergency response",
     metaDescription:
       "Safety-driven operations, confined space entry and rescue, safety audits, and 24/7/365 emergency response by OSHA 10/30, HAZWOPER 40 and FEMA-trained crews.",
     heroText:
@@ -224,7 +213,7 @@ export const divisions: Division[] = [
           "Tanks, silos, vaults & lift stations",
           "Stormwater & underground systems",
         ],
-        image: field("hazmat-entry-team"),
+        image: img("safety-rescue"),
         icon: LifeBuoy,
       },
       {
@@ -258,7 +247,7 @@ export const divisions: Division[] = [
           "Safety railings, barriers & platforms",
           "Regulatory compliance support",
         ],
-        image: field("safety-guardrails"),
+        image: field("tank-catwalk"),
         icon: ListChecks,
       },
       {
@@ -276,7 +265,7 @@ export const divisions: Division[] = [
           "CPR / First Aid / AED–certified staff",
           "TWIC credential holders for secure & port facilities",
         ],
-        image: field("crew-briefing-sunrise"),
+        image: field("site-briefing-team"),
         icon: GraduationCap,
       },
     ],
@@ -296,7 +285,7 @@ export const divisions: Division[] = [
       {
         question: "What safety certifications do RAS crews hold?",
         answer:
-          "RAS crews are trained and certified in OSHA 10 and OSHA 30, HAZWOPER 40, confined space, CPR / First Aid / AED, and FEMA incident management, and our team includes TWIC credential holders for secure facilities.",
+          "RAS crews complete OSHA 10 and OSHA 30 training, hold 40-hour HAZWOPER, confined space, and CPR / First Aid / AED certifications, and are trained in FEMA incident management. Our team also includes TWIC credential holders for secure facilities.",
       },
       {
         question: "Does RAS provide confined space rescue standby?",
@@ -316,8 +305,7 @@ export const divisions: Division[] = [
     },
     images: {
       hero: img("safety-environmental-team"),
-      feature: field("catwalk-work-at-height"),
-      featurePosition: "center 22%",
+      feature: field("crew-briefing-sunrise"),
       card: img("div-safety-card"),
     },
     icon: { light: "/images/pillars/safety-light.svg", dark: "/images/pillars/safety-dark.svg" },
@@ -337,7 +325,8 @@ export const divisions: Division[] = [
     tagline: "Building. Maintaining. Executing.",
     lines: ["Building. Maintaining.", "Executing."],
     statement: ["Self-performed.", "One team.", "One point of", "accountability."],
-    metaTitle: "Facility Support, O&M & Construction | Right Angle Solutions",
+    metaTitle: "Services Division: Facility Maintenance & Construction | RAS",
+    heading: "Facility support, maintenance & construction services",
     metaDescription:
       "Facility support, operations and maintenance, and commercial construction and renovation—self-performed by RAS crews for Fortune 50 and federal clients.",
     heroText:
@@ -368,7 +357,7 @@ export const divisions: Division[] = [
           "On-call facility staff",
           "Planned or emergency service",
         ],
-        image: field("dock-door"),
+        image: img("div-facility-card"),
         icon: Building2,
       },
       {
@@ -386,7 +375,7 @@ export const divisions: Division[] = [
           "Mechanical (HVAC) & plumbing",
           "Fire / life safety systems",
         ],
-        image: field("pump-skid-crew"),
+        image: field("pump-alignment"),
         icon: Cog,
       },
       {
@@ -422,7 +411,7 @@ export const divisions: Division[] = [
           "Drywall, paint, fencing & gates",
           "Civil: earthwork, grading & excavation",
         ],
-        image: field("warehouse-striping"),
+        image: field("concrete-crew"),
         icon: Wrench,
       },
     ],
@@ -467,7 +456,7 @@ export const divisions: Division[] = [
     },
     images: {
       hero: field("aerial-lift-ceiling"),
-      feature: field("pump-alignment"),
+      feature: field("warehouse-striping"),
       card: img("div-facility-card"),
     },
     icon: {
@@ -490,9 +479,10 @@ export const divisions: Division[] = [
     tagline: "When ordinary construction isn’t enough.",
     lines: ["When ordinary", "construction isn’t enough."],
     statement: ["Complex sites.", "Live operations.", "Precision", "execution."],
-    metaTitle: "Specialty, Civil & Design-Build | Right Angle Solutions",
+    metaTitle: "Specialty Division: Civil, Welding & Design-Build | RAS",
+    heading: "Civil infrastructure, design-build & certified welding",
     metaDescription:
-      "Civil and utility infrastructure, design-build projects, live-venue construction, and certified welding and fabrication for work ordinary contractors can’t deliver.",
+      "Civil and utility infrastructure, design-build, live-venue construction, and certified welding and fabrication for work ordinary contractors can’t deliver.",
     heroText:
       "Civil and utility infrastructure, design-build projects, live-venue work, and certified welding and fabrication—for projects that demand more than an ordinary contractor.",
     overview:
@@ -538,7 +528,7 @@ export const divisions: Division[] = [
           "Phased work around live operations",
           "Aerospace & industrial environments",
         ],
-        image: field("loading-ramp"),
+        image: field("new-building-docks"),
         icon: DraftingCompass,
       },
       {
@@ -608,7 +598,7 @@ export const divisions: Division[] = [
       {
         question: "What civil and utility work does RAS perform?",
         answer:
-          "RAS performs site work, utility systems, underground utilities, earthwork, and grading, and is registered under NAICS 237990 (Other Heavy & Civil Engineering Construction) and 237310 (Highway, Street & Bridge Construction).",
+          "RAS performs site work, utility systems, underground utilities, earthwork, and grading, and is registered under {{naics:237990}}.",
       },
     ],
     cta: {
@@ -618,7 +608,7 @@ export const divisions: Division[] = [
     },
     images: {
       hero: field("welding-fabrication"),
-      feature: field("new-building-docks"),
+      feature: field("crane-lift-wide"),
       card: img("div-fabrication-card"),
     },
     icon: {
@@ -641,7 +631,8 @@ export const divisions: Division[] = [
     tagline: "Planning for continuity. Designing for resilience.",
     lines: ["Planning for continuity.", "Designing for resilience."],
     statement: ["Plan.", "Coordinate.", "Control.", "Deliver."],
-    metaTitle: "Program Management & Planning | Right Angle Solutions",
+    metaTitle: "Strategic Division: Master Planning & Capital Planning | RAS",
+    heading: "Program management, master planning & capital planning",
     metaDescription:
       "Program and project management, master planning and asset inventory, lifecycle and capital planning, and federal-ready compliance for multi-site operations.",
     heroText:
@@ -687,7 +678,7 @@ export const divisions: Division[] = [
           "Master planning & design",
           "Infrastructure program planning",
         ],
-        image: img("water-stormwater"),
+        image: field("plant-panorama"),
         icon: MapIcon,
       },
       {
@@ -705,7 +696,7 @@ export const divisions: Division[] = [
           "Expense spend reduction",
           "Preventive maintenance planning",
         ],
-        image: img("water-specialty"),
+        image: field("pump-skid-crew"),
         icon: ChartLine,
       },
       {
@@ -720,7 +711,7 @@ export const divisions: Division[] = [
           "PIEE & SPRS registered",
           "NIST 800-171 compliance planning",
           "CMMC Level 1",
-          "UEI TZGZZKMX8T44 · CAGE 6BTA7",
+          "{{!ids}}",
           "NMSDC certified MBE",
         ],
         image: "/images/field/secured-site-trailer.jpg",
@@ -758,7 +749,7 @@ export const divisions: Division[] = [
       {
         question: "Is RAS registered for federal contracting?",
         answer:
-          "Yes. RAS has an active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), is PIEE and SPRS registered, is CMMC Level 1, maintains NIST 800-171 compliance planning, and is an NMSDC-certified Minority Business Enterprise.",
+          "Yes. RAS has {{!sam_ids}}, is PIEE and SPRS registered, is CMMC Level 1, maintains NIST 800-171 compliance planning, and is an NMSDC-certified Minority Business Enterprise.",
       },
     ],
     cta: {
@@ -767,9 +758,9 @@ export const divisions: Division[] = [
       label: "Schedule a Planning Session",
     },
     images: {
-      hero: "/images/field/crew-sunrise-equipment.jpg",
-      feature: field("site-plan-review"),
-      card: img("facility-specialty"),
+      hero: field("crew-trio-golden-hour"),
+      feature: field("golden-hour-walkthrough"),
+      card: field("site-plan-review"),
     },
     icon: {
       light: "/images/pillars/strategic-light.svg",
@@ -791,7 +782,8 @@ export const divisions: Division[] = [
     tagline: "Specialized people. Deployed where they’re needed.",
     lines: ["Specialized people.", "Deployed where they’re needed."],
     statement: ["The right people.", "The right place.", "Right now."],
-    metaTitle: "Workforce & OCONUS Support | Right Angle Solutions",
+    metaTitle: "Support Division: Skilled Workforce & Mobilization | RAS",
+    heading: "Skilled workforce, rapid mobilization & OCONUS support",
     metaDescription:
       "Rapid mobilization of labor, equipment and resources; expeditionary and OCONUS support; and skilled, credentialed personnel deployed nationwide, 24/7/365.",
     heroText:
@@ -838,7 +830,7 @@ export const divisions: Division[] = [
           "International (OCONUS) deployment",
           "Nationwide deployment capability",
         ],
-        image: img("coast-to-coast"),
+        image: field("crate-rigging-team"),
         icon: Earth,
       },
       {
@@ -855,7 +847,7 @@ export const divisions: Division[] = [
           "TWIC credential holders",
           "OSHA 10/30 & HAZWOPER 40 trained",
         ],
-        image: field("telehandler-operator"),
+        image: field("pump-install-crew"),
         icon: HardHat,
       },
       {
@@ -912,7 +904,7 @@ export const divisions: Division[] = [
     images: {
       hero: field("crew-huddle"),
       feature: field("operator-briefing"),
-      card: img("safety-environmental-team"),
+      card: field("crew-huddle"),
     },
     icon: { light: "/images/pillars/support-light.svg", dark: "/images/pillars/support-dark.svg" },
     highlights: ["Rapid mobilization", "Expeditionary & OCONUS support", "Credentialed workforce"],
@@ -927,9 +919,10 @@ export const divisions: Division[] = [
     tagline: "Critical resources. Resilient infrastructure.",
     lines: ["Critical resources.", "Resilient infrastructure."],
     statement: ["Protect resources.", "Strengthen", "infrastructure.", "Build what lasts."],
-    metaTitle: "Water, Wastewater & Water Reuse Services | Right Angle Solutions",
+    metaTitle: "Sustainables Division: Water, Remediation & EV | RAS",
+    heading: "Water, wastewater, remediation & EV charging infrastructure",
     metaDescription:
-      "Water and wastewater management, water reuse, stormwater systems, EV charging, remediation and environmental compliance from an EPA-registered contractor.",
+      "Water and wastewater management, water reuse, stormwater, EV charging and remediation—backed by an EPA ID and HAZWOPER-certified crews.",
     heroText:
       "Water and wastewater management, water reuse, stormwater systems, EV charging infrastructure, and environmental compliance that protect critical resources and build resilient infrastructure.",
     overview:
@@ -938,7 +931,7 @@ export const divisions: Division[] = [
       title: "Protecting the resources every operation depends on.",
       paragraphs: [
         "Water, energy, and environmental systems are the quiet backbone of every facility. RAS designs, builds, maintains, and restores them—from a federal military installation’s stormwater infrastructure program to water systems at a major theme park resort and a design-build EV charging program across multiple manufacturing sites.",
-        "Our teams handle drainage, stormwater management, pump stations, and pipelines, using CCTV pipeline inspection and hydro-jetting to find problems before they become failures. As an EPA-registered contractor (EPA ID CAR000276337) with 40-hour HAZWOPER-certified personnel, we also deliver remediation and waste management services.",
+        "Our teams handle drainage, stormwater management, pump stations, and pipelines, using CCTV pipeline inspection and hydro-jetting to find problems before they become failures. Holding {{epa}} and staffed with 40-hour HAZWOPER-certified personnel, we also deliver remediation and waste management services.",
         "Water is where we start. We help facilities manage wastewater, meet discharge requirements, and put water reuse and conservation to work—while staying compliant with the Clean Water Act, NPDES, and local permits and advancing cleaner energy. Resilient infrastructure, built to last.",
       ],
     },
@@ -992,7 +985,7 @@ export const divisions: Division[] = [
           "Site, civil & electrical work",
           "Program & schedule management",
         ],
-        image: "/images/field/forklift-charging.jpg",
+        image: field("guardrails-charging"),
         icon: EvCharger,
       },
       {
@@ -1009,7 +1002,7 @@ export const divisions: Division[] = [
           "Biohazard & trauma scene response",
           "Water & mold mitigation",
         ],
-        image: img("environmental-specialty"),
+        image: field("hazmat-suits"),
         icon: Biohazard,
       },
       {
@@ -1066,7 +1059,7 @@ export const divisions: Division[] = [
       {
         question: "Is RAS registered for environmental work?",
         answer:
-          "Yes. RAS holds EPA ID CAR000276337, its personnel are HAZWOPER 40 certified, and it is registered under NAICS 562910 (Remediation Services) and 562998 (All Other Miscellaneous Waste Management Services).",
+          "Yes. RAS holds {{epa}}. Its personnel are HAZWOPER 40 trained. RAS is registered under {{naics:562910}} and {{naics:541620}}.",
       },
     ],
     cta: {
@@ -1106,133 +1099,94 @@ export function getDivision(slug: string): Division {
   return division;
 }
 
-/**
- * Safety credentials and memberships, shown as official badges (TrustBadges,
- * the About menu and Why Choose Us). `shape` sizes each mark so a square
- * emblem and a wide wordmark carry the same visual weight.
- */
-export const certifications: {
-  name: string;
-  label: string;
-  image: string;
-  width: number;
-  height: number;
-  shape: "square" | "standard" | "wide";
-}[] = [
-  {
-    name: "National Safety Council",
-    label: "National Safety Council",
-    image: "/images/badges/nsc.svg",
-    width: 135,
-    height: 135,
-    shape: "square",
-  },
-  {
-    name: "TWIC — Transportation Worker Identification Credential",
-    label: "TWIC credential",
-    image: "/images/badges/twic.png",
-    width: 900,
-    height: 343,
-    shape: "standard",
-  },
-  {
-    name: "BCSP — Board of Certified Safety Professionals",
-    label: "BCSP certification",
-    image: "/images/badges/bcsp.png",
-    width: 960,
-    height: 130,
-    shape: "wide",
-  },
-  {
-    name: "ISNetworld member contractor",
-    label: "ISNetworld member",
-    image: "/images/badges/isnetworld-member-contractor.png",
-    width: 300,
-    height: 88,
-    shape: "square",
-  },
-];
-
-export const searchItems: { title: string; description: string; path: SitePath }[] = [
-  { title: "Home", description: "People. Solutions. A stronger tomorrow.", path: "/" },
-  {
-    title: "Who We Are",
-    description: "Who we are, our values, leadership, and community.",
-    path: "/about-us",
-  },
-  {
-    title: "Why Choose Us",
-    description:
-      "Why federal and commercial clients choose RAS: safety, certifications, coverage, and testimonials.",
-    path: "/why-choose-us",
-  },
-  {
-    title: "Divisions",
-    description: "Six divisions. One accountable partner.",
-    path: "/divisions",
-  },
-  ...divisions.map((division) => ({
-    title: division.title,
-    description: `${division.tagline} ${division.overview}`,
-    path: division.path as SitePath,
-  })),
-  {
-    title: "Capabilities",
-    description:
-      "Core capabilities, past performance, NAICS codes, certifications, UEI and CAGE code.",
-    path: "/capabilities",
-  },
-  ...capabilities.map((capability) => ({
-    title: capability.title,
-    description: `Core capability: ${capability.summary}. ${capability.heroText}`,
-    path: capability.path as SitePath,
-  })),
-  {
-    title: "Markets",
-    description:
-      "Commercial & industrial, government & defense, infrastructure, and sustainability.",
-    path: "/markets",
-  },
-  ...markets.map((market) => ({
-    title: market.title,
-    description: `${market.tagline} ${market.description}`,
-    path: market.path as SitePath,
-  })),
-  {
-    title: "Contact",
-    description: "Corporate office, field offices, 24-hour emergency service, and careers.",
-    path: "/contact",
-  },
-  {
-    title: "Careers",
-    description:
-      "Open positions, jobs and hiring at Right Angle Solutions—apply online or join our talent network.",
-    path: "/careers",
-  },
-  {
-    title: "Blog — RAS Insights",
-    description:
-      "Articles on emergency response, federal facilities, water and wastewater infrastructure, safety and facility operations.",
-    path: "/blog",
-  },
-  {
-    title: "Privacy Policy",
-    description: "How RAS handles your information.",
-    path: "/privacy-policy",
-  },
-  {
-    title: "Terms & Conditions",
-    description: "Terms governing use of this website.",
-    path: "/terms-conditions",
-  },
-  {
-    title: "Accessibility",
-    description: "Our accessibility commitment and on-site accessibility options.",
-    path: "/accessibility",
-  },
-  {
-    title: "Site Map",
-    description: "Every page on the Right Angle Solutions website.",
-    path: "/site-map",
-  },
-];
+/** Site search entries; `keywords` are extra words a page is found by (src/data/keywords.ts). */
+export const searchItems: {
+  title: string;
+  description: string;
+  path: SitePath;
+  keywords?: string;
+}[] = (
+  [
+    { title: "Home", description: "People. Solutions. A stronger tomorrow.", path: "/" },
+    {
+      title: "Who We Are",
+      description: "Who we are, our values, leadership, and community.",
+      path: "/about-us",
+    },
+    {
+      title: "Why Choose Us",
+      description:
+        "Why federal and commercial clients choose RAS: safety, certifications, coverage, and testimonials.",
+      path: "/why-choose-us",
+    },
+    {
+      title: "Divisions",
+      description: "Six divisions. One accountable partner.",
+      path: "/divisions",
+    },
+    ...divisions.map((division) => ({
+      title: division.title,
+      description: `${division.tagline} ${division.overview}`,
+      path: division.path as SitePath,
+    })),
+    {
+      title: "Capabilities",
+      description:
+        "Core capabilities, past performance, NAICS codes, certifications, UEI and CAGE code.",
+      path: "/capabilities",
+    },
+    ...capabilities.map((capability) => ({
+      title: capability.title,
+      description: `Core capability: ${capability.summary}. ${capability.heroText}`,
+      path: capability.path as SitePath,
+    })),
+    {
+      title: "Markets",
+      description:
+        "Commercial & industrial, government & defense, infrastructure, and sustainability.",
+      path: "/markets",
+    },
+    ...markets.map((market) => ({
+      title: market.title,
+      description: `${market.tagline} ${market.description}`,
+      path: market.path as SitePath,
+    })),
+    {
+      title: "Contact",
+      description: "Corporate office, field offices, 24-hour emergency service, and careers.",
+      path: "/contact",
+    },
+    {
+      title: "Careers",
+      description:
+        "Open positions, jobs and hiring at Right Angle Solutions—apply online or join our talent network.",
+      path: "/careers",
+    },
+    {
+      title: "Blog — RAS Insights",
+      description:
+        "Articles on emergency response, federal facilities, water and wastewater infrastructure, safety and facility operations.",
+      path: "/blog",
+    },
+    {
+      title: "Privacy Policy",
+      description: "How RAS handles your information.",
+      path: "/privacy-policy",
+    },
+    {
+      title: "Terms & Conditions",
+      description: "Terms governing use of this website.",
+      path: "/terms-conditions",
+    },
+    {
+      title: "Accessibility",
+      description: "Our accessibility commitment and on-site accessibility options.",
+      path: "/accessibility",
+    },
+    {
+      title: "Site Map",
+      description: "Every page on the Right Angle Solutions website.",
+      path: "/site-map",
+    },
+  ] as { title: string; description: string; path: SitePath }[]
+).map((item) => ({ ...item, keywords: searchTerms(item.path) }));

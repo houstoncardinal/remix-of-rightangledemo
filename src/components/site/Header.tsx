@@ -1,16 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Mail,
-  Phone,
-  Search,
-  X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail, Phone } from "@/components/site/icons";
 
 import {
   EMERGENCY_PHONE,
@@ -19,7 +10,6 @@ import {
   INFO_EMAIL,
   OFFICE_PHONE,
   OFFICE_TEL,
-  certifications,
   divisions,
   searchItems,
   type SitePath,
@@ -28,19 +18,107 @@ import { cn } from "@/lib/utils";
 import { markets } from "@/data/markets";
 import { coreCapabilities } from "@/data/company";
 import { pillars } from "./pillars";
-import { AccessibilityButton, AccessibilityPanel } from "./AccessibilityPanel";
-import { ServiceRequestDialog } from "./ServiceRequestDialog";
+import { AccessibilityButton } from "./AccessibilityButton";
+import { ReviewModeHost } from "@/components/review/ReviewModeButton";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { EmergencyBanner } from "./Shared";
 import { getPublicSettings } from "@/lib/admin-api";
+import { inPlacement } from "@/lib/credentials/model";
+import { useCredentials } from "./credentials/context";
 import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
 
-const navLinkClass =
-  "relative py-2 font-display text-[0.9rem] font-semibold tracking-[0.06em] text-foreground uppercase transition-colors hover:text-brand after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand after:transition-transform after:duration-300 hover:after:scale-x-100";
+/** Top-level nav link; styles live in styles.css (.nav-link). */
+const navLinkClass = "nav-link";
 const activeNavClass = "text-brand after:scale-x-100";
 
 type MenuId = "about" | "divisions" | "markets" | "capabilities";
+
+type DialogModules = {
+  panel: typeof import("./AccessibilityPanel");
+  request: typeof import("./ServiceRequestDialog");
+};
+let dialogModules: Promise<DialogModules> | null = null;
+const loadDialogs = () =>
+  (dialogModules ??= Promise.all([
+    import("./AccessibilityPanel"),
+    import("./ServiceRequestDialog"),
+  ]).then(([panel, request]) => ({ panel, request })));
+
+/**
+ * The accessibility panel and the Service Request dialog, loaded off the
+ * critical path: once the page is idle, or immediately when a visitor asks
+ * for one first (a Jobber link, the accessibility button, Alt + A). That
+ * early request is remembered and the dialog opens as soon as it arrives.
+ */
+function DeferredDialogs() {
+  const [modules, setModules] = useState<DialogModules | null>(null);
+  const [wanted, setWanted] = useState<{
+    a11y: boolean;
+    request: HTMLElement | true | null;
+  }>({ a11y: false, request: null });
+
+  useEffect(() => {
+    if (modules) return;
+    let cancelled = false;
+    const load = () =>
+      void loadDialogs().then((loaded) => {
+        if (!cancelled) setModules(loaded);
+      });
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (window.location.pathname.startsWith("/admin")) return;
+      const link = (event.target as HTMLElement | null)?.closest("a");
+      if (!link || link.hasAttribute("data-ras-direct")) return;
+      if (!(link.getAttribute("href") ?? "").includes("clienthub.getjobber.com")) return;
+      event.preventDefault();
+      setWanted((current) => ({ ...current, request: link }));
+      load();
+    };
+    const onRequest = () => {
+      setWanted((current) => ({ ...current, request: true }));
+      load();
+    };
+    const onA11y = () => {
+      setWanted((current) => ({ ...current, a11y: true }));
+      load();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey && !event.metaKey && !event.ctrlKey && event.code === "KeyA") {
+        event.preventDefault();
+        onA11y();
+      }
+    };
+    document.addEventListener("click", onClick);
+    window.addEventListener("ras-request-open", onRequest);
+    window.addEventListener("ras-a11y-open", onA11y);
+    window.addEventListener("keydown", onKey);
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const idle = hasIdle
+      ? window.requestIdleCallback(load, { timeout: 4000 })
+      : window.setTimeout(load, 2500);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("ras-request-open", onRequest);
+      window.removeEventListener("ras-a11y-open", onA11y);
+      window.removeEventListener("keydown", onKey);
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, [modules]);
+
+  if (!modules) return null;
+  const { AccessibilityPanel } = modules.panel;
+  const { ServiceRequestDialog } = modules.request;
+  return (
+    <>
+      <AccessibilityPanel defaultOpen={wanted.a11y} />
+      <ServiceRequestDialog initialSource={wanted.request} />
+    </>
+  );
+}
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -152,6 +230,7 @@ export function Header() {
 
   return (
     <>
+      <ReviewModeHost />
       <header
         ref={headerRef}
         className={cn(
@@ -160,8 +239,7 @@ export function Header() {
         )}
       >
         <EmergencyBanner />
-        <AccessibilityPanel />
-        <ServiceRequestDialog />
+        <DeferredDialogs />
         <AnnouncementBar />
         <div
           className={cn(
@@ -333,12 +411,16 @@ export function Header() {
                       label: "Company information",
                     },
                     {
-                      to: "/capabilities",
-                      hash: "company-information",
-                      label: "NAICS codes & registrations",
+                      to: "/why-choose-us",
+                      hash: "credentials",
+                      label: "Licenses, registrations & NAICS",
                     },
                     { to: "/capabilities", hash: "past-performance", label: "Past performance" },
-                    { to: "/capabilities", hash: "catalog", label: "Full capability catalog" },
+                    {
+                      to: "/capabilities",
+                      hash: "core-capabilities",
+                      label: "All eight capabilities",
+                    },
                     { href: SERVICE_REQUEST_URL, label: "Request service" },
                   ],
                 }}
@@ -544,6 +626,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
   const rowClass =
     "group flex h-full min-h-11 w-full items-center gap-4 text-left font-display text-[clamp(1.15rem,4.6vw,1.45rem)] font-semibold uppercase tracking-[0.05em] text-brand-ink transition-colors active:text-brand";
   const current = group ? groups[group] : null;
+  const badges = inPlacement(useCredentials().items, "menu_badges").filter((item) => item.logoUrl);
 
   return (
     <div
@@ -689,26 +772,28 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
               })}
             </ul>
             {/* Credentials — only when the screen has room to spare. */}
-            <Link
-              to="/why-choose-us"
-              hash="safety"
-              onClick={onClose}
-              className="mb-4 mt-2 hidden shrink-0 rounded-sm border border-border bg-tint px-4 py-3.5 [@media(min-height:780px)]:block"
-            >
-              <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand">
-                Credentialed &amp; verified · 17+ years · 24/7/365
-              </span>
-              <span className="mt-3 grid grid-cols-4 items-center gap-3">
-                {certifications.map((badge) => (
-                  <img
-                    key={badge.name}
-                    src={badge.image}
-                    alt={badge.name}
-                    className="mx-auto max-h-8 w-auto max-w-full object-contain"
-                  />
-                ))}
-              </span>
-            </Link>
+            {badges.length ? (
+              <Link
+                to="/why-choose-us"
+                hash="credentials"
+                onClick={onClose}
+                className="mb-4 mt-2 hidden shrink-0 rounded-sm border border-border bg-tint px-4 py-3.5 [@media(min-height:780px)]:block"
+              >
+                <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand">
+                  Licensed &amp; trained · 17+ years · 24/7/365
+                </span>
+                <span className="mt-3 grid grid-cols-4 items-center gap-3">
+                  {badges.map((badge) => (
+                    <img
+                      key={badge.id}
+                      src={badge.logoUrl}
+                      alt={badge.logoAlt || badge.name}
+                      className="mx-auto max-h-8 w-auto max-w-full object-contain"
+                    />
+                  ))}
+                </span>
+              </Link>
+            ) : null}
           </div>
         )}
       </nav>
@@ -776,6 +861,14 @@ function NavDropdown({
   hover: { onMouseEnter: () => void; onMouseLeave: () => void };
   children: ReactNode;
 }) {
+  // The panel's links are built the first time it opens (hover, focus or
+  // tap) and then kept. They're left out of the server HTML on purpose: the
+  // footer carries the same links for crawlers, and every page's HTML is
+  // ~25 KB lighter (faster first paint, better text-to-HTML ratio).
+  const [built, setBuilt] = useState(false);
+  useEffect(() => {
+    if (open) setBuilt(true);
+  }, [open]);
   return (
     <div {...hover} className="flex items-center">
       <Link
@@ -812,7 +905,7 @@ function NavDropdown({
       >
         <div className="relative border-t border-border bg-white shadow-[0_28px_56px_-24px_rgb(15_25_55/0.4)]">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-brand" aria-hidden="true" />
-          {children}
+          {built || open ? children : null}
         </div>
       </div>
       {/* A soft dim over the page keeps attention on the open menu. */}
@@ -1016,7 +1109,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return searchItems.slice(0, 8);
     return searchItems.filter((item) => {
-      const haystack = `${item.title} ${item.description}`.toLowerCase();
+      const haystack = `${item.title} ${item.description} ${item.keywords ?? ""}`.toLowerCase();
       return terms.every((term) => haystack.includes(term));
     });
   }, [query]);

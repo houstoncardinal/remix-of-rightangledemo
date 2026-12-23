@@ -1,6 +1,4 @@
-import { Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
   Award,
   BadgeCheck,
   Car,
@@ -34,7 +32,6 @@ import { projectDetails, projectLink } from "@/data/panels";
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
 import { QuestionsAside, actionPromises } from "./DivisionPage";
-import { SectionNav } from "./Enterprise";
 import {
   BandIcon,
   ExploreNavigator,
@@ -47,24 +44,67 @@ import {
   type BandStat,
 } from "./Landing";
 import { pillarIcons } from "./pillars";
-import { ButtonLink, CheckList, Reveal, TrustBadges } from "./Shared";
+import { ButtonLink, Reveal, TrustBadges } from "./Shared";
+import { bySlug, shownNumber, type PublicCredential } from "@/lib/credentials/model";
+import { useCredentials, useFill } from "./credentials/context";
 
+import { srcSetFor } from "@/data/image-catalog";
 const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 export const industryIcon = (name: string) => industryIcons[industries.indexOf(name)] ?? Factory;
 
-/** Figures for each market's stats band — all from the RAS capability statement. */
+/**
+ * Figures for each market's stats band. Credential figures (CAGE, CMMC, MBE,
+ * EPA ID) come from the live records and drop out when unpublished.
+ */
+function liveMarketStats(slug: string, items: PublicCredential[]): BandStat[] {
+  const find = (key: string) => bySlug(items, key);
+  if (slug === "federal-defense") {
+    const cage = find("cage-code");
+    const cmmc = find("cmmc-level-1");
+    const mbe = find("nmsdc-mbe");
+    const stats: (BandStat | null)[] = [
+      cage && shownNumber(cage)
+        ? {
+            icon: Landmark,
+            value: shownNumber(cage),
+            label: "CAGE",
+            caption: find("sam-registration")
+              ? "Active SAM.gov registration"
+              : "Commercial & Government Entity code",
+          }
+        : null,
+      cmmc
+        ? {
+            icon: ShieldCheck,
+            value: "CMMC",
+            label: "Level 1",
+            caption: find("nist-800-171-planning") ? "NIST 800-171 planning" : "Cybersecurity",
+          }
+        : null,
+      mbe
+        ? { icon: BadgeCheck, value: "MBE", label: "Certified", caption: "NMSDC minority business" }
+        : null,
+      { icon: MapPinned, value: "OCONUS", caption: "& nationwide deployment" },
+    ];
+    return stats.filter((stat): stat is BandStat => stat !== null);
+  }
+  if (slug === "sustainability") {
+    const epa = find("epa-id");
+    return (marketStats[slug] ?? []).concat(
+      epa && shownNumber(epa)
+        ? [{ icon: BadgeCheck, value: "EPA", label: "ID", caption: shownNumber(epa) }]
+        : [],
+    );
+  }
+  return marketStats[slug] ?? [];
+}
+
 const marketStats: Record<string, BandStat[]> = {
   "commercial-industrial": [
     { icon: MapPinned, value: "Nationwide", caption: "Multi-site facility programs" },
     { icon: Award, value: "13+", label: "Years", caption: "With our longest-standing client" },
     { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging" },
     { icon: UsersRound, value: "Fortune 50", caption: "Trusted by industry leaders" },
-  ],
-  "federal-defense": [
-    { icon: Landmark, value: "6BTA7", label: "CAGE", caption: "Active SAM registration" },
-    { icon: ShieldCheck, value: "CMMC", label: "Level 1", caption: "NIST 800-171 planning" },
-    { icon: BadgeCheck, value: "MBE", label: "Certified", caption: "NMSDC minority business" },
-    { icon: MapPinned, value: "OCONUS", caption: "& nationwide deployment" },
   ],
   infrastructure: [
     {
@@ -81,7 +121,6 @@ const marketStats: Record<string, BandStat[]> = {
     { icon: Droplets, value: "Water", label: "Reuse", caption: "Recycling & conservation" },
     { icon: Factory, value: "Wastewater", caption: "Management & discharge compliance" },
     { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging" },
-    { icon: BadgeCheck, value: "EPA", label: "Registered", caption: "CAR000276337" },
   ],
 };
 
@@ -99,6 +138,7 @@ export function MarketPage({ market }: { market: Market }) {
     marketDivisions.map((division) => division.title),
   );
   const proof = market.proof.map(getPastPerformance);
+  const { items } = useCredentials();
   const number = markets.findIndex((item) => item.path === market.path) + 1;
 
   // Flow for a buyer: what this market needs → who delivers it → proof →
@@ -109,6 +149,7 @@ export function MarketPage({ market }: { market: Market }) {
         crumbs={[{ label: "Markets", to: "/markets" }, { label: market.title }]}
         kicker={["Markets we serve", market.tagline]}
         title={market.title}
+        subtitle={market.heading}
         titleClassName="sm:text-[4rem] lg:text-[4.75rem]"
         text={market.metaDescription}
         image={market.image}
@@ -123,26 +164,6 @@ export function MarketPage({ market }: { market: Market }) {
               Talk to our team
             </ButtonLink>
           </>
-        }
-      />
-
-      <SectionNav
-        items={[
-          { id: "overview", label: "Overview" },
-          { id: "divisions", label: "Divisions" },
-          { id: "proven-results", label: "Results" },
-          ...(market.showRegistrations ? [{ id: "registrations", label: "Registrations" }] : []),
-          { id: "sectors", label: "Sectors" },
-          { id: "faq", label: "FAQ" },
-        ]}
-        cta={
-          <a
-            href={SERVICE_REQUEST_URL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
-          >
-            Request Service
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
         }
       />
 
@@ -193,15 +214,19 @@ export function MarketPage({ market }: { market: Market }) {
         action={{ label: "All past performance", to: "/capabilities" }}
       />
 
-      <StatBand label={`${market.title} by the numbers`} stats={marketStats[market.slug] ?? []} />
+      <StatBand
+        label={`${market.title} by the numbers`}
+        stats={liveMarketStats(market.slug, items)}
+      />
 
       {/* 4. Federal readiness (government markets): why federal clients choose RAS,
           certifications & compliance, and government registrations. */}
       {market.showRegistrations ? (
         <FederalCredentials
           variant="full"
+          placement="summary_government"
           id="registrations"
-          lead="Active federal registrations, certified crews and the execution standards contracting officers and prime contractors look for."
+          lead="Active federal registrations, trained crews and the execution standards contracting officers and prime contractors look for."
         />
       ) : null}
 
@@ -280,6 +305,10 @@ export function MarketPage({ market }: { market: Market }) {
  * Compact by design — one screen on desktop, a short scroll on phones.
  */
 function MarketOverview({ market, number }: { market: Market; number: number }) {
+  // Copy that cites a credential is filled from the live records.
+  const { list } = useFill();
+  const highlights = list(market.highlights);
+  const intro = list(market.intro);
   const MarketIcon = marketIcon(market.path);
   return (
     <section
@@ -310,7 +339,7 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
               {market.description}
             </h2>
             <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="At a glance">
-              {market.highlights.map((highlight) => (
+              {highlights.map((highlight) => (
                 <li
                   key={highlight}
                   className="inline-flex items-center gap-1.5 rounded-sm border border-brand/15 bg-tint px-2.5 py-1 font-display text-[0.74rem] font-semibold uppercase tracking-[0.12em] text-brand sm:text-[0.78rem]"
@@ -322,7 +351,7 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
             </ul>
             {/* The full brief, always visible—no "Read more". */}
             <div className="mt-4 space-y-3 text-[0.98rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-[1.02rem] lg:text-[1.05rem]">
-              {market.intro.map((paragraph) => (
+              {intro.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
@@ -333,6 +362,7 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
             <figure className="relative h-full overflow-hidden rounded-lg bg-navy shadow-card">
               <img
                 src={market.overview.src}
+                srcSet={srcSetFor(market.overview.src)}
                 alt={market.overview.alt}
                 loading="lazy"
                 className="aspect-[16/9] w-full object-cover sm:aspect-[2/1] md:absolute md:inset-0 md:aspect-auto md:h-full"

@@ -5,7 +5,8 @@
  * navigation.
  */
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, Phone, Rss, Search, Siren, X } from "lucide-react";
+import { Rss, Search, Siren, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Phone } from "@/components/site/icons";
 import { useMemo, useState } from "react";
 
 import { capabilities } from "@/data/capabilities";

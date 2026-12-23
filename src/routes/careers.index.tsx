@@ -7,7 +7,7 @@ import { pageHead } from "@/lib/seo";
 
 const title = "Careers & Open Positions | Right Angle Solutions";
 const description =
-  "Join Right Angle Solutions: open positions in facility services, safety, water infrastructure, construction and emergency response nationwide. Apply online in minutes.";
+  "Open positions at Right Angle Solutions in facility services, safety, water infrastructure, construction and emergency response nationwide. Apply in minutes.";
 
 /** /careers — live job listings from /admin › Careers (fresh on every visit). */
 export const Route = createFileRoute("/careers/")({

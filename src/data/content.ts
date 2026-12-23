@@ -38,7 +38,7 @@ export const about = {
   legacy: {
     title: "Built for the long haul.",
     paragraphs: [
-      "In a world driven by short-term gains, RAS stands apart. For more than two decades we’ve invested in long-term stability—in our team, our finances, and our operations—so we’re here for you today, tomorrow, and well into the future.",
+      "In a world driven by short-term gains, RAS stands apart. For more than 17 years we’ve invested in long-term stability—in our team, our finances, and our operations—so we’re here for you today, tomorrow, and well into the future.",
       "Challenging environments. High expectations. Critical outcomes. That’s where we deliver—and why our partners stay with us across careers, not just projects.",
     ],
   },
@@ -122,7 +122,7 @@ export const communityPartners = [
 export const why = {
   eyebrow: "Why choose RAS",
   title: "One accountable partner.",
-  text: "Licensed, bonded, and insured beyond regulatory requirements—with the people, expertise, and execution to deliver complex work anywhere in the country.",
+  text: "Licensed, bonded and insured—with the people, expertise, and execution to deliver complex work anywhere in the country.",
   label: "Partner with RAS",
   coast: {
     title: "Nationwide reach. Rapid response.",
@@ -131,7 +131,7 @@ export const why = {
   safety: {
     eyebrow: "Safety first",
     title: "Everyone goes home safe.",
-    text: "We are licensed, bonded, and insured beyond all regulatory requirements. As our partner, you can always expect professional, uniformed, trained team members on site with modern equipment—every day.",
+    text: "We are licensed, bonded and insured. As our partner, you can always expect professional, uniformed, trained team members on site with modern equipment—every day.",
     registrationsTitle: "Regulatory and Compliance Registration Numbers",
     promise: "Delivered with assurance of safety.",
   },
@@ -183,12 +183,6 @@ export const testimonials = [
     role: "Senior Sourcing Specialist III | North American Amusement Park(s)",
     quote:
       "Not the cheapest, but by far the most professional and dedicated team we have found to date. The services they provide far outweigh the direct costs. They operate as Partners and not simply contractors. A++.",
-  },
-  {
-    name: "Glenn R.",
-    role: "President / CEO | Environmental Technologies",
-    quote:
-      "I wholeheartedly recommend RAS for their 25 years of exceptional service, consistently delivering innovative, cost-effective solutions and a comprehensive approach to stormwater, wastewater, and infrastructure challenges.",
   },
 ];
 
@@ -251,10 +245,29 @@ export const contact = {
   },
 };
 
-export type Office = {
+/** How a location is reached: published office line and inbox (editable per location). */
+export type LocationContact = {
+  phone: string;
+  tel: string;
+  email: string;
+};
+
+/** The published office line and service inbox, used by every location today. */
+const MAIN_CONTACT: LocationContact = {
+  phone: OFFICE_PHONE,
+  tel: OFFICE_TEL,
+  email: CONTACT_EMAIL,
+};
+
+export type Office = LocationContact & {
+  /** Stable id, e.g. "anaheim". */
+  id: string;
   name: string;
-  /** "Corporate office", "Southeast field office", … */
+  kind: "headquarters" | "field";
+  /** As the client labels it: "Corporate office", "Southeast field office", … */
   region: string;
+  /** The regional team whose states this office serves (see `serviceRegions`). */
+  regionId: string;
   city: string;
   state: string;
   stateName: string;
@@ -266,78 +279,127 @@ export type Office = {
 
 const mapsSearch = mapsUrl;
 
-/** RAS offices: the California corporate office and the field offices, in client-supplied order. */
+/**
+ * RAS offices, per the client: the California corporate office; Southeast
+ * field offices in Gainesville, GA and Winter Haven, FL; the Southern field
+ * office in Dallas, TX; and the Twin Falls, ID field office. (The client
+ * listed Twin Falls with the Southeast offices; southern Idaho is in the
+ * Northwest, so it is labelled Northwest and grouped with the West team.)
+ */
 export const offices: Office[] = [
   {
+    id: "anaheim",
     name: "Corporate Office",
-    region: "Corporate office",
+    kind: "headquarters",
+    region: "Corporate headquarters",
+    regionId: "west",
     city: "Anaheim",
     state: "CA",
     stateName: "California",
     lines: [...HEADQUARTERS_LINES],
     href: MAP_URL,
     map: { x: 10.5, y: 64.3 },
+    ...MAIN_CONTACT,
   },
   {
+    id: "twin-falls",
     name: "Twin Falls, ID",
-    region: "West field office",
+    kind: "field",
+    region: "Northwest field office",
+    regionId: "west",
     city: "Twin Falls",
     state: "ID",
     stateName: "Idaho",
     lines: ["Twin Falls, ID"],
     href: mapsSearch("Twin Falls, ID"),
     map: { x: 19.1, y: 30.4 },
+    ...MAIN_CONTACT,
   },
   {
-    name: "Gainesville, GA",
-    region: "Southeast field office",
-    city: "Gainesville",
-    state: "GA",
-    stateName: "Georgia",
-    lines: ["Gainesville, GA"],
-    href: mapsSearch("Gainesville, GA"),
-    map: { x: 76.8, y: 64.5 },
-  },
-  {
-    name: "Winter Haven, FL",
-    region: "Southeast field office",
-    city: "Winter Haven",
-    state: "FL",
-    stateName: "Florida",
-    lines: ["Winter Haven, FL"],
-    href: mapsSearch("Winter Haven, FL"),
-    map: { x: 83.3, y: 86.3 },
-  },
-  {
+    id: "dallas",
     name: "Dallas, TX",
-    region: "Southwest field office",
+    kind: "field",
+    region: "Southern field office",
+    regionId: "southwest",
     city: "Dallas",
     state: "TX",
     stateName: "Texas",
     lines: ["Dallas, TX"],
     href: mapsSearch("Dallas, TX"),
     map: { x: 51.2, y: 71.2 },
+    ...MAIN_CONTACT,
+  },
+  {
+    id: "gainesville",
+    name: "Gainesville, GA",
+    kind: "field",
+    region: "Southeast field office",
+    regionId: "southeast",
+    city: "Gainesville",
+    state: "GA",
+    stateName: "Georgia",
+    lines: ["Gainesville, GA"],
+    href: mapsSearch("Gainesville, GA"),
+    map: { x: 76.8, y: 64.5 },
+    ...MAIN_CONTACT,
+  },
+  {
+    id: "winter-haven",
+    name: "Winter Haven, FL",
+    kind: "field",
+    region: "Southeast field office",
+    regionId: "southeast",
+    city: "Winter Haven",
+    state: "FL",
+    stateName: "Florida",
+    lines: ["Winter Haven, FL"],
+    href: mapsSearch("Winter Haven, FL"),
+    map: { x: 83.3, y: 86.3 },
+    ...MAIN_CONTACT,
   },
 ];
 
-export const fieldOffices = offices.slice(1);
+export const headquarters = offices[0]!;
+export const fieldOffices = offices.filter((office) => office.kind === "field");
 
-export type ServiceRegion = {
+/**
+ * The field offices grouped by the client's labels, as one phrase:
+ * "Southeast field offices in Gainesville, GA and Winter Haven, FL; the
+ * Southern field office in Dallas, TX; and the Northwest field office in
+ * Twin Falls, ID". Used wherever the site describes its locations.
+ */
+export const fieldOfficeSummary = (() => {
+  const groups = new Map<string, Office[]>();
+  for (const office of fieldOffices) {
+    groups.set(office.region, [...(groups.get(office.region) ?? []), office]);
+  }
+  const parts = [...groups].map(([label, list]) => {
+    const places = list.map((office) => `${office.city}, ${office.state}`);
+    const where =
+      places.length > 1 ? `${places.slice(0, -1).join(", ")} and ${places.at(-1)}` : places[0];
+    return list.length > 1 ? `${label}s in ${where}` : `the ${label} in ${where}`;
+  });
+  return parts.length > 1
+    ? `${parts.slice(0, -1).join("; ")}; and ${parts.at(-1)}`
+    : (parts[0] ?? "");
+})();
+
+export type ServiceRegion = LocationContact & {
   id: string;
   /** As published, e.g. "West Regional Office". */
   name: string;
   short: string;
   /** States the region serves. */
   states: string[];
-  /** Offices (by `Office.name`) located in the region. */
+  /** Offices (by `Office.id`) located in the region. */
   offices: string[];
 };
 
 /**
  * The corporate headquarters and the five regional offices with the states
- * each serves (as published on rightanglesolutionsinc.com),
- * merged with the client's field offices — each placed in the region its
- * state belongs to.
+ * each serves and its phone line (as published on rightanglesolutionsinc.com),
+ * merged with the client's field offices—each placed in the region its state
+ * belongs to.
  */
 export const serviceRegions: ServiceRegion[] = [
   {
@@ -345,21 +407,24 @@ export const serviceRegions: ServiceRegion[] = [
     name: "Corporate Headquarters",
     short: "Corporate",
     states: ["CA"],
-    offices: ["Corporate Office"],
+    offices: ["anaheim"],
+    ...MAIN_CONTACT,
   },
   {
     id: "west",
     name: "West Regional Office",
     short: "West",
     states: ["WA", "OR", "CA", "NV", "UT", "ID", "MT"],
-    offices: ["Twin Falls, ID"],
+    offices: ["anaheim", "twin-falls"],
+    ...MAIN_CONTACT,
   },
   {
     id: "southwest",
     name: "Southwest Regional Office",
     short: "Southwest",
     states: ["NM", "TX"],
-    offices: ["Dallas, TX"],
+    offices: ["dallas"],
+    ...MAIN_CONTACT,
   },
   {
     id: "midwest",
@@ -367,13 +432,15 @@ export const serviceRegions: ServiceRegion[] = [
     short: "Midwest",
     states: ["NE"],
     offices: [],
+    ...MAIN_CONTACT,
   },
   {
     id: "southeast",
     name: "Southeast Regional Office",
     short: "Southeast",
     states: ["GA", "FL", "SC", "TN", "KY", "VA", "AR", "LA"],
-    offices: ["Gainesville, GA", "Winter Haven, FL"],
+    offices: ["gainesville", "winter-haven"],
+    ...MAIN_CONTACT,
   },
   {
     id: "northeast",
@@ -381,8 +448,12 @@ export const serviceRegions: ServiceRegion[] = [
     short: "Northeast",
     states: ["MD", "PA"],
     offices: [],
+    ...MAIN_CONTACT,
   },
 ];
+
+/** The five regional teams (the headquarters sits inside the West region). */
+export const regionalTeams = serviceRegions.filter((region) => region.id !== "corporate");
 
 /**
  * States RAS’s regional teams serve (company-wide). Not a licensing claim —
@@ -574,7 +645,7 @@ export const privacyPolicy: LegalDocument = {
         },
         {
           type: "p",
-          text: "Third-party services that appear on the Site—such as the Jobber Request Service form and the Google Fonts service that delivers our typefaces—may receive your IP address and browser information, and Jobber may use its own cookies or similar technologies to operate its form, under their own privacy policies. You can block or delete cookies and site data in your browser settings; parts of third-party services may not work without them.",
+          text: "Our typefaces are served from our own website, not a third-party font service. Third-party services that appear on the Site—such as the Jobber Request Service form—may receive your IP address and browser information, and Jobber may use its own cookies or similar technologies to operate its form, under their own privacy policies. You can block or delete cookies and site data in your browser settings; parts of third-party services may not work without them.",
         },
         {
           type: "p",
@@ -592,7 +663,7 @@ export const privacyPolicy: LegalDocument = {
         {
           type: "ul",
           items: [
-            "Service providers that host and operate the Site and process information on our behalf under contracts that limit their use of it, including our website hosting, storage and form-delivery provider (Netlify), our service-request and scheduling provider (Jobber), our font-delivery provider (Google Fonts), email and communication providers, and IT and security providers. To check uploaded files against known malware, we may send a file’s one-way digital fingerprint (never the file itself) to a malware-reputation service.",
+            "Service providers that host and operate the Site and process information on our behalf under contracts that limit their use of it, including our website hosting, storage and form-delivery provider (Netlify), our service-request and scheduling provider (Jobber), email and communication providers, and IT and security providers. To check uploaded files against known malware, we may send a file’s one-way digital fingerprint (never the file itself) to a malware-reputation service.",
             "Within RAS, to the personnel and teams who need the information to respond to you, deliver services or make hiring decisions.",
             "Professional advisors, such as attorneys, accountants and auditors, under duties of confidentiality.",
             "Government authorities, courts or other parties when required by law, regulation, subpoena or legal process, including obligations that apply to federal contractors, or when we believe disclosure is necessary to protect the rights, property or safety of RAS, our clients, our personnel or others.",

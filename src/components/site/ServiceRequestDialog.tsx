@@ -12,7 +12,8 @@
  * must stay mounted while closed: page locking — inert background, scroll
  * lock, focus trap — is applied only while open and fully released on close.
  */
-import { ArrowUpRight, Loader2, Lock, Phone, ShieldCheck, Siren, X } from "lucide-react";
+import { Loader2, Lock, ShieldCheck, Siren, X } from "lucide-react";
+import { ArrowUpRight, Phone } from "@/components/site/icons";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
@@ -45,7 +46,12 @@ export function openServiceRequest() {
 
 const isJobberLink = (href: string) => href.includes("clienthub.getjobber.com");
 
-export function ServiceRequestDialog() {
+export function ServiceRequestDialog({
+  initialSource = null,
+}: {
+  /** Open on mount (the dialog was asked for before its code had loaded). */
+  initialSource?: HTMLElement | true | null;
+}) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [state, setState] = useState<LoadState>("idle");
@@ -89,6 +95,13 @@ export function ServiceRequestDialog() {
     }
     setOpen(value);
   }, []);
+
+  // Asked for before this code loaded (see DeferredDialogs in Header).
+  const initial = useRef(initialSource);
+  useEffect(() => {
+    if (initial.current) show(true, initial.current === true ? null : initial.current);
+    initial.current = null;
+  }, [show]);
 
   // Turn every Jobber link on the site into a trigger for this dialog.
   useEffect(() => {

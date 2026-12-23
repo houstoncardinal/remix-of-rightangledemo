@@ -6,20 +6,8 @@
  * inside /admin › Blog as the live preview (`preview`).
  */
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  Facebook,
-  Link2,
-  Linkedin,
-  ListOrdered,
-  Mail,
-  Phone,
-  Share2,
-  Twitter,
-} from "lucide-react";
+import { Facebook, Link2, Linkedin, ListOrdered, Share2, Twitter } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Mail, Phone } from "@/components/site/icons";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 
 import {
@@ -30,13 +18,16 @@ import {
   serviceLink,
   type BlogPost,
 } from "@/data/blog";
-import { capabilityStatement, credentialNames } from "@/data/company";
+import { capabilityStatement } from "@/data/company";
+import { fillMarkdown, inPlacement, label } from "@/lib/credentials/model";
+import { useCredentials } from "../credentials/context";
 import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL, SITE_URL } from "@/data/site";
 import { outline, parseArticle, readingMinutes } from "@/lib/blog-format";
 import { cn } from "@/lib/utils";
 import { FaqAccordion } from "../Enterprise";
 import { ArticleBody, ArticleCta } from "./ArticleBody";
 import { CategoryKicker, PostCard, type CardPost } from "./BlogCards";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
 type ArticlePost = Omit<BlogPost, "id" | "createdAt" | "previousSlugs" | "updatedAt"> & {
   updatedAt?: string;
@@ -300,14 +291,20 @@ export function BlogArticle({
 }) {
   const articleRef = useRef<HTMLElement>(null);
   const endRef = useRef<HTMLElement>(null);
-  const blocks = useMemo(() => parseArticle(post.body), [post.body]);
+  const { items: credentialItems, phrases } = useCredentials();
+  const body = useMemo(() => fillMarkdown(post.body, phrases), [post.body, phrases]);
+  const blocks = useMemo(() => parseArticle(body), [body]);
   const items = useMemo(() => outline(blocks), [blocks]);
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const active = useActiveHeading(preview ? [] : ids);
   const [tocOpen, setTocOpen] = useState(false);
-  const minutes = readingMinutes(post.body);
+  const minutes = readingMinutes(body);
   const url = `${SITE_URL}${postPath(post)}`;
   const services = post.related.map(serviceLink).filter((item) => item !== undefined);
+  const credentials = inPlacement(credentialItems, "summary_home");
+  const credentialNames = credentials
+    .filter((item) => ["training", "certification"].includes(item.category))
+    .map(label);
   const updated =
     post.updatedAt && post.updatedAt.slice(0, 10) > post.publishAt.slice(0, 10)
       ? post.updatedAt
@@ -410,6 +407,7 @@ export function BlogArticle({
           <div className="overflow-hidden rounded-sm bg-mist-soft">
             <img
               src={post.cover.src}
+              srcSet={srcSetFor(post.cover.src)}
               alt={post.cover.alt}
               fetchPriority="high"
               className="aspect-[4/3] w-full object-cover sm:aspect-[16/8] lg:aspect-[21/9]"
@@ -477,7 +475,7 @@ export function BlogArticle({
             ) : null}
 
             <ArticleBody
-              body={post.body}
+              body={body}
               blocks={blocks}
               cta={post.cta}
               className="mx-auto max-w-[44rem]"
@@ -625,7 +623,8 @@ export function BlogArticle({
                     <div className="relative overflow-hidden">
                       <img
                         src={service.image}
-                        alt=""
+                        srcSet={srcSetFor(service.image)}
+                        alt={altFor(service.image)}
                         loading="lazy"
                         className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                       />
@@ -704,6 +703,7 @@ export function BlogArticle({
       >
         <img
           src={post.cover.src}
+          srcSet={srcSetFor(post.cover.src)}
           alt=""
           loading="lazy"
           className="absolute inset-0 -z-20 size-full object-cover opacity-25"

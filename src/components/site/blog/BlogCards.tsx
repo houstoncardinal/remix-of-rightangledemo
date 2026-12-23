@@ -1,10 +1,12 @@
 /** Article cards and metadata shared by /blog, articles and the admin preview. */
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Clock3 } from "lucide-react";
+import { Clock3 } from "lucide-react";
+import { ArrowUpRight } from "@/components/site/icons";
 
 import { categoryLabel, postDate, type BlogPost } from "@/data/blog";
 import { cn } from "@/lib/utils";
 
+import { srcSetFor } from "@/data/image-catalog";
 export type CardPost = Pick<
   BlogPost,
   "slug" | "title" | "dek" | "excerpt" | "category" | "cover" | "publishAt" | "featured"
@@ -99,6 +101,7 @@ export function FeatureCard({ post }: { post: CardPost }) {
       <div className="relative overflow-hidden rounded-sm bg-mist-soft">
         <img
           src={post.cover.src}
+          srcSet={srcSetFor(post.cover.src)}
           alt={post.cover.alt}
           fetchPriority="high"
           className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
@@ -141,6 +144,7 @@ export function PostCard({
       <div className="overflow-hidden rounded-sm bg-mist-soft">
         <img
           src={post.cover.src}
+          srcSet={srcSetFor(post.cover.src)}
           alt={post.cover.alt}
           loading="lazy"
           decoding="async"
@@ -195,7 +199,8 @@ export function PostRow({ post, number }: { post: CardPost; number?: number }) {
       </div>
       <img
         src={post.cover.src}
-        alt=""
+        srcSet={srcSetFor(post.cover.src)}
+        alt={post.cover.alt}
         loading="lazy"
         className="aspect-square w-full rounded-sm object-cover"
         style={{ objectPosition: post.cover.focus }}

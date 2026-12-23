@@ -16,14 +16,13 @@ import {
 } from "@/lib/careers-api";
 import {
   deleteSubmission,
-  deleteTicket,
   getAdminData,
   getAnalytics,
   saveSettings,
   setDemoMode,
   updateSubmission,
-  updateTicket,
 } from "@/lib/admin-api";
+import { deleteTicket, updateTicket } from "@/lib/support-api";
 import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------- Data -- */
@@ -104,7 +103,14 @@ export function useDeleteTicket() {
 type TicketPatch = {
   id: string;
   status?: Ticket["status"];
-  reply?: { author: string; text: string };
+  priority?: Ticket["priority"];
+  reply?: {
+    author: string;
+    email: string;
+    side: "requester" | "support";
+    text: string;
+    files: NonNullable<Ticket["files"]>;
+  };
 };
 
 export function useUpdateTicket() {
@@ -117,6 +123,7 @@ export function useUpdateTicket() {
           ? {
               ...ticket,
               ...(patch.status ? { status: patch.status } : {}),
+              ...(patch.priority ? { priority: patch.priority } : {}),
               replies: patch.reply
                 ? [
                     ...ticket.replies,
@@ -235,11 +242,14 @@ export function useSetDemoMode() {
 
 /* ---------------------------------------------------------------- UI -- */
 
+/**
+ * Screen title row: compact, so the screen's own data sits above the fold.
+ * `eyebrow` is accepted for older callers and ignored.
+ */
 export function PageHeader({
   title,
   description,
   actions,
-  eyebrow,
 }: {
   title: string;
   description?: ReactNode;
@@ -247,25 +257,42 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? (
-          <p className="mb-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-brand/80">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="font-display text-[2rem] font-semibold uppercase leading-none tracking-[0.02em] text-brand-ink sm:text-[2.25rem]">
+        <h1 className="text-[1.35rem] font-semibold leading-tight tracking-tight text-slate-900">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-slate-500">
+          <p className="mt-0.5 max-w-3xl text-[0.85rem] leading-snug text-slate-500 lg:truncate">
             {description}
           </p>
         ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
+}
+
+/**
+ * A whole screen. On desktop it fills the window exactly (no page scroll):
+ * put the main content in a <Fill> and long lists in <Panel fill>, which
+ * scroll inside themselves. Phones and tablets scroll normally.
+ */
+export function Screen({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-4 lg:h-full lg:min-h-0", className)}>{children}</div>
+  );
+}
+
+/** Takes the remaining height of a <Screen> on desktop. */
+export function Fill({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string | undefined;
+}) {
+  return <div className={cn("min-w-0 lg:min-h-0 lg:flex-1", className)}>{children}</div>;
 }
 
 export function Panel({
@@ -275,36 +302,50 @@ export function Panel({
   children,
   className,
   flush = false,
+  fill = false,
+  bodyClassName,
 }: {
   title?: ReactNode;
   subtitle?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
   flush?: boolean;
+  /** Fill the available height on desktop and scroll the body inside. */
+  fill?: boolean;
+  bodyClassName?: string | undefined;
 }) {
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_12px_32px_-24px_rgb(15_23_42/0.25)]",
+        "overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]",
+        fill && "flex flex-col lg:h-full lg:min-h-0",
         className,
       )}
     >
       {title ? (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
-          <div className="min-w-0 flex-1 basis-52">
-            <h2 className="text-[0.98rem] font-semibold tracking-tight text-brand-ink">{title}</h2>
-            {subtitle ? <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p> : null}
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-100 px-4 py-2.5">
+          <div className="min-w-0 flex-1 basis-40">
+            <h2 className="text-[0.9rem] font-semibold tracking-tight text-slate-900">{title}</h2>
+            {subtitle ? <p className="truncate text-[0.75rem] text-slate-500">{subtitle}</p> : null}
           </div>
           {action ? <div className="min-w-0 max-w-full">{action}</div> : null}
         </header>
       ) : null}
-      <div className={flush ? "" : "p-5"}>{children}</div>
+      <div
+        className={cn(
+          flush ? "" : "p-4",
+          fill && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto",
+          bodyClassName,
+        )}
+      >
+        {children}
+      </div>
     </section>
   );
 }
 
-/** KPI tile with an optional change versus the previous period. */
+/** KPI tile with an optional change versus the previous period. Compact. */
 export function Kpi({
   label,
   value,
@@ -329,47 +370,39 @@ export function Kpi({
     current !== undefined && previous !== undefined
       ? previous === 0
         ? current === 0
-          ? 0
+          ? undefined
           : null
         : Math.round(((current - previous) / previous) * 100)
       : undefined;
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42/0.04),0_12px_32px_-26px_rgb(15_23_42/0.3)] sm:p-5",
-        tone === "alert" ? "border-red-200 bg-red-50/60" : "border-slate-200/80",
+        "relative min-w-0 overflow-hidden rounded-xl border bg-white px-3.5 py-3 shadow-[0_1px_2px_rgb(15_23_42/0.04)]",
+        tone === "alert" ? "border-red-200 bg-red-50/60" : "border-slate-200",
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[0.8rem] font-medium text-slate-500">{label}</p>
-        {icon ? (
-          <span
-            className={cn(
-              "grid size-8 place-items-center rounded-lg",
-              tone === "alert" ? "bg-red-100 text-red-600" : "bg-mist-soft/70 text-brand",
-            )}
-          >
-            {icon}
-          </span>
-        ) : null}
-      </div>
-      <p
-        className={cn(
-          "mt-2 font-display text-[2.1rem] font-semibold leading-none tracking-tight",
-          tone === "alert" ? "text-red-700" : "text-brand-ink",
-        )}
-      >
-        {value}
-      </p>
-      <div className="mt-2 flex items-center gap-2 text-xs">
+        <p className="flex min-w-0 items-center gap-1.5 truncate text-[0.75rem] font-medium text-slate-500">
+          {icon ? (
+            <span
+              className={cn(
+                "shrink-0 [&_svg]:size-3.5",
+                tone === "alert" ? "text-red-600" : "text-slate-400",
+              )}
+            >
+              {icon}
+            </span>
+          ) : null}
+          <span className="truncate">{label}</span>
+        </p>
         {change === undefined ? null : change === null ? (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
+          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-px text-[0.68rem] font-medium text-emerald-700">
             <ArrowUpRight className="size-3" /> New
           </span>
         ) : (
           <span
             className={cn(
-              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium",
+              "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[0.68rem] font-medium",
               change > 0
                 ? "bg-emerald-50 text-emerald-700"
                 : change < 0
@@ -387,15 +420,34 @@ export function Kpi({
             {Math.abs(change)}%
           </span>
         )}
-        {hint ? <span className="truncate text-slate-500">{hint}</span> : null}
       </div>
-      {spark && spark.length > 1 ? (
-        <Sparkline
-          values={spark}
-          className="mt-3 h-9 w-full"
-          tone={tone === "alert" ? "red" : "brand"}
-        />
-      ) : null}
+      <div className="mt-1 flex items-end justify-between gap-3">
+        <p
+          className={cn(
+            "text-[1.55rem] font-semibold leading-none tracking-tight tabular-nums",
+            tone === "alert" ? "text-red-700" : "text-slate-900",
+          )}
+        >
+          {value}
+        </p>
+        {spark && spark.length > 1 ? (
+          <Sparkline
+            values={spark}
+            className="h-7 w-20 shrink-0"
+            tone={tone === "alert" ? "red" : "brand"}
+          />
+        ) : null}
+      </div>
+      {hint ? <p className="mt-1 truncate text-[0.72rem] text-slate-500">{hint}</p> : null}
+    </div>
+  );
+}
+
+/** A row of KPI tiles. */
+export function KpiRow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4", className)}>
+      {children}
     </div>
   );
 }
@@ -540,17 +592,22 @@ export function Tabs<T extends string>({
   onChange,
   tabs,
   label,
+  className,
 }: {
   value: T;
   onChange: (value: T) => void;
   tabs: { value: T; label: ReactNode; count?: number }[];
   label: string;
+  className?: string;
 }) {
   return (
     <div
       role="tablist"
       aria-label={label}
-      className="flex gap-1 overflow-x-auto border-b border-slate-200"
+      className={cn(
+        "flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 [scrollbar-width:none]",
+        className,
+      )}
     >
       {tabs.map((tab) => (
         <button
@@ -560,7 +617,7 @@ export function Tabs<T extends string>({
           aria-selected={value === tab.value}
           onClick={() => onChange(tab.value)}
           className={cn(
-            "relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors",
+            "relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-[0.85rem] font-medium transition-colors",
             value === tab.value
               ? "border-brand text-brand-ink"
               : "border-transparent text-slate-500 hover:text-brand-ink",
@@ -640,7 +697,7 @@ export function Segmented<T extends string>({
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+            "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[0.8rem] font-medium transition-colors",
             value === option.value
               ? "bg-white text-brand-ink shadow-sm"
               : "text-slate-500 hover:text-brand-ink",
@@ -663,7 +720,7 @@ export function Empty({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 px-6 py-8 text-center">
       {icon ? (
         <span className="mb-3 grid size-10 place-items-center rounded-full bg-slate-100 text-slate-400">
           {icon}
@@ -730,7 +787,7 @@ export function Button({
       disabled={disabled}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "px-2.5 py-1.5 text-[0.8rem]" : "px-3.5 py-2 text-sm",
+        size === "sm" ? "px-2.5 py-1.5 text-[0.8rem]" : "px-3 py-[0.45rem] text-[0.85rem]",
         variant === "primary" && "bg-brand text-white shadow-sm hover:bg-primary-hover",
         variant === "secondary" &&
           "border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50",

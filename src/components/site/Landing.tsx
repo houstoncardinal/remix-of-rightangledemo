@@ -5,7 +5,6 @@
  */
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
   ChevronsUp,
   Clock3,
   Cog,
@@ -14,11 +13,10 @@ import {
   AlarmClock,
   Globe,
   Mountain,
-  Phone,
-  Plus,
   Target,
   type LucideIcon,
 } from "lucide-react";
+import { ArrowRight, Phone, Plus } from "@/components/site/icons";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { creditLine } from "@/data/credits";
@@ -27,6 +25,7 @@ import { SERVICE_REQUEST_URL, type SitePath } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { FaqAccordion } from "./Enterprise";
 import { ButtonLink, HeroBreadcrumbs, Reveal, useInView } from "./Shared";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
 /* -------------------------------------------------------- Photo credit -- */
 
@@ -112,6 +111,7 @@ export function LandingHero({
   crumbs,
   icon,
   titleClassName,
+  subtitle,
   compact = false,
   children,
 }: {
@@ -121,12 +121,18 @@ export function LandingHero({
   text: ReactNode;
   actions?: ReactNode;
   image: string;
-  imageAlt: string;
+  /** Defaults to the photo's description in the image catalog. */
+  imageAlt?: string | undefined;
   imagePosition?: string;
   crumbs?: HeroCrumb[];
   /** Division icon (light variant). */
   icon?: string;
   titleClassName?: string;
+  /**
+   * A descriptive second line inside the H1 (e.g. the services a division
+   * covers), so the page's main heading says what it offers in search terms.
+   */
+  subtitle?: string | undefined;
   /** A shorter, calmer hero (detail pages): less height, tighter rhythm. */
   compact?: boolean;
   children?: ReactNode;
@@ -143,7 +149,8 @@ export function LandingHero({
       <div className="absolute inset-0 -z-20 overflow-hidden">
         <img
           src={image}
-          alt={imageAlt}
+          srcSet={srcSetFor(image)}
+          alt={imageAlt || altFor(image)}
           className="size-full object-cover animate-in fade-in zoom-in-[1.03] duration-1000"
           style={{ objectPosition: imagePosition }}
           fetchPriority="high"
@@ -189,7 +196,16 @@ export function LandingHero({
               titleClassName,
             )}
           >
-            {title}
+            {subtitle ? (
+              <>
+                <span className="block">{title}</span>
+                <span className="mt-3 block font-display text-[1.05rem] font-semibold uppercase leading-snug tracking-[0.12em] text-mist sm:text-[1.3rem] lg:text-[1.45rem]">
+                  {subtitle}
+                </span>
+              </>
+            ) : (
+              title
+            )}
           </h1>
           <div
             className={cn(
@@ -695,7 +711,8 @@ export function PanelStrip({
         <>
           <img
             src={background}
-            alt=""
+            srcSet={srcSetFor(background)}
+            alt={altFor(background)}
             className="absolute inset-x-0 bottom-0 -z-20 h-full w-full object-cover object-bottom opacity-35"
             loading="lazy"
           />
@@ -709,10 +726,16 @@ export function PanelStrip({
       {accent ? (
         <DropletAccent
           shadow={false}
-          className="pointer-events-none absolute -top-8 right-1 -z-10 w-28 select-none mix-blend-multiply sm:-top-10 sm:right-4 sm:w-40 lg:-top-14 lg:right-[max(1rem,calc((100vw-86rem)/2-3rem))] lg:w-60"
+          className="pointer-events-none absolute bottom-5 right-[max(1rem,calc((100%-86rem)/2))] -z-10 w-20 select-none mix-blend-multiply sm:bottom-4 sm:w-24 lg:w-28"
         />
       ) : null}
-      <div className="site-container py-11 sm:py-12 lg:py-16">
+      <div
+        className={cn(
+          "site-container py-11 sm:py-12 lg:py-16",
+          // Phones: room under the full-width button for the droplet.
+          accent && action && "max-sm:pb-28",
+        )}
+      >
         <Reveal className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:gap-12 xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)] xl:gap-16">
           <div className="max-w-3xl">
             <p className="eyebrow tracking-[0.24em]">{eyebrow}</p>
@@ -744,6 +767,7 @@ export function PanelStrip({
           <PanelStack
             panels={panels}
             label={label ?? (typeof title === "string" ? title : eyebrow)}
+            light={!light}
           />
           {/* Desktop: the diagonal hover strip. */}
           <div className="max-lg:hidden">
@@ -777,7 +801,9 @@ export function PanelStrip({
             </ul>
           </div>
           {action ? (
-            <div className="mt-6 sm:mt-8 sm:flex sm:justify-end">
+            <div
+              className={cn("mt-6 sm:mt-8 sm:flex", accent ? "sm:justify-start" : "sm:justify-end")}
+            >
               <ButtonLink
                 to={action.to}
                 href={action.href}
@@ -803,19 +829,36 @@ export function PanelStrip({
  * the touch equivalent of hovering on desktop. Built as an accessible
  * accordion: each band is a button that controls its own region.
  */
-function PanelStack({ panels, label }: { panels: Panel[]; label: string }) {
+function PanelStack({
+  panels,
+  label,
+  light = false,
+}: {
+  panels: Panel[];
+  label: string;
+  /** Light bands with dark titles, for dark sections (contrast with the band). */
+  light?: boolean;
+}) {
   const [open, setOpen] = useState(0);
   const baseId = useId();
   return (
-    <ul className="panel-stack lg:hidden" aria-label={label}>
+    <ul
+      className="panel-stack lg:hidden"
+      data-tone={light ? "light" : undefined}
+      aria-label={label}
+    >
       {panels.map((panel, index) => {
         const isOpen = open === index;
         const headId = `${baseId}-head-${index}`;
         const bodyId = `${baseId}-body-${index}`;
         const summary = panel.details?.summary ?? panel.description ?? panel.tagline;
         const cta = panel.cta ?? `Explore ${panel.title}`;
-        const ctaClass =
-          "group/cta flex min-h-12 w-full items-center justify-between gap-3 rounded-sm bg-white px-5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-navy-deep outline-none transition-colors hover:bg-mist focus-visible:ring-2 focus-visible:ring-mist focus-visible:ring-offset-2 focus-visible:ring-offset-navy-deep sm:w-auto sm:min-w-[16rem]";
+        const ctaClass = cn(
+          "group/cta flex min-h-12 w-full items-center justify-between gap-3 rounded-sm px-5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 sm:w-auto sm:min-w-[16rem]",
+          light
+            ? "bg-navy-deep text-white hover:bg-brand focus-visible:ring-brand focus-visible:ring-offset-white"
+            : "bg-white text-navy-deep hover:bg-mist focus-visible:ring-mist focus-visible:ring-offset-navy-deep",
+        );
         const ctaInner = (
           <>
             <span className="min-w-0 truncate">{cta}</span>
@@ -838,36 +881,67 @@ function PanelStack({ panels, label }: { panels: Panel[]; label: string }) {
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
                 onClick={() => setOpen(isOpen ? -1 : index)}
-                className="panel-stack-head relative flex w-full items-center gap-3.5 px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mist group-data-[open]/item:items-end sm:gap-4 sm:px-6"
+                className={cn(
+                  "panel-stack-head relative flex w-full items-center gap-3.5 overflow-hidden px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset group-data-[open]/item:items-end sm:gap-4 sm:px-6",
+                  light ? "focus-visible:ring-brand" : "focus-visible:ring-mist",
+                )}
               >
                 <img
                   src={panel.image}
-                  alt=""
+                  srcSet={srcSetFor(panel.image)}
+                  alt={panel.imageAlt ?? altFor(panel.image)}
                   loading="lazy"
                   decoding="async"
                   className="panel-stack-photo absolute inset-0 size-full object-cover"
                 />
                 <span className="panel-stack-shade absolute inset-0" aria-hidden="true" />
                 <span className="relative flex min-w-0 flex-1 items-baseline gap-3 sm:gap-4">
-                  <span className="shrink-0 font-display text-[0.8rem] font-semibold tabular-nums tracking-[0.16em] text-mist [text-shadow:0_1px_6px_rgb(0_0_0/0.5)]">
+                  <span
+                    className={cn(
+                      "shrink-0 font-display text-[0.8rem] font-semibold tabular-nums tracking-[0.16em]",
+                      light ? "text-brand" : "text-mist [text-shadow:0_1px_6px_rgb(0_0_0/0.5)]",
+                    )}
+                  >
                     {pad(index)}
                   </span>
                   <span className="min-w-0">
                     {panel.tag ? (
-                      <span className="mb-1 hidden font-display text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-on-dark/80 group-data-[open]/item:block">
+                      <span
+                        className={cn(
+                          "mb-1 hidden font-display text-[0.7rem] font-semibold uppercase tracking-[0.22em] group-data-[open]/item:block",
+                          light ? "text-brand" : "text-on-dark/80",
+                        )}
+                      >
                         {panel.tag}
                       </span>
                     ) : null}
-                    <span className="block font-display text-[1.12rem] font-semibold uppercase leading-[1.1] tracking-[0.01em] text-on-dark [text-shadow:0_1px_10px_rgb(0_0_0/0.45)] group-data-[open]/item:text-[1.45rem] sm:text-[1.25rem] sm:group-data-[open]/item:text-[1.75rem]">
+                    <span
+                      className={cn(
+                        "block font-display text-[1.12rem] font-semibold uppercase leading-[1.1] tracking-[0.01em] group-data-[open]/item:text-[1.45rem] sm:text-[1.25rem] sm:group-data-[open]/item:text-[1.75rem]",
+                        light
+                          ? "text-brand-ink"
+                          : "text-on-dark [text-shadow:0_1px_10px_rgb(0_0_0/0.45)]",
+                      )}
+                    >
                       {panel.title}
                     </span>
                   </span>
                 </span>
                 <span
-                  className="relative grid size-9 shrink-0 place-items-center rounded-full border border-on-dark/40 bg-navy-deep/40 text-on-dark backdrop-blur-sm transition-[transform,background-color] duration-300 group-data-[open]/item:rotate-45 group-data-[open]/item:bg-white group-data-[open]/item:text-navy-deep motion-reduce:transition-none"
+                  className={cn(
+                    "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border pl-3 pr-2.5 font-display text-[0.68rem] font-semibold uppercase tracking-[0.16em] backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none",
+                    light
+                      ? "border-brand-ink/20 bg-white/80 text-brand-ink group-data-[open]/item:border-navy-deep group-data-[open]/item:bg-navy-deep group-data-[open]/item:text-white"
+                      : "border-on-dark/40 bg-navy-deep/40 text-on-dark group-data-[open]/item:border-white group-data-[open]/item:bg-white group-data-[open]/item:text-navy-deep",
+                  )}
                   aria-hidden="true"
                 >
-                  <Plus className="size-4" strokeWidth={2.25} />
+                  <span className="group-data-[open]/item:hidden">Open</span>
+                  <span className="hidden group-data-[open]/item:inline">Close</span>
+                  <Plus
+                    className="size-4 transition-transform duration-300 group-data-[open]/item:rotate-45 motion-reduce:transition-none"
+                    strokeWidth={2.25}
+                  />
                 </span>
               </button>
             </h3>
@@ -883,15 +957,32 @@ function PanelStack({ panels, label }: { panels: Panel[]; label: string }) {
                   <div className="min-w-0 sm:max-w-xl">
                     {panel.metric ? (
                       <p className="mb-2 flex items-baseline gap-2">
-                        <span className="font-display text-[1.6rem] font-bold leading-none text-mist">
+                        <span
+                          className={cn(
+                            "font-display text-[1.6rem] font-bold leading-none",
+                            light ? "text-brand" : "text-mist",
+                          )}
+                        >
                           {panel.metric.value}
                         </span>
-                        <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-on-dark">
+                        <span
+                          className={cn(
+                            "font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em]",
+                            light ? "text-brand-ink" : "text-on-dark",
+                          )}
+                        >
                           {panel.metric.label}
                         </span>
                       </p>
                     ) : null}
-                    <p className="text-[0.95rem] leading-relaxed text-on-dark">{summary}</p>
+                    <p
+                      className={cn(
+                        "text-[0.95rem] leading-relaxed",
+                        light ? "text-brand-ink/85" : "text-on-dark",
+                      )}
+                    >
+                      {summary}
+                    </p>
                   </div>
                   {panel.to ? (
                     <Link
@@ -948,7 +1039,8 @@ function StripPanel({
       <span className="market-media">
         <img
           src={panel.image}
-          alt={panel.imageAlt ?? ""}
+          srcSet={srcSetFor(panel.image)}
+          alt={panel.imageAlt ?? altFor(panel.image)}
           className="market-photo absolute inset-0 size-full object-cover"
           loading="lazy"
           decoding="async"
@@ -1259,7 +1351,8 @@ export function PartnerBand({
     >
       <img
         src={image}
-        alt=""
+        srcSet={srcSetFor(image)}
+        alt={altFor(image)}
         className="absolute inset-0 -z-20 size-full object-cover object-[center_70%]"
         loading="lazy"
       />

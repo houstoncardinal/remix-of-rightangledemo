@@ -5,14 +5,10 @@
  */
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
   Briefcase,
   Clock,
   Flame,
   HardHat,
-  MapPin,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -21,16 +17,19 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin } from "@/components/site/icons";
 import { useMemo, useState } from "react";
 
-import { fieldOffices, offices } from "@/data/content";
+import { fieldOffices, fieldOfficeSummary } from "@/data/content";
+import { CoveragePanel } from "../CoverageMap";
 import { EMPLOYMENT_TYPES, jobLocation, payRange, postedAgo, type Job } from "@/data/careers";
 import { INDEED_URL, divisionBySlug, divisions } from "@/data/site";
 import { cn } from "@/lib/utils";
-import { Anchor, SectionNav } from "../Enterprise";
+import { Anchor } from "../Enterprise";
 import { BandHeading } from "../Landing";
 import { ButtonLink, HeroBreadcrumbs, Reveal } from "../Shared";
 import { ApplicationForm } from "./ApplicationForm";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
 const ALL = "";
 
@@ -83,8 +82,8 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
       <section className="surface-dark relative isolate overflow-hidden bg-navy-deep">
         <img
           src="/images/field/crew-huddle.jpg"
-          alt=""
-          aria-hidden="true"
+          srcSet={srcSetFor("/images/field/crew-huddle.jpg")}
+          alt={altFor("/images/field/crew-huddle.jpg")}
           fetchPriority="high"
           className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-30 lg:w-[60%] lg:opacity-55"
         />
@@ -144,24 +143,6 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
           </ol>
         </div>
       </section>
-
-      <SectionNav
-        items={[
-          { id: "openings", label: jobs.length ? "Open positions" : "Talent network" },
-          { id: "why-ras", label: "Why RAS" },
-          { id: "hiring", label: "How hiring works" },
-        ]}
-        cta={
-          <a
-            href={INDEED_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm border border-brand/30 px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:bg-brand/5"
-          >
-            Indeed <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
-        }
-      />
 
       {/* ---------------------------------------------------- Openings -- */}
       <Anchor id="openings" label="Open positions" className="bg-tint">
@@ -295,7 +276,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
               {
                 icon: Users,
                 title: "One accountable team",
-                text: `Headquartered in ${offices[0]?.city ?? "Anaheim"}, CA, with field offices in ${fieldOffices.map((item) => item.city).join(", ")}.`,
+                text: `Headquartered in Anaheim, CA, with field offices in ${fieldOffices.map((item) => `${item.city}, ${item.state}`).join("; ")}—and crews nationwide.`,
               },
             ].map((item, index) => (
               <Reveal as="li" key={item.title} delay={index * 60} className="h-full">
@@ -311,6 +292,21 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
               </Reveal>
             ))}
           </ul>
+        </div>
+      </Anchor>
+
+      {/* ------------------------------------------------- Where we work -- */}
+      <Anchor id="locations" label="Where we work" className="border-t border-border bg-tint">
+        <div className="site-container py-12 sm:py-14 lg:py-16">
+          <BandHeading
+            id="locations-title"
+            eyebrow="Where we work"
+            title="Based coast to coast. Deployed nationwide."
+            lead={`Our corporate headquarters is in Anaheim, California, with ${fieldOfficeSummary}. Crews travel to project sites in all 50 states and OCONUS. Select any location for its contact line.`}
+          />
+          <Reveal className="mt-8">
+            <CoveragePanel layout="side" />
+          </Reveal>
         </div>
       </Anchor>
 
@@ -505,7 +501,7 @@ function FilterSelect({
 function NoOpenings() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12">
-      <div className="lg:sticky lg:top-[calc(var(--header-h,7.5rem)+4.5rem)]">
+      <div className="lg:sticky lg:top-[calc(var(--header-h,7.5rem)+1.5rem)]">
         <p className="eyebrow tracking-[0.24em]">Open positions</p>
         <h2 className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]">
           No open positions right now.

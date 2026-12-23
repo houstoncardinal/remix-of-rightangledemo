@@ -24,6 +24,7 @@ import { useEffect, useRef } from "react";
 
 import type { EventName, InteractionName } from "@/data/admin";
 import { PHONES } from "@/data/contact";
+import { REVIEW_PATH } from "@/data/site-review";
 import { track } from "./admin-api";
 
 type Payload = Parameters<typeof track>[0]["data"];
@@ -33,8 +34,17 @@ const disabled = () =>
   (navigator.doNotTrack === "1" ||
     (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true);
 
-const onAdmin = () =>
-  typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+/** Not counted: the dashboard, the client website review, and pages previewed inside it. */
+const onAdmin = () => {
+  if (typeof window === "undefined") return false;
+  const path = window.location.pathname;
+  if (path.startsWith("/admin") || path.startsWith(REVIEW_PATH)) return true;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+};
 
 const send = (payload: Payload) => {
   if (disabled() || onAdmin()) return;
@@ -270,7 +280,7 @@ export function useSiteAnalytics() {
   const first = useRef(true);
 
   useEffect(() => {
-    if (pathname.startsWith("/admin")) return;
+    if (onAdmin()) return;
     // The page being left (in-app navigation) — the visit continues.
     reportEngagement(false);
 

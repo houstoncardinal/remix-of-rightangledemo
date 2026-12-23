@@ -26,6 +26,8 @@ export type Market = {
   overview: MarketImage;
   metaTitle: string;
   metaDescription: string;
+  /** Second line of the page's H1, in search terms. */
+  heading: string;
   intro: string[];
   highlights: string[];
   /** Sector names — a subset of the published "Industries we serve". */
@@ -61,10 +63,11 @@ export const markets: Market[] = [
       alt: "An RAS technician walking through an active industrial process facility",
     },
     metaTitle: "Commercial & Industrial Facility Services | RAS",
+    heading: "Facility services for manufacturing, distribution & aerospace",
     metaDescription:
-      "Facility operations, maintenance, construction and multi-site programs for manufacturing, distribution, aerospace and venues—trusted by Fortune 50 clients.",
+      "Industrial services, facility maintenance, MRO, construction and multi-site programs for commercial and industrial facilities—trusted by Fortune 50 clients.",
     intro: [
-      "Downtime isn’t an option for manufacturing plants, distribution centers, aerospace facilities, and live venues. RAS keeps them safe, compliant, and productive—working inside active operations where the line keeps running while the work gets done.",
+      "Downtime isn’t an option for manufacturing plants, distribution centers, aerospace facilities, and live venues. RAS keeps commercial and industrial facilities safe, compliant, and productive—with facility maintenance, MRO, industrial services and construction delivered inside active operations where the line keeps running while the work gets done.",
       "Our record speaks for itself: nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer; more than 13 years of continuous support at a major theme park resort; design-build improvements for an aerospace manufacturer; and a multi-site EV charging program across manufacturing plants.",
     ],
     highlights: ["Fortune 50 clients.", "Multi-site programs.", "Active facilities."],
@@ -79,10 +82,10 @@ export const markets: Market[] = [
       "Commercial Fleet Repair & Service Centers",
     ],
     capabilities: [
-      "Facility operations & maintenance",
-      "Construction, renovation & tenant improvements",
-      "Design-build facility improvements",
-      "Multi-site program management",
+      "Facility maintenance, O&M & MRO",
+      "General construction, renovation & tenant improvements",
+      "Design-build & EPC facility improvements",
+      "Multi-site program & construction management",
       "Live-venue & attraction projects",
       "24/7/365 emergency response",
     ],
@@ -113,20 +116,21 @@ export const markets: Market[] = [
       src: "/images/field/night-crew-perimeter.jpg",
       alt: "RAS crew members coordinating a night operation at a secured perimeter",
     },
-    metaTitle: "Government & Defense Contractor | SAM, CAGE 6BTA7 | RAS",
+    metaTitle: "Government & Defense: Base Operations Support | RAS",
+    heading: "Base operations & facility support for federal installations",
     metaDescription:
-      "Facility support, construction, emergency response and OCONUS support for government and military clients. Active SAM, CAGE 6BTA7, CMMC Level 1, MBE.",
+      "Base operations support, facility sustainment, construction, range maintenance and emergency response for federal agencies and mission-critical facilities.",
     intro: [
-      "Federal, state, and local agencies and military installations need a contractor that understands the mission. RAS supports government, military, and defense clients with facility support, construction, emergency response, and expeditionary and OCONUS capability—delivered through a single point of accountability.",
-      "We are contract-ready: active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), PIEE and SPRS registered, CMMC Level 1 with NIST 800-171 compliance planning, and an NMSDC-certified Minority Business Enterprise. Our past performance includes a stormwater infrastructure program for a federal military installation.",
+      "Federal, state, and local agencies and military installations need a contractor that understands the mission. RAS supports government, military, and defense clients with base operations support, facility sustainment, construction, range maintenance and range operations, emergency response, and expeditionary and OCONUS capability for mission-critical facilities—delivered through a single point of accountability.",
+      "We are contract-ready. Federal registrations and compliance include {{federal}}. RAS is an {{mbe_name}}. Our past performance includes a stormwater infrastructure program for a federal military installation.",
     ],
-    highlights: ["SAM active.", "CAGE 6BTA7.", "CMMC Level 1.", "NMSDC MBE."],
+    highlights: ["{{!sam_active}}.", "CAGE {{!cage}}.", "{{!cmmc}}.", "{{!mbe}}."],
     sectors: ["Local, State and Federal Government", "Aerospace & Defense"],
     capabilities: [
-      "Facility support services & sustainment",
+      "Base operations support & facility sustainment",
       "Construction & renovation",
-      "Emergency response & disaster recovery",
-      "Expeditionary & OCONUS support",
+      "Emergency & disaster response",
+      "Expeditionary, OCONUS & range operations support",
       "Stormwater infrastructure & master planning",
       "Program & project management",
     ],
@@ -154,12 +158,13 @@ export const markets: Market[] = [
       src: "/images/field/night-utility-work.jpg",
       alt: "An RAS utility crew working a roadway infrastructure job at night behind traffic control",
     },
-    metaTitle: "Civil, Utility & Water Infrastructure | Right Angle Solutions",
+    metaTitle: "Critical Infrastructure: Civil, Utility & Water | RAS",
+    heading: "Critical, civil & utility infrastructure contractor",
     metaDescription:
-      "Civil and utility infrastructure, water and wastewater systems, stormwater, pump stations, pipelines and infrastructure failure response—site work to repair.",
+      "Critical infrastructure support: civil and utility infrastructure, infrastructure maintenance, water and wastewater systems, pump stations and failure response.",
     intro: [
-      "Water and wastewater systems, stormwater networks, water and sewer lines, pump stations, and underground utilities are the backbone of every community and installation. RAS builds, inspects, maintains, and restores them—from site work and grading to CCTV pipeline inspection and repair.",
-      "When infrastructure fails, our 24/7/365 emergency response team mobilizes for infrastructure failure response and disaster recovery, with confined space–qualified crews for vaults, lift stations, and stormwater systems.",
+      "Water and wastewater systems, stormwater networks, water and sewer lines, pump stations, and underground utilities are the critical infrastructure behind every community and installation. RAS builds, inspects, maintains, and restores them—infrastructure support from site development and grading to utility maintenance and CCTV pipeline inspection and repair.",
+      "When infrastructure fails, our 24/7/365 emergency response team mobilizes for infrastructure failure response and disaster response, with crews trained for confined space entry into vaults, lift stations, and stormwater systems.",
     ],
     highlights: ["Civil & utility.", "Water & wastewater.", "Pipelines.", "Rapid response."],
     sectors: [
@@ -168,16 +173,16 @@ export const markets: Market[] = [
       "Warehousing & Logistics",
     ],
     capabilities: [
-      "Site work, earthwork & grading",
-      "Underground utilities & utility systems",
+      "Site development, earthwork & grading",
+      "Utility infrastructure & utility maintenance",
       "Water & wastewater systems",
-      "Drainage, stormwater & pump stations",
+      "Stormwater systems, pump & lift stations",
       "CCTV pipeline inspection & repair",
       "Confined space entry & rescue",
-      "Infrastructure failure response",
+      "Critical infrastructure failure response",
     ],
     proof: ["federal-stormwater", "theme-park-resort"],
-    testimonial: byName("Glenn R."),
+    testimonial: byName("William A."),
   },
   {
     slug: "sustainability",
@@ -198,11 +203,12 @@ export const markets: Market[] = [
       src: "/images/field/membrane-lift-sky.jpg",
       alt: "A membrane filtration module lifted into place for a water reuse system",
     },
-    metaTitle: "Water Reuse, Wastewater & EV Charging Services | RAS",
+    metaTitle: "Environmental Services: Water Reuse & EV Charging | RAS",
+    heading: "Environmental services, water reuse & EV charging",
     metaDescription:
-      "Wastewater management, water reuse and conservation, stormwater, design-build EV charging, remediation and environmental compliance for resilient operations.",
+      "Environmental services and remediation, wastewater management, water reuse, stormwater systems, design-build EV charging and environmental compliance.",
     intro: [
-      "Resilience starts with protecting critical resources—and water comes first. RAS helps organizations manage wastewater, put water reuse to work, and conserve what they draw, alongside stormwater programs that protect watersheds and a design-build EV charging program delivered across multiple manufacturing sites.",
+      "Resilience starts with protecting critical resources—and water comes first. RAS provides environmental services and environmental remediation, and helps organizations manage wastewater, put water reuse to work, and conserve what they draw, alongside stormwater programs that protect watersheds and a design-build EV charging program delivered across multiple manufacturing sites.",
       "Paired with program management and lifecycle planning, we help clients reduce waste, extend asset life, and build operations ready for what’s next.",
     ],
     highlights: ["Water reuse.", "Wastewater.", "EV charging.", "Compliance."],
@@ -217,7 +223,7 @@ export const markets: Market[] = [
       "Water reuse, recycling & conservation",
       "Design-build EV charging programs",
       "Clean Water Act / NPDES compliance",
-      "Remediation & waste management",
+      "Environmental remediation & waste management",
       "Lifecycle & capital planning",
     ],
     proof: ["ev-charging-program", "federal-stormwater"],

@@ -10,7 +10,6 @@
  */
 import {
   AlertCircle,
-  Check,
   FileText,
   Loader2,
   Lock,
@@ -19,6 +18,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { Check } from "@/components/site/icons";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { IMAGE_TYPES, compatible, sniffType, typeFromName } from "@/lib/file-types";

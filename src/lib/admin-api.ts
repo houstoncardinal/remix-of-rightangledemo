@@ -14,7 +14,6 @@ import {
   TRACKED,
   bump,
   MAX_REQUESTS_PER_DAY,
-  TICKET_CATEGORIES,
   submissionRef,
   tagsFor,
   defaultSettings,
@@ -33,14 +32,17 @@ import {
 } from "@/data/admin";
 import { demoDay, demoSubmissions, demoTickets, isDemoId } from "@/data/demo";
 import { cleanLine, cleanText, guardSubmission, visibleError } from "./form-security";
-import { all, kv, sha } from "./store";
+import { ipinfoEnabled, lookupIp } from "./ipinfo";
+import { all, blobsKV, kv, resetStorage, sha, storageStatus } from "./store";
 
 /* ------------------------------------------------------------ Storage -- */
 
-async function readSettings(): Promise<SiteSettings> {
+export async function readSettings(): Promise<SiteSettings> {
   const stored = await (await kv()).get<Partial<SiteSettings>>("settings");
   return {
     demo: stored?.demo ?? defaultSettings.demo,
+    reviewMode: stored?.reviewMode ?? defaultSettings.reviewMode,
+    ...(stored?.supportEmail ? { supportEmail: stored.supportEmail } : {}),
     announcement: { ...defaultSettings.announcement, ...stored?.announcement },
   };
 }
@@ -137,8 +139,14 @@ export const saveSettings = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    // The sample-data flag is only changed through setDemoMode.
-    const next: SiteSettings = { ...data, demo: (await readSettings()).demo };
+    // The sample-data and review-mode flags have their own switches.
+    const current = await readSettings();
+    const next: SiteSettings = {
+      ...data,
+      demo: current.demo,
+      reviewMode: current.reviewMode,
+      ...(current.supportEmail ? { supportEmail: current.supportEmail } : {}),
+    };
     await (await kv()).set("settings", next);
     return next;
   });
@@ -146,10 +154,72 @@ export const saveSettings = createServerFn({ method: "POST" })
 /** The public part of the settings, read by the site header. */
 export const getPublicSettings = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    return { announcement: (await readSettings()).announcement };
+    const settings = await readSettings();
+    return { announcement: settings.announcement, reviewMode: settings.reviewMode };
   } catch {
-    return { announcement: defaultSettings.announcement };
+    return { announcement: defaultSettings.announcement, reviewMode: false };
   }
+});
+
+/** Shows or hides the "Suggest edits" button on the public site (pre-launch review). */
+export const setReviewMode = createServerFn({ method: "POST" })
+  .validator(z.object({ enabled: z.boolean() }))
+  .handler(async ({ data }) => {
+    const store = await kv();
+    const settings = await readSettings();
+    await store.set("settings", { ...settings, reviewMode: data.enabled });
+    return { reviewMode: data.enabled };
+  });
+
+/* ----------------------------------------------------------- Database -- */
+
+/** Which storage the site is using, and what (if anything) Supabase needs. */
+export const getDatabaseStatus = createServerFn({ method: "GET" }).handler(async () => {
+  resetStorage(); // re-check, so a key or schema added since shows up right away
+  const status = await storageStatus();
+  let blobsRecords = 0;
+  if (status.mode === "supabase") {
+    const blobs = await blobsKV().catch(() => null);
+    if (blobs) blobsRecords = (await blobs.keys("").catch(() => [])).length;
+  }
+  return { ...status, blobsRecords };
+});
+
+/**
+ * One-time move: copies every record and file from the Netlify Blobs store
+ * into Supabase (existing Supabase rows with the same key are overwritten).
+ */
+export const copyBlobsToDatabase = createServerFn({ method: "POST" }).handler(async () => {
+  const target = await kv();
+  if (target.mode !== "supabase") throw new Error("Supabase isn't connected yet.");
+  const source = await blobsKV();
+  if (!source) throw new Error("There's no Netlify Blobs store to copy from here.");
+  const keys = await source.keys("");
+  const FILES = ["review/shots/", "blog/media/", "resumes/", "support/files/"];
+  let records = 0;
+  let files = 0;
+  const failed: string[] = [];
+  for (const key of keys) {
+    try {
+      if (FILES.some((prefix) => key.startsWith(prefix))) {
+        const file = await source.getFile(key);
+        if (file) {
+          await target.setFile(key, file.data, file.meta);
+          files++;
+        }
+      } else {
+        const value = await source.get(key);
+        if (value !== null) {
+          await target.set(key, value);
+          records++;
+        }
+      }
+    } catch (error) {
+      console.warn("[database] couldn't copy", key, error);
+      failed.push(key);
+    }
+  }
+  return { records, files, failed };
 });
 
 /** Turns the sample data on (re-seeding it) or off (deleting every sample record). */
@@ -167,75 +237,6 @@ export const setDemoMode = createServerFn({ method: "POST" })
       await store.set("settings", { ...settings, demo: false });
     }
     return { demo: data.enabled };
-  });
-
-/* ------------------------------------------------------- Support desk -- */
-
-const ticketInput = z.object({
-  subject: z.string().trim().min(3).max(160),
-  category: z.enum(TICKET_CATEGORIES),
-  priority: z.enum(["low", "normal", "high", "urgent"]),
-  page: text(300),
-  description: z.string().trim().min(5).max(8000),
-  name: z.string().trim().min(1).max(120),
-  email: z.string().trim().email().max(200),
-});
-
-export const createTicket = createServerFn({ method: "POST" })
-  .validator(ticketInput)
-  .handler(async ({ data }) => {
-    const store = await kv();
-    const number = ((await store.get<number>("tickets-counter")) ?? 1000) + 1;
-    await store.set("tickets-counter", number);
-    const now = new Date().toISOString();
-    const ticket: Ticket = {
-      ...data,
-      id: uid(),
-      number,
-      createdAt: now,
-      updatedAt: now,
-      status: "open",
-      replies: [],
-    };
-    await store.set(`tickets/${ticket.id}`, ticket);
-    return ticket;
-  });
-
-export const updateTicket = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      id: z.string().min(1).max(64),
-      status: z.enum(["open", "in_progress", "resolved"]).optional(),
-      reply: z
-        .object({
-          author: z.string().trim().min(1).max(120),
-          text: z.string().trim().min(1).max(8000),
-        })
-        .optional(),
-    }),
-  )
-  .handler(async ({ data }) => {
-    const store = await kv();
-    const ticket = await store.get<Ticket>(`tickets/${data.id}`);
-    if (!ticket) throw new Error("Ticket not found");
-    const now = new Date().toISOString();
-    const next: Ticket = {
-      ...ticket,
-      ...(data.status ? { status: data.status } : {}),
-      replies: data.reply
-        ? [...ticket.replies, { id: uid(), at: now, ...data.reply }]
-        : ticket.replies,
-      updatedAt: now,
-    };
-    await store.set(`tickets/${data.id}`, next);
-    return next;
-  });
-
-export const deleteTicket = createServerFn({ method: "POST" })
-  .validator(z.object({ id: z.string().min(1).max(64) }))
-  .handler(async ({ data }) => {
-    await (await kv()).remove(`tickets/${data.id}`);
-    return { ok: true };
   });
 
 /* ---------------------------------------------------- Website contact -- */
@@ -645,7 +646,23 @@ export const track = createServerFn({ method: "POST" })
         return { ok: true };
       }
 
-      const country = geo.country;
+      // First page of a visit: ask IPinfo (when configured) for the
+      // organization, and for the location if Netlify's edge didn't supply it.
+      let where = geo;
+      let org = "";
+      if (data.entry && ipinfoEnabled()) {
+        const details = await lookupIp(ip);
+        if (details) {
+          org = details.org;
+          if (geo.country === "Unknown" || !geo.city)
+            where = {
+              country: details.country || geo.country,
+              region: geo.region || details.region,
+              city: geo.city || details.city,
+            };
+        }
+      }
+      const country = where.country;
       const host = getRequestHeader("host") ?? "";
       const visitor = await visitorId(ip, ua, date);
 
@@ -659,7 +676,7 @@ export const track = createServerFn({ method: "POST" })
         }
       }
       const device = deviceOf(ua);
-      const place = placeOf(geo);
+      const place = placeOf(where);
 
       await updateDay((day) => {
         day.views += 1;
@@ -675,12 +692,20 @@ export const track = createServerFn({ method: "POST" })
         bump(day.devices, device);
         bump(day.browsers, browserOf(ua));
         bump(day.countries, country);
-        if (geo.region) bump((day.regions ??= {}), `${country}-${geo.region}`);
+        if (where.region) bump((day.regions ??= {}), `${country}-${where.region}`);
+        if (org) bump((day.orgs ??= {}), org);
         if (place) bump((day.cities ??= {}), place);
         const hour = pacificHour();
         day.hours[hour] = (day.hours[hour] ?? 0) + 1;
         day.recent = [
-          { t: new Date().toISOString(), path, device, country, ...(place ? { place } : {}) },
+          {
+            t: new Date().toISOString(),
+            path,
+            device,
+            country,
+            ...(place ? { place } : {}),
+            ...(org ? { org } : {}),
+          },
           ...day.recent,
         ].slice(0, 60);
       });
@@ -751,6 +776,7 @@ export const getAnalytics = createServerFn({ method: "GET" })
         exits: add(rest.exits ?? {}, sample.day.exits ?? {}),
         regions: add(rest.regions ?? {}, sample.day.regions ?? {}),
         cities: add(rest.cities ?? {}, sample.day.cities ?? {}),
+        orgs: add(rest.orgs ?? {}, sample.day.orgs ?? {}),
         campaigns: add(rest.campaigns ?? {}, sample.day.campaigns ?? {}),
         searches: add(rest.searches ?? {}, sample.day.searches ?? {}),
         downloads: add(rest.downloads ?? {}, sample.day.downloads ?? {}),

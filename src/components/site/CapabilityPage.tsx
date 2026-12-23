@@ -1,18 +1,19 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, MapPin } from "lucide-react";
+import { ArrowRight, Check, MapPin } from "@/components/site/icons";
 
 import { capabilities, capabilityById, type Capability } from "@/data/capabilities";
-import { getPastPerformance, naicsCodes } from "@/data/company";
+import { getPastPerformance } from "@/data/company";
+import { bySlug, label, ofCategory } from "@/lib/credentials/model";
+import { useCredentials, useFill } from "./credentials/context";
 import { emergencyFaq, lowerTitle, startFaq } from "@/data/faqs";
 import { markets } from "@/data/markets";
 import { SERVICE_REQUEST_URL } from "@/data/site";
-import { marketDetails, projectDetails, projectLink } from "@/data/panels";
+import { projectDetails, projectLink } from "@/data/panels";
 import { capabilityService, faqPage, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
 import { QuestionsAside, actionPromises } from "./DivisionPage";
-import { SectionNav } from "./Enterprise";
 import {
   BandHeading,
   BandIcon,
@@ -27,6 +28,7 @@ import {
   StepBadge,
 } from "./Landing";
 import { ButtonLink, Reveal } from "./Shared";
+import { srcSetFor } from "@/data/image-catalog";
 
 const MOTTO = [
   "Understand the mission",
@@ -65,8 +67,26 @@ export function capabilityHead(capability: Capability) {
 
 export function CapabilityPage({ capability }: { capability: Capability }) {
   const proof = capability.proof.map(getPastPerformance);
-  const served = markets.filter((market) => capability.markets.includes(market.path));
-  const codes = naicsCodes.filter((naics) => capability.naics.includes(naics.code));
+  const { items } = useCredentials();
+  const { fill } = useFill();
+  // Copy and stats that cite a credential are filled from the live records;
+  // anything whose credential isn't live is left out.
+  const points = capability.overview.points.flatMap((point) => {
+    const text = fill(point.text);
+    return text ? [{ ...point, text }] : [];
+  });
+  const stats = capability.stats.flatMap((stat) => {
+    const value = fill(stat.value);
+    const caption = fill(stat.caption);
+    return value && caption ? [{ ...stat, value, caption }] : [];
+  });
+  const codes = ofCategory(items, "naics").filter((naics) =>
+    capability.naics.includes(naics.number),
+  );
+  const credentials = capability.credentials.flatMap((slug) => {
+    const item = bySlug(items, slug);
+    return item ? [item] : [];
+  });
   const related = capability.related
     .map((id) => capabilityById[id])
     .filter(Boolean) as Capability[];
@@ -103,28 +123,6 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         }
       />
 
-      <SectionNav
-        items={[
-          { id: "scope", label: "What's included" },
-          { id: "overview", label: "How we deliver" },
-          proof.length >= 2
-            ? { id: "proven-results", label: "Results" }
-            : { id: "markets-served", label: "Markets" },
-          { id: "approach", label: "Approach" },
-          { id: "environments", label: "Where we work" },
-          { id: "faq", label: "FAQ" },
-        ]}
-        cta={
-          <a
-            href={SERVICE_REQUEST_URL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
-          >
-            Request Service
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </a>
-        }
-      />
-
       {/* 1. What's included */}
       <PillarBand
         id="scope"
@@ -136,7 +134,8 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         items={capability.scope.map((item) => ({
           key: item.title,
           title: item.title,
-          text: item.text,
+          // Credential facts in scope text come from the live records.
+          text: fill(item.text),
           icon: <BandIcon icon={item.icon} className="size-14" />,
         }))}
       />
@@ -161,7 +160,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
               {capability.overview.lead}
             </p>
             <ul className="mt-5 divide-y divide-border overflow-hidden rounded-lg border border-border bg-white">
-              {capability.overview.points.map((point) => (
+              {points.map((point) => (
                 <li
                   key={point.label}
                   className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-baseline sm:gap-5 sm:px-5 sm:py-3.5"
@@ -187,13 +186,13 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                 <ul className="flex flex-wrap gap-2">
                   {codes.map((code) => (
                     <li
-                      key={code.code}
+                      key={code.id}
                       className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.82rem]"
                     >
                       <span className="font-display font-bold tracking-[0.06em] text-brand">
-                        {code.code}
+                        {code.number}
                       </span>
-                      <span className="text-foreground">{code.title}</span>
+                      <span className="text-foreground">{code.name}</span>
                     </li>
                   ))}
                 </ul>
@@ -205,6 +204,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
             <figure className="surface-dark relative overflow-hidden rounded-lg bg-navy shadow-card lg:h-full">
               <img
                 src={capability.images.gallery[0].src}
+                srcSet={srcSetFor(capability.images.gallery[0].src)}
                 alt={capability.images.gallery[0].alt}
                 loading="lazy"
                 className="hidden aspect-[3/1] w-full object-cover sm:block lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
@@ -215,33 +215,35 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
               />
               <PhotoCredit src={capability.images.gallery[0].src} />
               {/* Credentials: on the photo from tablets up; a navy card on phones. */}
-              <figcaption className="relative bg-navy-deep p-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-transparent sm:p-5 lg:p-6">
-                <p className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.22em] text-mist">
-                  Credentials
-                </p>
-                <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                  {capability.credentials.map((credential) => (
-                    <li
-                      key={credential}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-on-dark/25 bg-navy-deep/60 px-2.5 py-1 text-[0.8rem] leading-tight text-on-dark backdrop-blur-sm"
-                    >
-                      <Check
-                        className="size-3.5 shrink-0 text-mist"
-                        strokeWidth={3}
-                        aria-hidden="true"
-                      />
-                      {credential}
-                    </li>
-                  ))}
-                </ul>
-              </figcaption>
+              {credentials.length ? (
+                <figcaption className="relative bg-navy-deep p-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-transparent sm:p-5 lg:p-6">
+                  <p className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.22em] text-mist">
+                    Credentials
+                  </p>
+                  <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                    {credentials.map((credential) => (
+                      <li
+                        key={credential.id}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-on-dark/25 bg-navy-deep/60 px-2.5 py-1 text-[0.8rem] leading-tight text-on-dark backdrop-blur-sm"
+                      >
+                        <Check
+                          className="size-3.5 shrink-0 text-mist"
+                          strokeWidth={3}
+                          aria-hidden="true"
+                        />
+                        {label(credential)}
+                      </li>
+                    ))}
+                  </ul>
+                </figcaption>
+              ) : null}
             </figure>
           </Reveal>
         </div>
       </section>
 
-      {/* 3. Proof — or markets when there is little past performance */}
-      {proof.length >= 2 ? (
+      {/* 3. Proof (markets are covered in "Where we work" below) */}
+      {proof.length ? (
         <PanelStrip
           id="proven-results"
           eyebrow="Proven results"
@@ -261,33 +263,9 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           }))}
           action={{ label: "All past performance", to: "/capabilities" }}
         />
-      ) : (
-        <PanelStrip
-          id="markets-served"
-          eyebrow="Markets served"
-          title="Where this capability delivers."
-          lead={
-            proof.length === 1
-              ? `Proven at ${proof[0]!.client} (${proof[0]!.metric.value}, ${proof[0]!.metric.label.toLowerCase()}) and delivered across these markets.`
-              : "Delivered across the markets RAS serves."
-          }
-          label="Markets served"
-          panels={served.map((market) => ({
-            key: market.path,
-            title: market.title,
-            tagline: market.tagline,
-            description: market.description,
-            image: market.card.image.src,
-            imageAlt: market.card.image.alt,
-            to: market.path,
-            tag: "Market",
-            details: marketDetails(market),
-          }))}
-          action={{ label: "All markets", to: "/markets" }}
-        />
-      )}
+      ) : null}
 
-      <StatBand label={`${capability.title} by the numbers`} stats={capability.stats} />
+      <StatBand label={`${capability.title} by the numbers`} stats={stats} />
 
       {/* 4. How we deliver */}
       <PillarBand
@@ -314,14 +292,15 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           <BandHeading
             id="environments-title"
             eyebrow="Where we work"
-            title="Built for active, high-consequence environments."
-            lead="Operations continue while we work—so every plan protects the people, the schedule and the mission."
+            title="Available in every market we serve."
+            lead={`RAS delivers ${lowerTitle(capability.title)} for commercial and industrial, government and defense, infrastructure and sustainability clients. Operations keep running while we work.`}
           />
           <div className="mt-8 grid gap-4 sm:gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
             <Reveal className="overflow-hidden rounded-lg border border-border bg-white">
               <figure className="relative aspect-[16/9] overflow-hidden bg-navy">
                 <img
                   src={capability.images.gallery[1].src}
+                  srcSet={srcSetFor(capability.images.gallery[1].src)}
                   alt={capability.images.gallery[1].alt}
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover"
@@ -345,26 +324,17 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                 ) : null}
               </ul>
             </Reveal>
-            <ul className={cn("grid gap-3 sm:gap-4", served.length > 1 && "grid-cols-2")}>
-              {served.map((market, index) => (
-                <Reveal
-                  as="li"
-                  key={market.path}
-                  delay={index * 80}
-                  className={cn(
-                    served.length > 1 &&
-                      served.length % 2 === 1 &&
-                      index === served.length - 1 &&
-                      "col-span-2",
-                  )}
-                >
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Markets">
+              {markets.map((market, index) => (
+                <Reveal as="li" key={market.path} delay={index * 80}>
                   <Link
                     to={market.path}
                     className="group relative block h-full min-h-40 overflow-hidden rounded-lg bg-navy sm:min-h-52"
                   >
                     <img
                       src={market.image}
-                      alt=""
+                      srcSet={srcSetFor(market.image)}
+                      alt={market.imageAlt}
                       loading="lazy"
                       className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
@@ -395,13 +365,12 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         </div>
       </section>
 
-      {/* Federal readiness — wherever this capability serves government clients */}
-      {capability.markets.includes("/markets/federal-defense") ? (
-        <FederalCredentials
-          eyebrow="Federal & government"
-          lead={`Certified crews and active federal registrations behind every ${lowerTitle(capability.title)} engagement.`}
-        />
-      ) : null}
+      {/* Federal readiness — every capability serves government clients */}
+      <FederalCredentials
+        placement="summary_capability_pages"
+        eyebrow="Federal & government"
+        lead={`Trained crews and active federal registrations behind every ${lowerTitle(capability.title)} engagement.`}
+      />
 
       {/* 6. Answers */}
       <FaqBand

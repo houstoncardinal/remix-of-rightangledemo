@@ -1,3 +1,4 @@
+import { OG_IMAGE_SIZE, OG_IMAGES } from "@/data/og-images";
 import { SITE_URL } from "@/data/site";
 
 export const SITE_NAME = "Right Angle Solutions, Inc.®";
@@ -13,6 +14,15 @@ export const canonicalUrl = (path: string) =>
 type JsonLd = Record<string, unknown>;
 
 /**
+ * The page's branded share card (scripts/og-images.mjs), if it has one. Job
+ * postings share the Careers card; blog articles use their own cover photo.
+ */
+export function ogCardFor(path: string): { src: string; alt: string; title?: string } | undefined {
+  const clean = path === "/" ? "/" : path.replace(/\/$/, "");
+  return OG_IMAGES[clean] ?? (clean.startsWith("/careers/") ? OG_IMAGES["/careers"] : undefined);
+}
+
+/**
  * Builds a route's <head>: title, description, canonical, robots, Open Graph,
  * Twitter card and (optionally) a JSON-LD @graph for the page.
  */
@@ -25,6 +35,7 @@ export function pageHead({
   type = "website",
   schema = [],
   noindex = false,
+  card: explicitCard,
 }: {
   title: string;
   description: string;
@@ -34,9 +45,14 @@ export function pageHead({
   type?: "website" | "article";
   schema?: JsonLd[];
   noindex?: boolean;
+  /** A branded share card to use instead of the page's default (articles). */
+  card?: { src: string; alt: string } | undefined;
 }) {
   const url = canonicalUrl(path);
-  const img = absoluteUrl(image);
+  // Articles keep their cover photo; every other page uses its branded card.
+  const card = explicitCard ?? (type === "article" ? undefined : ogCardFor(path));
+  const img = absoluteUrl(card?.src ?? image);
+  const alt = card?.alt ?? imageAlt ?? title;
   return {
     meta: [
       { title },
@@ -52,11 +68,19 @@ export function pageHead({
       { property: "og:type", content: type },
       { property: "og:url", content: url },
       { property: "og:image", content: img },
-      { property: "og:image:alt", content: imageAlt ?? title },
+      ...(card
+        ? [
+            { property: "og:image:width", content: String(OG_IMAGE_SIZE.width) },
+            { property: "og:image:height", content: String(OG_IMAGE_SIZE.height) },
+            { property: "og:image:type", content: "image/jpeg" },
+          ]
+        : []),
+      { property: "og:image:alt", content: alt },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: img },
+      { name: "twitter:image:alt", content: alt },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: schema.length

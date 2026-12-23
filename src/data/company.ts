@@ -1,7 +1,9 @@
 /**
- * Facts from the RAS Capability Statement (RAS_Final_Capability_Statement.pdf),
- * supplied by Right Angle Solutions. Every figure, code and registration here
- * is transcribed from that document — edit it here and it updates sitewide.
+ * Facts from the RAS Capability Statement, supplied by Right Angle Solutions.
+ *
+ * Licenses, registrations, certifications, training and NAICS codes are NOT
+ * here: they live in Supabase and are edited in /admin › Credentials (see
+ * src/lib/credentials), so the website always shows the current records.
  */
 
 import { HQ_ADDRESS, INFO_EMAIL, OFFICE_PHONE, OFFICE_TEL } from "./contact";
@@ -34,11 +36,6 @@ export const capabilityStatement = {
 
 /** Company information block. */
 export const companyInfo = {
-  uei: "TZGZZKMX8T44",
-  cage: "6BTA7",
-  sam: "Active",
-  classification: "Minority Business Enterprise (MBE)",
-  cmmc: "Level 1",
   address: HQ_ADDRESS,
   /**
    * Government contracting point of contact ("POC") — the company's direct
@@ -55,14 +52,6 @@ export const companyInfo = {
   },
   website: "www.rightanglesolutionsinc.com",
 } as const;
-
-export const governmentIdentifiers = [
-  { label: "UEI", value: companyInfo.uei },
-  { label: "CAGE Code", value: companyInfo.cage },
-  { label: "SAM Registration", value: companyInfo.sam },
-  { label: "Business Classification", value: companyInfo.classification },
-  { label: "CMMC Level", value: companyInfo.cmmc },
-] as const;
 
 /** The eight core capabilities, in capability-statement order (full pages in ./capabilities). */
 export {
@@ -134,7 +123,7 @@ export const pastPerformance: PastPerformance[] = [
     client: "National Snack Food Manufacturer",
     scope: "Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
     metric: { value: "Multi-site", label: "Design-build program" },
-    image: "/images/field/forklift-charging.jpg",
+    image: "/images/field/guardrails-charging.jpg",
     divisions: ["/divisions/sustainables", "/divisions/strategic", "/divisions/specialty"],
   },
   {
@@ -157,82 +146,33 @@ export const getPastPerformance = (id: string) => {
 export const pastPerformanceFor = (path: DivisionPath) =>
   pastPerformance.filter((item) => item.divisions.includes(path));
 
-export type Naics = { code: string; title: string; division: DivisionPath };
-
-export const naicsCodes: Naics[] = [
-  { code: "561210", title: "Facility Support Services", division: "/divisions/services" },
-  {
-    code: "237110",
-    title: "Water & Sewer Line and Related Structures",
-    division: "/divisions/sustainables",
-  },
-  {
-    code: "238990",
-    title: "All Other Specialty Trade Contractors",
-    division: "/divisions/specialty",
-  },
-  {
-    code: "236220",
-    title: "Commercial & Institutional Building Construction",
-    division: "/divisions/services",
-  },
-  { code: "562910", title: "Remediation Services", division: "/divisions/sustainables" },
-  {
-    code: "237990",
-    title: "Other Heavy & Civil Engineering Construction",
-    division: "/divisions/specialty",
-  },
-  { code: "561990", title: "All Other Support Services", division: "/divisions/support" },
-  {
-    code: "237310",
-    title: "Highway, Street & Bridge Construction",
-    division: "/divisions/specialty",
-  },
-  {
-    code: "562998",
-    title: "All Other Miscellaneous Waste Management Services",
-    division: "/divisions/sustainables",
-  },
-  {
-    code: "541990",
-    title: "All Other Professional, Scientific & Technical Services",
-    division: "/divisions/strategic",
-  },
-];
-
-export const naicsFor = (path: DivisionPath) =>
-  naicsCodes.filter((naics) => naics.division === path);
-
-/** Certifications & compliance. */
-export const credentials = [
-  { short: "NMSDC", title: "MBE Certified" },
-  { short: "OSHA", title: "10 & 30" },
-  { short: "HAZWOPER", title: "40" },
-  { short: "Confined", title: "Space" },
-  { short: "TWIC", title: "Credential Holders" },
-  { short: "CPR /", title: "First Aid AED" },
-  { short: "FEMA", title: "Incident Mgmt Training" },
-] as const;
-
-/** Readable credential names, e.g. "OSHA 10 & 30". */
-export const credentialNames = [
-  "NMSDC MBE Certified",
-  "OSHA 10 & 30",
-  "HAZWOPER 40",
-  "Confined Space",
-  "TWIC Credential Holders",
-  "CPR / First Aid AED",
-  "FEMA Incident Management Training",
-] as const;
-
-/** Additional government registrations. */
-export const governmentRegistrations = [
-  "Active SAM Registration",
-  "PIEE Registered",
-  "SPRS Registered",
-  "NIST 800-171 Compliance Planning",
-  "CMMC Level 1",
-] as const;
+/**
+ * Which division page each NAICS code belongs to (site structure only: the
+ * codes shown, and their titles, come from /admin › Credentials).
+ */
+export const naicsDivision: Record<string, DivisionPath> = {
+  "236220": "/divisions/services",
+  "236210": "/divisions/services",
+  "237110": "/divisions/sustainables",
+  "237990": "/divisions/specialty",
+  "238110": "/divisions/specialty",
+  "238160": "/divisions/services",
+  "238190": "/divisions/specialty",
+  "238210": "/divisions/services",
+  "238220": "/divisions/services",
+  "238290": "/divisions/services",
+  "238990": "/divisions/specialty",
+  "541620": "/divisions/sustainables",
+  "541990": "/divisions/strategic",
+  "561210": "/divisions/services",
+  "561790": "/divisions/services",
+  "562910": "/divisions/sustainables",
+  "811310": "/divisions/services",
+  // On the capability statement; shown only once added to SAM.gov.
+  "561990": "/divisions/support",
+  "237310": "/divisions/specialty",
+  "562998": "/divisions/sustainables",
+};
 
 /** The capability statement's closing figures. */
 export const headlineFigures = [
@@ -241,3 +181,18 @@ export const headlineFigures = [
   { value: "Nationwide", label: "Deployment capability" },
   { value: "24/7/365", label: "Emergency response & support" },
 ] as const;
+
+/** Special equipment and materials, as described on the RAS SBA profile. */
+export const specialEquipment = {
+  summary:
+    "RAS maintains specialized commercial and industrial equipment supporting facility operations, infrastructure construction, utility maintenance, environmental response, and emergency services.",
+  items: [
+    "Portable power generation",
+    "Pumping and dewatering systems",
+    "Material handling equipment",
+    "Welding and fabrication equipment",
+    "Compressed air systems",
+    "Specialized field tools",
+  ],
+  outcome: "rapid mobilization, self-performance, and reliable execution of complex projects",
+};

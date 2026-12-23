@@ -119,11 +119,52 @@ export type TicketPriority = (typeof TICKET_PRIORITIES)[number]["id"];
 export const TICKET_STATUSES = [
   { id: "open", label: "Open" },
   { id: "in_progress", label: "In progress" },
+  { id: "waiting", label: "Waiting on RAS" },
   { id: "resolved", label: "Resolved" },
 ] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number]["id"];
+export const TICKET_STATUS_IDS = ["open", "in_progress", "waiting", "resolved"] as const;
 
-export type TicketReply = { id: string; at: string; author: string; text: string };
+/** How soon each priority should get a first response (hours). */
+export const TICKET_TARGET_HOURS: Record<TicketPriority, number> = {
+  urgent: 4,
+  high: 24,
+  normal: 72,
+  low: 168,
+};
+
+/** When a ticket's response is due, or null once someone from support has replied. */
+export function ticketDue(ticket: Pick<Ticket, "createdAt" | "priority" | "replies" | "status">) {
+  if (ticket.status === "resolved") return null;
+  if (ticket.replies.some((reply) => reply.side === "support")) return null;
+  return new Date(
+    new Date(ticket.createdAt).getTime() + TICKET_TARGET_HOURS[ticket.priority] * 3_600_000,
+  );
+}
+
+/** "requester" = someone at RAS; "support" = the web team answering. */
+export type TicketSide = "requester" | "support";
+
+export type TicketFile = { url: string; name: string; type: string; size: number };
+
+export type TicketReply = {
+  id: string;
+  at: string;
+  author: string;
+  email?: string;
+  side?: TicketSide;
+  text: string;
+  files?: TicketFile[];
+};
+
+/** A record of each email sent (or attempted) for a ticket. */
+export type TicketEmail = {
+  at: string;
+  to: string;
+  subject: string;
+  ok: boolean;
+  error?: string;
+};
 
 export type Ticket = {
   id: string;
@@ -139,6 +180,8 @@ export type Ticket = {
   name: string;
   email: string;
   replies: TicketReply[];
+  files?: TicketFile[];
+  emails?: TicketEmail[];
 };
 
 export const ticketRef = (number: number) => `RAS-${number}`;
@@ -148,6 +191,13 @@ export const ticketRef = (number: number) => `RAS-${number}`;
 export type SiteSettings = {
   /** Show sample requests, tickets and traffic in the portal (for demos). */
   demo: boolean;
+  /**
+   * Pre-launch: show the "Suggest edits" button in the site header so anyone
+   * can mark edits on the live pages. Turn off before launch.
+   */
+  reviewMode: boolean;
+  /** Where new support tickets and RAS replies are emailed. */
+  supportEmail?: string;
   announcement: {
     enabled: boolean;
     text: string;
@@ -158,7 +208,8 @@ export type SiteSettings = {
 };
 
 export const defaultSettings: SiteSettings = {
-  demo: true,
+  demo: false,
+  reviewMode: true,
   announcement: {
     enabled: false,
     text: "Now accepting bids for 2027 facility maintenance programs.",
@@ -168,10 +219,7 @@ export const defaultSettings: SiteSettings = {
   },
 };
 
-export type StorageMode = "netlify-blobs" | "memory";
-
-/** Default requester for support tickets raised from the portal (editable per ticket). */
-export const PORTAL_OWNER = { name: "Duane E. Cook", email: "info@rightanglesolutionsinc.com" };
+export type StorageMode = "supabase" | "netlify-blobs" | "memory";
 
 /* ----------------------------------------------------------- Analytics -- */
 
@@ -222,7 +270,15 @@ export type DayStats = {
   /** Page views by hour of day (Pacific time). */
   hours: number[];
   /** Latest page views, for the live feed. */
-  recent: { t: string; path: string; device: string; country: string; place?: string }[];
+  recent: {
+    t: string;
+    path: string;
+    device: string;
+    country: string;
+    place?: string;
+    /** Organization behind the visit (IPinfo), when known. */
+    org?: string;
+  }[];
   /** Every phone, email and directions click, newest first (no IP or identity). */
   contacts?: ContactClick[];
 
@@ -237,6 +293,8 @@ export type DayStats = {
   regions?: Record<string, number>;
   /** Page views by city, e.g. "Anaheim, CA". */
   cities?: Record<string, number>;
+  /** Visits by organization (needs IPINFO_TOKEN; consumer ISPs are left out). */
+  orgs?: Record<string, number>;
   /** Visits by utm_campaign. */
   campaigns?: Record<string, number>;
   /** Per page: views measured, total seconds and total max-scroll %. */

@@ -5,9 +5,9 @@ import { webPage, itemList } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { divisions } from "@/data/site";
 
-const title = "Construction, Technical & Workforce Solutions | RAS";
+const title = "Right Angle Solutions | Facility Services & Construction";
 const description =
-  "Right Angle Solutions delivers integrated construction, technical services, and workforce solutions nationwide. Built for what’s next. 24/7: (855) 218-0440.";
+  "Facility support services, general construction, O&M, water systems and 24/7 emergency response for commercial, industrial and federal sites. (855) 218-0440.";
 
 export const Route = createFileRoute("/")({
   head: () =>

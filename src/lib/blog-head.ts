@@ -1,7 +1,11 @@
-/** The serif used for article text, loaded on /blog pages only. */
+/** The serif used for article text (self-hosted), loaded on /blog pages only. */
 export const SERIF_FONT_LINKS = [
   {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap",
+    rel: "preload",
+    href: "/fonts/source-serif-4-normal-400-600.woff2",
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous" as const,
   },
+  { rel: "stylesheet", href: "/fonts/serif.css" },
 ];

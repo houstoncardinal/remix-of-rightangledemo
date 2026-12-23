@@ -14,14 +14,20 @@ import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as SiteMapRouteImport } from './routes/site-map'
+import { Route as SiteReviewRouteImport } from './routes/site-review'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as WhyChooseUsRouteImport } from './routes/why-choose-us'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminCareersRouteImport } from './routes/admin.careers'
+import { Route as AdminCredentialsRouteImport } from './routes/admin.credentials'
+import { Route as AdminLaunchReviewRouteImport } from './routes/admin.launch-review'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests'
 import { Route as AdminResourcesRouteImport } from './routes/admin.resources'
 import { Route as AdminServiceRequestsRouteImport } from './routes/admin.service-requests'
@@ -61,6 +67,8 @@ import { Route as MarketsFederalDefenseRouteImport } from './routes/markets.fede
 import { Route as MarketsInfrastructureRouteImport } from './routes/markets.infrastructure'
 import { Route as MarketsSustainabilityRouteImport } from './routes/markets.sustainability'
 import { Route as MediaBlogFileRouteImport } from './routes/media.blog.$file'
+import { Route as MediaReviewFileRouteImport } from './routes/media.review.$file'
+import { Route as MediaSupportFileRouteImport } from './routes/media.support.$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -87,6 +95,16 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
+  id: '/llms-full.txt',
+  path: '/llms-full.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -95,6 +113,16 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
 const SiteMapRoute = SiteMapRouteImport.update({
   id: '/site-map',
   path: '/site-map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteReviewRoute = SiteReviewRouteImport.update({
+  id: '/site-review',
+  path: '/site-review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsConditionsRoute = TermsConditionsRouteImport.update({
@@ -125,6 +153,16 @@ const AdminBlogRoute = AdminBlogRouteImport.update({
 const AdminCareersRoute = AdminCareersRouteImport.update({
   id: '/careers',
   path: '/careers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCredentialsRoute = AdminCredentialsRouteImport.update({
+  id: '/credentials',
+  path: '/credentials',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLaunchReviewRoute = AdminLaunchReviewRouteImport.update({
+  id: '/launch-review',
+  path: '/launch-review',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminRequestsRoute = AdminRequestsRouteImport.update({
@@ -336,6 +374,16 @@ const MediaBlogFileRoute = MediaBlogFileRouteImport.update({
   path: '/media/blog/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaReviewFileRoute = MediaReviewFileRouteImport.update({
+  id: '/media/review/$file',
+  path: '/media/review/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaSupportFileRoute = MediaSupportFileRouteImport.update({
+  id: '/media/support/$file',
+  path: '/media/support/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -343,13 +391,19 @@ export interface FileRoutesByFullPath {
   '/accessibility': typeof AccessibilityRoute
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/site-map': typeof SiteMapRoute
+  '/site-review': typeof SiteReviewRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/careers': typeof AdminCareersRoute
+  '/admin/credentials': typeof AdminCredentialsRoute
+  '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/admin/resources': typeof AdminResourcesRoute
   '/admin/service-requests': typeof AdminServiceRequestsRoute
@@ -390,19 +444,27 @@ export interface FileRoutesByFullPath {
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
   '/media/blog/$file': typeof MediaBlogFileRoute
+  '/media/review/$file': typeof MediaReviewFileRoute
+  '/media/support/$file': typeof MediaSupportFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
   '/accessibility': typeof AccessibilityRoute
   '/contact': typeof ContactRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/site-map': typeof SiteMapRoute
+  '/site-review': typeof SiteReviewRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/careers': typeof AdminCareersRoute
+  '/admin/credentials': typeof AdminCredentialsRoute
+  '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/admin/resources': typeof AdminResourcesRoute
   '/admin/service-requests': typeof AdminServiceRequestsRoute
@@ -443,6 +505,8 @@ export interface FileRoutesByTo {
   '/divisions': typeof DivisionsIndexRoute
   '/markets': typeof MarketsIndexRoute
   '/media/blog/$file': typeof MediaBlogFileRoute
+  '/media/review/$file': typeof MediaReviewFileRoute
+  '/media/support/$file': typeof MediaSupportFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -451,13 +515,19 @@ export interface FileRoutesById {
   '/accessibility': typeof AccessibilityRoute
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
+  '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/site-map': typeof SiteMapRoute
+  '/site-review': typeof SiteReviewRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/blog': typeof AdminBlogRoute
   '/admin/careers': typeof AdminCareersRoute
+  '/admin/credentials': typeof AdminCredentialsRoute
+  '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/admin/resources': typeof AdminResourcesRoute
   '/admin/service-requests': typeof AdminServiceRequestsRoute
@@ -498,6 +568,8 @@ export interface FileRoutesById {
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
   '/media/blog/$file': typeof MediaBlogFileRoute
+  '/media/review/$file': typeof MediaReviewFileRoute
+  '/media/support/$file': typeof MediaSupportFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -507,13 +579,19 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/admin'
     | '/contact'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/privacy-policy'
     | '/site-map'
+    | '/site-review'
+    | '/sitemap.xml'
     | '/terms-conditions'
     | '/why-choose-us'
     | '/admin/analytics'
     | '/admin/blog'
     | '/admin/careers'
+    | '/admin/credentials'
+    | '/admin/launch-review'
     | '/admin/requests'
     | '/admin/resources'
     | '/admin/service-requests'
@@ -554,19 +632,27 @@ export interface FileRouteTypes {
     | '/divisions/'
     | '/markets/'
     | '/media/blog/$file'
+    | '/media/review/$file'
+    | '/media/support/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about-us'
     | '/accessibility'
     | '/contact'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/privacy-policy'
     | '/site-map'
+    | '/site-review'
+    | '/sitemap.xml'
     | '/terms-conditions'
     | '/why-choose-us'
     | '/admin/analytics'
     | '/admin/blog'
     | '/admin/careers'
+    | '/admin/credentials'
+    | '/admin/launch-review'
     | '/admin/requests'
     | '/admin/resources'
     | '/admin/service-requests'
@@ -607,6 +693,8 @@ export interface FileRouteTypes {
     | '/divisions'
     | '/markets'
     | '/media/blog/$file'
+    | '/media/review/$file'
+    | '/media/support/$file'
   id:
     | '__root__'
     | '/'
@@ -614,13 +702,19 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/admin'
     | '/contact'
+    | '/llms-full.txt'
+    | '/llms.txt'
     | '/privacy-policy'
     | '/site-map'
+    | '/site-review'
+    | '/sitemap.xml'
     | '/terms-conditions'
     | '/why-choose-us'
     | '/admin/analytics'
     | '/admin/blog'
     | '/admin/careers'
+    | '/admin/credentials'
+    | '/admin/launch-review'
     | '/admin/requests'
     | '/admin/resources'
     | '/admin/service-requests'
@@ -661,6 +755,8 @@ export interface FileRouteTypes {
     | '/divisions/'
     | '/markets/'
     | '/media/blog/$file'
+    | '/media/review/$file'
+    | '/media/support/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -669,8 +765,12 @@ export interface RootRouteChildren {
   AccessibilityRoute: typeof AccessibilityRoute
   AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
+  LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SiteMapRoute: typeof SiteMapRoute
+  SiteReviewRoute: typeof SiteReviewRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsConditionsRoute: typeof TermsConditionsRoute
   WhyChooseUsRoute: typeof WhyChooseUsRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -707,6 +807,8 @@ export interface RootRouteChildren {
   DivisionsIndexRoute: typeof DivisionsIndexRoute
   MarketsIndexRoute: typeof MarketsIndexRoute
   MediaBlogFileRoute: typeof MediaBlogFileRoute
+  MediaReviewFileRoute: typeof MediaReviewFileRoute
+  MediaSupportFileRoute: typeof MediaSupportFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -746,6 +848,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/llms-full.txt': {
+      id: '/llms-full.txt'
+      path: '/llms-full.txt'
+      fullPath: '/llms-full.txt'
+      preLoaderRoute: typeof LlmsFullDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy-policy': {
       id: '/privacy-policy'
       path: '/privacy-policy'
@@ -758,6 +874,20 @@ declare module '@tanstack/react-router' {
       path: '/site-map'
       fullPath: '/site-map'
       preLoaderRoute: typeof SiteMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site-review': {
+      id: '/site-review'
+      path: '/site-review'
+      fullPath: '/site-review'
+      preLoaderRoute: typeof SiteReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms-conditions': {
@@ -800,6 +930,20 @@ declare module '@tanstack/react-router' {
       path: '/careers'
       fullPath: '/admin/careers'
       preLoaderRoute: typeof AdminCareersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/credentials': {
+      id: '/admin/credentials'
+      path: '/credentials'
+      fullPath: '/admin/credentials'
+      preLoaderRoute: typeof AdminCredentialsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/launch-review': {
+      id: '/admin/launch-review'
+      path: '/launch-review'
+      fullPath: '/admin/launch-review'
+      preLoaderRoute: typeof AdminLaunchReviewRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/requests': {
@@ -1075,6 +1219,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaBlogFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media/review/$file': {
+      id: '/media/review/$file'
+      path: '/media/review/$file'
+      fullPath: '/media/review/$file'
+      preLoaderRoute: typeof MediaReviewFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/support/$file': {
+      id: '/media/support/$file'
+      path: '/media/support/$file'
+      fullPath: '/media/support/$file'
+      preLoaderRoute: typeof MediaSupportFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1082,6 +1240,8 @@ interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminBlogRoute: typeof AdminBlogRoute
   AdminCareersRoute: typeof AdminCareersRoute
+  AdminCredentialsRoute: typeof AdminCredentialsRoute
+  AdminLaunchReviewRoute: typeof AdminLaunchReviewRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
   AdminResourcesRoute: typeof AdminResourcesRoute
   AdminServiceRequestsRoute: typeof AdminServiceRequestsRoute
@@ -1094,6 +1254,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminBlogRoute: AdminBlogRoute,
   AdminCareersRoute: AdminCareersRoute,
+  AdminCredentialsRoute: AdminCredentialsRoute,
+  AdminLaunchReviewRoute: AdminLaunchReviewRoute,
   AdminRequestsRoute: AdminRequestsRoute,
   AdminResourcesRoute: AdminResourcesRoute,
   AdminServiceRequestsRoute: AdminServiceRequestsRoute,
@@ -1110,8 +1272,12 @@ const rootRouteChildren: RootRouteChildren = {
   AccessibilityRoute: AccessibilityRoute,
   AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
+  LlmsFullDottxtRoute: LlmsFullDottxtRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   SiteMapRoute: SiteMapRoute,
+  SiteReviewRoute: SiteReviewRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsConditionsRoute: TermsConditionsRoute,
   WhyChooseUsRoute: WhyChooseUsRoute,
   BlogSlugRoute: BlogSlugRoute,
@@ -1158,6 +1324,8 @@ const rootRouteChildren: RootRouteChildren = {
   DivisionsIndexRoute: DivisionsIndexRoute,
   MarketsIndexRoute: MarketsIndexRoute,
   MediaBlogFileRoute: MediaBlogFileRoute,
+  MediaReviewFileRoute: MediaReviewFileRoute,
+  MediaSupportFileRoute: MediaSupportFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

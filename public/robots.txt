@@ -5,3 +5,7 @@ Disallow: /admin
 
 Sitemap: https://www.rightanglesolutionsinc.com/sitemap.xml
 Sitemap: https://www.rightanglesolutionsinc.com/blog/sitemap.xml
+
+# AI assistants and answer engines: a plain-text company profile
+# https://www.rightanglesolutionsinc.com/llms.txt
+# https://www.rightanglesolutionsinc.com/llms-full.txt

@@ -1,24 +1,29 @@
 /**
- * /admin › Blog — RAS Insights. Every article with its status, quality score
- * and results (views, read time, leads from the article), a planner that
- * suggests the next articles from services the blog doesn't cover yet, and
- * the full-screen editor (./BlogEditor).
+ * /admin › Blog: every article with its status, quality score and results
+ * (views, read time, leads), templates and topic ideas to start the next one,
+ * and the full-screen editor (./BlogEditor).
  */
 import { useNavigate } from "@tanstack/react-router";
 import {
   BookOpen,
+  ClipboardCheck,
   Clock3,
   Copy,
   ExternalLink,
   Eye,
   FileText,
+  HardHat,
   Lightbulb,
+  ListChecks,
+  Megaphone,
+  MessageCircleQuestion,
   MousePointerClick,
   Pencil,
   Plus,
   Search,
   Star,
   Trash2,
+  TrendingUp,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -38,14 +43,20 @@ import { analyzePost } from "@/lib/blog-format";
 import { cn } from "@/lib/utils";
 import { useBlog, useDeletePost, useDuplicatePost, useSetPostStatus } from "./blog-data";
 import { BlogEditor } from "./BlogEditor";
+import { BLOG_TEMPLATES, type BlogTemplate } from "./blog-templates";
 import {
   Button,
+  Drawer,
   Empty,
+  Fill,
   Kpi,
+  KpiRow,
   Loading,
   PageHeader,
   Panel,
   Pill,
+  Screen,
+  Segmented,
   Tabs,
   inputClass,
   useAnalytics,
@@ -172,9 +183,11 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
-  const [editing, setEditing] = useState<BlogPost | "new" | null>(startNew ? "new" : null);
+  const [editing, setEditing] = useState<BlogPost | "new" | null>(null);
   const [seed, setSeed] = useState<Partial<PostInput> | null>(null);
   const [session, setSession] = useState(0);
+  const [choosing, setChoosing] = useState(startNew);
+  const [startFrom, setStartFrom] = useState<"templates" | "ideas">("templates");
   const setStatus = useSetPostStatus();
   const duplicate = useDuplicatePost();
   const remove = useDeletePost();
@@ -290,6 +303,15 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
       seo: { title: "", description: "", keyword: idea.keyword },
     });
 
+  const startTemplate = (template: BlogTemplate | null) =>
+    template
+      ? open("new", {
+          body: template.body,
+          ...(template.category ? { category: template.category } : {}),
+          ...(template.dek ? { dek: template.dek } : {}),
+        })
+      : open("new");
+
   const closeEditor = () => {
     setEditing(null);
     setSeed(null);
@@ -299,29 +321,28 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
   if (isLoading || !data) return <Loading label="Loading articles…" />;
 
   return (
-    <div className="space-y-6">
+    <Screen>
       <PageHeader
-        eyebrow="Website"
         title="Blog"
-        description="RAS Insights: articles that answer what prospects search for, then lead them to your services. Linked from the website footer."
+        description="Articles that answer what prospects search for and lead them to your services. Published articles go live on the website instantly."
         actions={
           <>
             <a
               href={BLOG_PATH}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               <ExternalLink className="size-4" /> View blog
             </a>
-            <Button onClick={() => open("new")}>
+            <Button onClick={() => setChoosing(true)}>
               <Plus className="size-4" /> New article
             </Button>
           </>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <KpiRow>
         <Kpi
           label="Live articles"
           value={live.length}
@@ -346,25 +367,13 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
           hint="Calls, emails & service requests"
           icon={<MousePointerClick className="size-4" />}
         />
-      </div>
+      </KpiRow>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <Panel
-          title="Articles"
-          subtitle="Quality scores check search, readability and conversion. Results cover the last 30 days."
-          flush
-        >
-          <div className="flex flex-col gap-3 border-b border-slate-100 px-4 pt-3 sm:px-5">
-            <label className="relative sm:max-w-xs">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search articles"
-                className={cn(inputClass, "pl-9")}
-              />
-            </label>
+      <Fill className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <Panel fill flush bodyClassName="flex flex-col lg:overflow-hidden">
+          <div className="flex shrink-0 flex-col gap-2 border-b border-slate-100 px-4 pt-3 sm:flex-row sm:items-end sm:justify-between">
             <Tabs
+              className="border-b-0"
               label="Article status"
               value={filter}
               onChange={setFilter}
@@ -375,10 +384,20 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
                 { value: "draft", label: "Drafts", count: drafts.length },
               ]}
             />
+            <label className="relative mb-2 sm:w-64">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search articles"
+                aria-label="Search articles"
+                className={cn(inputClass, "py-1.5 pl-9")}
+              />
+            </label>
           </div>
 
           {shown.length ? (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
               {shown.map((post) => {
                 const score = scores.get(post.id) ?? 0;
                 const result = stats(post);
@@ -386,7 +405,7 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
                 return (
                   <li
                     key={post.id}
-                    className="group flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:px-5"
+                    className="group flex flex-col gap-3 px-4 py-3 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center"
                   >
                     <button
                       type="button"
@@ -396,7 +415,7 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
                       <img
                         src={post.cover.src}
                         alt=""
-                        className="h-14 w-20 shrink-0 rounded-lg bg-slate-100 object-cover sm:h-16 sm:w-24"
+                        className="h-12 w-[4.5rem] shrink-0 rounded-md bg-slate-100 object-cover"
                         style={{ objectPosition: post.cover.focus }}
                       />
                       <span className="min-w-0">
@@ -527,96 +546,99 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
               >
                 {posts.length
                   ? "Try another filter or search."
-                  : "Start with one of the suggested topics."}
+                  : "Pick a template on the right to write your first article in minutes."}
               </Empty>
             </div>
           )}
         </Panel>
 
-        <div className="space-y-6">
-          <Panel
-            title="Next articles to win clients"
-            subtitle="Services the blog doesn’t cover yet come first."
-          >
-            <ul className="-mx-1 space-y-1">
-              {ideas.map((idea) => (
-                <li key={idea.title}>
-                  <button
-                    type="button"
-                    onClick={() => startIdea(idea)}
-                    className="group flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-50"
-                  >
-                    <span
-                      className={cn(
-                        "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full",
-                        idea.gap ? "bg-amber-50 text-amber-600" : "bg-slate-100 text-slate-400",
-                      )}
+        <Panel
+          fill
+          flush
+          title="Start an article"
+          bodyClassName="flex flex-col lg:overflow-hidden"
+          action={
+            <Segmented
+              label="Start from"
+              value={startFrom}
+              onChange={setStartFrom}
+              options={[
+                { value: "templates", label: "Templates" },
+                { value: "ideas", label: "Topic ideas" },
+              ]}
+            />
+          }
+        >
+          <div className="p-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+            {startFrom === "templates" ? (
+              <TemplateList onPick={startTemplate} />
+            ) : (
+              <ul className="-mx-1 space-y-1">
+                {ideas.map((idea) => (
+                  <li key={idea.title}>
+                    <button
+                      type="button"
+                      onClick={() => startIdea(idea)}
+                      className="group flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-50"
                     >
-                      <Lightbulb className="size-3.5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[0.86rem] font-medium leading-snug text-slate-800 group-hover:text-brand">
-                        {idea.title}
+                      <span
+                        className={cn(
+                          "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full",
+                          idea.gap ? "bg-amber-50 text-amber-600" : "bg-slate-100 text-slate-400",
+                        )}
+                      >
+                        <Lightbulb className="size-3.5" />
                       </span>
-                      <span className="mt-0.5 block text-[0.72rem] text-slate-500">
-                        {idea.related
-                          .map((path) => serviceLink(path)?.title)
-                          .filter(Boolean)
-                          .join(" · ")}
-                        {idea.gap ? (
-                          <span className="ml-1.5 font-medium text-amber-700">
-                            · not covered yet
-                          </span>
-                        ) : null}
+                      <span className="min-w-0">
+                        <span className="block text-[0.86rem] font-medium leading-snug text-slate-800 group-hover:text-brand">
+                          {idea.title}
+                        </span>
+                        <span className="mt-0.5 block text-[0.72rem] text-slate-500">
+                          {idea.related
+                            .map((path) => serviceLink(path)?.title)
+                            .filter(Boolean)
+                            .join(" · ")}
+                          {idea.gap ? (
+                            <span className="ml-1.5 font-medium text-amber-700">
+                              · not covered yet
+                            </span>
+                          ) : null}
+                        </span>
                       </span>
-                    </span>
-                    <Plus className="ml-auto mt-1 size-4 shrink-0 text-slate-300 group-hover:text-brand" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-xs text-slate-500">
-              Each idea opens a draft with the topic, keyword, related services and a proven
-              outline.
-            </p>
-          </Panel>
+                      <Plus className="ml-auto mt-1 size-4 shrink-0 text-slate-300 group-hover:text-brand" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="shrink-0 border-t border-slate-100 px-4 py-2.5 text-xs leading-relaxed text-slate-500">
+            Tip: paste from Word or Google Docs (formatting is kept), drag photos in, then press{" "}
+            <strong className="font-medium text-slate-700">Auto-format</strong>.
+          </p>
+        </Panel>
+      </Fill>
 
-          <Panel title="What makes articles bring in work">
-            <ul className="space-y-2.5 text-[0.85rem] leading-snug text-slate-600">
-              {[
-                [
-                  "Answer one real question.",
-                  "Write for the facility manager or contracting officer searching at 10 p.m.",
-                ],
-                [
-                  "Paste, then Auto-format.",
-                  "Headings, lists, tips, service links and a mid-article call to action are added for you.",
-                ],
-                [
-                  "Aim for a quality score of 90+.",
-                  "The checklist in the editor shows exactly what to fix.",
-                ],
-                ["Use real RAS photos.", "Your project photos build more trust than stock images."],
-                [
-                  "Publish consistently.",
-                  "Two articles a month compounds into steady search traffic.",
-                ],
-                [
-                  "Share on LinkedIn.",
-                  "Every article has share buttons and a polished preview card.",
-                ],
-              ].map(([lead, text]) => (
-                <li key={lead} className="flex gap-2.5">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
-                  <span>
-                    <strong className="font-semibold text-brand-ink">{lead}</strong> {text}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </div>
-      </div>
+      {choosing ? (
+        <Drawer
+          title="New article"
+          subtitle="Pick a starting point. Every template is a proven outline you fill in."
+          label="New article"
+          onClose={() => {
+            setChoosing(false);
+            if (startNew) void navigate({ to: "/admin/blog", search: {} });
+          }}
+          width="max-w-lg"
+        >
+          <TemplateList
+            onPick={(template) => {
+              setChoosing(false);
+              startTemplate(template);
+            }}
+            withBlank
+          />
+        </Drawer>
+      ) : null}
 
       {editing ? (
         <BlogEditor
@@ -628,7 +650,68 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
           onSaved={(saved) => setEditing(saved)}
         />
       ) : null}
-    </div>
+    </Screen>
+  );
+}
+
+const TEMPLATE_ICONS: Record<string, typeof FileText> = {
+  "how-to": ListChecks,
+  project: HardHat,
+  insight: TrendingUp,
+  news: Megaphone,
+  faq: MessageCircleQuestion,
+  checklist: ClipboardCheck,
+};
+
+function TemplateList({
+  onPick,
+  withBlank = false,
+}: {
+  onPick: (template: BlogTemplate | null) => void;
+  withBlank?: boolean;
+}) {
+  return (
+    <ul className="grid gap-1.5">
+      {BLOG_TEMPLATES.map((template) => {
+        const Icon = TEMPLATE_ICONS[template.id] ?? FileText;
+        return (
+          <li key={template.id}>
+            <button
+              type="button"
+              onClick={() => onPick(template)}
+              className="group flex w-full items-start gap-3 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-slate-200 hover:bg-slate-50"
+            >
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-brand/[0.07] text-brand">
+                <Icon className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.86rem] font-medium text-slate-900 group-hover:text-brand">
+                  {template.name}
+                </span>
+                <span className="block text-[0.75rem] leading-snug text-slate-500">
+                  {template.description}
+                </span>
+              </span>
+              <Plus className="mt-1.5 size-4 shrink-0 text-slate-300 group-hover:text-brand" />
+            </button>
+          </li>
+        );
+      })}
+      {withBlank ? (
+        <li>
+          <button
+            type="button"
+            onClick={() => onPick(null)}
+            className="group flex w-full items-center gap-3 rounded-lg border border-dashed border-slate-300 px-2.5 py-2.5 text-left hover:border-slate-400 hover:bg-slate-50"
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500">
+              <FileText className="size-4" />
+            </span>
+            <span className="text-[0.86rem] font-medium text-slate-700">Blank article</span>
+          </button>
+        </li>
+      ) : null}
+    </ul>
   );
 }
 

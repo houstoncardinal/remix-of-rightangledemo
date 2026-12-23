@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ContactPage } from "@/components/site/ContactPage";
-import { webPage, regionalOffices } from "@/lib/schema";
+import { contactFaqs } from "@/data/faqs";
+import { faqPage, webPage, regionalOffices } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
 const title = "Contact RAS | 24/7 Emergency Service (855) 218-0440";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/contact")({
           trail: [{ name: "Contact", path: "/contact" }],
         }),
         ...regionalOffices(),
+        faqPage("/contact", contactFaqs),
       ],
     }),
   component: ContactPage,

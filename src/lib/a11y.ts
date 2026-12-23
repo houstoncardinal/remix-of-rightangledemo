@@ -169,8 +169,7 @@ export function applyA11y(settings: A11ySettings) {
     const link = document.createElement("link");
     link.id = "a11y-font";
     link.rel = "stylesheet";
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap";
+    link.href = "/fonts/a11y.css";
     document.head.append(link);
   }
 }
@@ -187,4 +186,4 @@ export const A11Y_BOOT_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.g
   TEXT_SIZES,
 )}[s.textSize|0];if(z&&z!==100){r.style.fontSize=z+"%";r.setAttribute("data-a11y-size",z)}var m=${JSON.stringify(
   ATTRS,
-)};for(var k in m)if(s[k])r.setAttribute(m[k],"");if(s.readableFont){var l=document.createElement("link");l.id="a11y-font";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap";document.head.appendChild(l)}}catch(e){}})();`;
+)};for(var k in m)if(s[k])r.setAttribute(m[k],"");if(s.readableFont){var l=document.createElement("link");l.id="a11y-font";l.rel="stylesheet";l.href="/fonts/a11y.css";document.head.appendChild(l)}}catch(e){}})();`;

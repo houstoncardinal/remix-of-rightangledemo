@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   useRouterState,
@@ -15,32 +14,17 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { NotFoundPage } from "@/components/site/NotFoundPage";
+import { REVIEW_PATH } from "@/data/site-review";
 import { trackEvent, useSiteAnalytics } from "@/lib/analytics";
 import { A11Y_BOOT_SCRIPT } from "@/lib/a11y";
 import { siteGraph } from "@/lib/schema";
 
+import { IconSprite } from "@/components/site/icons";
+import { CredentialsProvider, credentialsQuery } from "@/components/site/credentials/context";
+import { setCredentialSnapshot } from "@/lib/credentials/snapshot";
 function NotFoundComponent() {
-  // Missing pages show up in /admin › Analytics so broken links can be fixed.
-  useEffect(() => trackEvent("not_found", window.location.pathname), []);
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <NotFoundPage />;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -82,7 +66,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  // Live credentials (Supabase), read on every server render so /admin edits
+  // appear on the next page load. Never throws: an outage returns the last
+  // good copy or an empty, "unavailable" set.
+  loader: async ({ context }) => {
+    const credentials = await context.queryClient.ensureQueryData(credentialsQuery);
+    setCredentialSnapshot(credentials);
+    return { credentials };
+  },
+  // The provider refreshes credentials itself; don't refetch on every navigation.
+  shouldReload: false,
+  head: ({ loaderData }) => ({
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
@@ -105,11 +99,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      // The two faces every page paints first: body text and headlines.
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap",
+        rel: "preload",
+        href: "/fonts/barlow-normal-400.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/barlow-condensed-normal-700.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       {
         rel: "stylesheet",
@@ -125,7 +128,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { children: A11Y_BOOT_SCRIPT },
       {
         type: "application/ld+json",
-        children: JSON.stringify({ "@context": "https://schema.org", "@graph": siteGraph() }),
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": siteGraph(loaderData?.credentials.items ?? []),
+        }),
       },
     ],
   }),
@@ -143,6 +149,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <IconSprite />
         {children}
         <Scripts />
       </body>
@@ -152,33 +159,39 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { credentials } = Route.useLoaderData();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useSiteAnalytics();
 
-  // The /admin dashboard has its own shell — no public header, footer or skip link.
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+  // The /admin dashboard and the client website review have their own shell —
+  // no public header, footer or skip link.
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname === REVIEW_PATH) {
     return (
       <QueryClientProvider client={queryClient}>
-        {/* Required: nested routes render here. */}
-        <Outlet />
+        <CredentialsProvider initial={credentials}>
+          {/* Required: nested routes render here. */}
+          <Outlet />
+        </CredentialsProvider>
       </QueryClientProvider>
     );
   }
 
   return (
     <QueryClientProvider client={queryClient}>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-3 focus:font-display focus:font-semibold focus:uppercase focus:text-primary-foreground"
-      >
-        Skip to content
-      </a>
-      <Header />
-      <main id="main">
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-      </main>
-      <Footer />
+      <CredentialsProvider initial={credentials}>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-3 focus:font-display focus:font-semibold focus:uppercase focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </main>
+        <Footer />
+      </CredentialsProvider>
     </QueryClientProvider>
   );
 }

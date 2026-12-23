@@ -4,6 +4,79 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Brand typefaces, self-hosted from /fonts (latin subset, SIL Open Font
+   License): no third-party request, no render-blocking font stylesheet. */
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/barlow-normal-400.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/barlow-normal-500.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/barlow-normal-600.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-normal-700.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-normal-500.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-normal-600.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-normal-700.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -565,11 +638,34 @@ summary::-webkit-details-marker {
   transition: opacity 400ms ease;
 }
 .panel-stack-item[data-open] .panel-stack-shade {
+  /* Ends in the band colour itself, so photo and summary meet with no seam. */
   background: linear-gradient(
     180deg,
     color-mix(in oklab, var(--navy-deep) 25%, transparent) 0%,
     transparent 35%,
-    color-mix(in oklab, var(--navy-deep) 92%, transparent) 100%
+    color-mix(in oklab, var(--navy-deep) 80%, transparent) 78%,
+    var(--navy-deep) 100%
+  );
+}
+/* Light bands (on dark sections): white card, dark titles, photo kept. */
+.panel-stack[data-tone="light"] .panel-stack-item {
+  background: #fff;
+}
+.panel-stack[data-tone="light"] .panel-stack-shade {
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.95) 0%,
+    rgb(255 255 255 / 0.88) 55%,
+    rgb(255 255 255 / 0.66) 100%
+  );
+}
+.panel-stack[data-tone="light"] .panel-stack-item[data-open] .panel-stack-shade {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 42%,
+    rgb(255 255 255 / 0.8) 78%,
+    #fff 100%
   );
 }
 .panel-stack-body {
@@ -1013,5 +1109,32 @@ body {
   }
   :where(p, li, dd, figcaption, label) {
     text-wrap: pretty;
+  }
+}
+
+/* Sprite icons (src/components/site/icons.tsx): lucide's stroke style, set
+   here so <use> inherits it and utilities like fill-current still win. */
+@layer components {
+  .ico {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* Repeated on every page (header nav, footer links) or 100+ times on one page
+   (capability catalog), so they're named once here instead of spelled out in
+   every element's class list: lighter HTML. Utilities still override them. */
+@layer components {
+  .nav-link {
+    @apply relative py-2 font-display text-[0.9rem] font-semibold tracking-[0.06em] text-foreground uppercase transition-colors hover:text-brand after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand after:transition-transform after:duration-300 hover:after:scale-x-100;
+  }
+  .footer-link {
+    @apply inline-flex min-h-8 items-center gap-1.5 text-[0.92rem] text-muted-foreground transition-colors hover:text-brand;
+  }
+  .service-chip {
+    @apply inline-flex items-center gap-2 rounded-sm border border-border bg-tint px-3 py-1.5 text-[0.9rem] leading-snug text-foreground;
   }
 }

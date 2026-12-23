@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Accessibility, ArrowRight, FileText, Mail, Phone } from "lucide-react";
+import { Accessibility, FileText } from "lucide-react";
+import { ArrowRight, Mail, Phone } from "@/components/site/icons";
 
 import {
   accessibilityStatement,
@@ -8,7 +9,7 @@ import {
   type LegalBlock,
 } from "@/data/content";
 import { CONTACT_EMAIL, INFO_EMAIL, OFFICE_PHONE, OFFICE_TEL } from "@/data/site";
-import { openAccessibilityPanel } from "./AccessibilityPanel";
+import { openAccessibilityPanel } from "./AccessibilityButton";
 import { LandingHero, PartnerBand } from "./Landing";
 import { Email } from "./Shared";
 
@@ -53,7 +54,6 @@ export function LegalPage({ type }: { type: "privacy" | "terms" | "accessibility
           ) : undefined
         }
         image="/images/field/crew-huddle.jpg"
-        imageAlt=""
       />
 
       <section className="bg-background">

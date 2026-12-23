@@ -1,10 +1,12 @@
 /**
- * The RAS Command Center frame: navy sidebar (desktop), top bar with search
- * (⌘K), a bottom tab bar on phones, and the notices that apply everywhere
- * (sample data, temporary storage).
+ * The RAS Command Center frame: a light sidebar that always shows every
+ * section (desktop), a top bar with search (⌘K) and Create, a bottom tab bar
+ * on phones, and the notices that apply everywhere (sample data, temporary
+ * storage). On desktop the frame fills the window and each screen fits it.
  */
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  BadgeCheck,
   BarChart3,
   BriefcaseBusiness,
   ClipboardCheck,
@@ -22,6 +24,7 @@ import {
   Newspaper,
   PenLine,
   Plus,
+  Rocket,
   Search,
   Sparkles,
   TriangleAlert,
@@ -32,6 +35,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { searchItems } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { useAdminData, useAnalytics, useCareers, useSetDemoMode } from "./kit";
+import { useLaunchReview } from "./LaunchReviewScreen";
+import { credentialAlerts, useAdminCredentials } from "./credentials-data";
 
 export type AdminPath =
   | "/admin"
@@ -41,8 +46,10 @@ export type AdminPath =
   | "/admin/careers"
   | "/admin/blog"
   | "/admin/website"
+  | "/admin/credentials"
   | "/admin/support"
-  | "/admin/resources";
+  | "/admin/resources"
+  | "/admin/launch-review";
 
 type NavItem = {
   to: AdminPath;
@@ -66,6 +73,17 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
         label: "Analytics",
         icon: BarChart3,
         hint: "Visitors, pages and behavior",
+      },
+    ],
+  },
+  {
+    heading: "Launch",
+    items: [
+      {
+        to: "/admin/launch-review",
+        label: "Launch readiness",
+        icon: Rocket,
+        hint: "Client approvals and feedback before launch",
       },
     ],
   },
@@ -102,6 +120,12 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
         hint: "Announcement banner, pages, search snippets",
       },
       {
+        to: "/admin/credentials",
+        label: "Credentials",
+        icon: BadgeCheck,
+        hint: "Licenses, registrations, training and NAICS codes",
+      },
+      {
         to: "/admin/blog",
         label: "Blog",
         icon: Newspaper,
@@ -130,12 +154,7 @@ const TITLES = Object.fromEntries(ALL_ITEMS.map((item) => [item.to, item.label])
 >;
 
 /** Phones: the four places people go most, plus the full menu. */
-const TAB_BAR: AdminPath[] = [
-  "/admin",
-  "/admin/requests",
-  "/admin/service-requests",
-  "/admin/careers",
-];
+const TAB_BAR: AdminPath[] = ["/admin", "/admin/requests", "/admin/careers", "/admin/blog"];
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname =
@@ -143,6 +162,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { data } = useAdminData();
   const careers = useCareers();
   const today = useAnalytics(1);
+  const launch = useLaunchReview();
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -159,6 +179,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const credentials = useAdminCredentials();
+  const credentialAlert = (() => {
+    const alerts = credentialAlerts(credentials.data?.items ?? []);
+    return alerts.expired.length + alerts.expiring.length;
+  })();
   const unread = data?.submissions.filter((item) => !item.read && !item.spam).length ?? 0;
   const openTickets = data?.tickets.filter((ticket) => ticket.status !== "resolved").length ?? 0;
   const newApplicants =
@@ -175,17 +200,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
     "/admin/requests": unread,
     "/admin/support": openTickets,
     "/admin/careers": newApplicants,
+    "/admin/credentials": credentialAlert,
     "/admin/service-requests": requestsToday,
+    "/admin/launch-review":
+      launch.data?.feedback.filter((item) => item.status === "open").length ?? 0,
   };
 
   const nav = (
-    <nav aria-label="Command center" className="space-y-6">
+    <nav aria-label="Command center" className="space-y-3">
       {SECTIONS.map((section) => (
         <div key={section.heading}>
-          <p className="px-3 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-white/40">
+          <p className="px-2.5 pb-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-slate-400">
             {section.heading}
           </p>
-          <ul className="mt-2 space-y-0.5">
+          <ul className="space-y-px">
             {section.items.map((item) => {
               const active = item.to === current;
               const count = counts[item.to] ?? 0;
@@ -194,34 +222,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <Link
                     to={item.to}
                     aria-current={active ? "page" : undefined}
+                    title={item.hint}
                     className={cn(
-                      "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9rem] font-medium transition-colors",
+                      "group flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[0.84rem] font-medium transition-colors",
                       active
-                        ? "bg-white/[0.09] text-white"
-                        : "text-white/65 hover:bg-white/[0.05] hover:text-white",
+                        ? "bg-brand/[0.08] text-brand-ink"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
                     )}
                   >
-                    {active ? (
-                      <span
-                        className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-mist"
-                        aria-hidden="true"
-                      />
-                    ) : null}
                     <item.icon
                       className={cn(
-                        "size-[1.1rem] shrink-0",
-                        active ? "text-mist" : "text-white/45 group-hover:text-white/75",
+                        "size-4 shrink-0",
+                        active ? "text-brand" : "text-slate-400 group-hover:text-slate-600",
                       )}
                       aria-hidden="true"
                     />
-                    <span className="flex-1">{item.label}</span>
+                    <span className="flex-1 truncate">{item.label}</span>
                     {count ? (
                       <span
                         className={cn(
-                          "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.68rem] font-semibold tabular-nums",
+                          "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.66rem] font-semibold tabular-nums",
                           item.to === "/admin/service-requests"
-                            ? "bg-white/10 text-white/80"
-                            : "bg-mist text-navy-deep",
+                            ? "bg-slate-100 text-slate-500"
+                            : "bg-brand text-white",
                         )}
                         title={
                           item.to === "/admin/service-requests" ? "Opened today" : "Need attention"
@@ -241,57 +264,64 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   const brand = (
-    <Link to="/admin" className="flex items-center gap-3 px-1">
-      <img
-        src="/brand/ras-logo-white.svg"
-        alt="RAS"
-        width={176}
-        height={87}
-        className="h-9 w-auto"
-      />
-      <span className="border-l border-white/15 pl-3">
-        <span className="block text-sm font-semibold leading-tight text-white">Command Center</span>
-        <span className="block text-[0.7rem] text-white/50">Right Angle Solutions</span>
+    <Link to="/admin" className="flex items-center gap-2.5">
+      <img src="/brand/ras-logo.svg" alt="RAS" width={176} height={87} className="h-7 w-auto" />
+      <span className="border-l border-slate-200 pl-2.5">
+        <span className="block text-[0.8rem] font-semibold leading-tight text-slate-900">
+          Command Center
+        </span>
+        <span className="block text-[0.66rem] text-slate-500">Right Angle Solutions</span>
       </span>
     </Link>
   );
 
+  const storageLabel = !data
+    ? "Checking storage…"
+    : data.storage === "supabase"
+      ? "Database connected"
+      : data.storage === "memory"
+        ? "Temporary storage"
+        : "Netlify storage";
+
   const sidebarFooter = (
-    <div className="space-y-2.5 border-t border-white/10 pt-4">
-      <div className="rounded-xl bg-white/[0.05] p-3 text-xs text-white/70 ring-1 ring-white/10">
-        <p className="flex items-center gap-2 font-medium text-white">
-          <span className="relative flex size-2">
-            {liveNow ? (
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            ) : null}
-            <span
-              className={cn(
-                "relative inline-flex size-2 rounded-full",
-                liveNow ? "bg-emerald-400" : "bg-white/30",
-              )}
-            />
-          </span>
-          {liveNow ? `${liveNow} on the site now` : "No one on the site right now"}
-        </p>
-        <p className="mt-1.5 flex items-center gap-2">
+    <div className="space-y-1 border-t border-slate-200 pt-3 text-[0.75rem] text-slate-500">
+      <p className="flex items-center gap-2 px-2.5">
+        <span className="relative flex size-2">
+          {liveNow ? (
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+          ) : null}
           <span
             className={cn(
-              "size-1.5 rounded-full",
-              data?.storage === "memory" ? "bg-amber-400" : "bg-emerald-400",
+              "relative inline-flex size-2 rounded-full",
+              liveNow ? "bg-emerald-500" : "bg-slate-300",
             )}
           />
-          {data?.storage === "memory" ? "Temporary storage" : "All systems normal"}
-        </p>
-        <p className="mt-1 flex items-center gap-2">
-          <Megaphone className="size-3" aria-hidden="true" />
-          Banner {bannerLive ? "is live" : "is off"}
-        </p>
-      </div>
+        </span>
+        {liveNow ? `${liveNow} on the site now` : "No one on the site now"}
+      </p>
+      <p className="flex items-center gap-2 px-2.5">
+        <span
+          className={cn(
+            "size-2 rounded-full",
+            data?.storage === "supabase"
+              ? "bg-emerald-500"
+              : data?.storage === "memory"
+                ? "bg-amber-400"
+                : "bg-sky-400",
+          )}
+        />
+        {storageLabel}
+        {bannerLive ? (
+          <span className="ml-auto inline-flex items-center gap-1 text-brand">
+            <Megaphone className="size-3" aria-hidden="true" /> Banner on
+          </span>
+        ) : null}
+      </p>
       <a
         href="/"
         target="_blank"
         rel="noreferrer"
-        className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/[0.05] hover:text-white"
+        className="mt-1 flex h-8 items-center justify-between rounded-md px-2.5 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
       >
         View website <ExternalLink className="size-3.5" aria-hidden="true" />
       </a>
@@ -299,95 +329,71 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#f3f5f9] font-sans text-slate-900 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      {/* Sidebar */}
-      <aside className="sticky top-0 hidden h-screen flex-col bg-[linear-gradient(180deg,#0f1a33_0%,#14223f_55%,#1a2a4d_100%)] px-4 py-5 lg:flex">
-        {brand}
-        <button
-          type="button"
-          onClick={() => setPaletteOpen(true)}
-          className="mt-6 flex items-center gap-2.5 rounded-lg bg-white/[0.06] px-3 py-2 text-sm text-white/55 ring-1 ring-white/10 transition-colors hover:bg-white/[0.09] hover:text-white/80"
-        >
-          <Search className="size-4" aria-hidden="true" />
-          <span className="flex-1 text-left">Search…</span>
-          <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-sans text-[0.68rem] text-white/60">
-            ⌘K
-          </kbd>
-        </button>
-        <div className="mt-6 flex-1 overflow-y-auto pr-1">{nav}</div>
-        {sidebarFooter}
+    <div className="min-h-dvh bg-[#f6f7f9] font-sans text-slate-900 lg:grid lg:h-dvh lg:grid-cols-[15rem_minmax(0,1fr)] lg:overflow-hidden">
+      {/* Sidebar: never scrolls, every label in view */}
+      <aside className="hidden h-dvh flex-col overflow-hidden border-r border-slate-200 bg-white px-3 lg:flex">
+        <div className="flex h-14 shrink-0 items-center px-1.5">{brand}</div>
+        <div className="mt-2 min-h-0 flex-1">{nav}</div>
+        <div className="shrink-0 pb-3">{sidebarFooter}</div>
       </aside>
 
-      <div className="min-w-0 pb-20 lg:pb-0">
+      <div className="flex min-w-0 flex-col pb-20 lg:h-dvh lg:pb-0">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              className="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
-            >
-              <Menu className="size-5" />
-            </button>
-            <img
-              src="/brand/ras-logo.svg"
-              alt=""
-              width={176}
-              height={87}
-              className="h-7 w-auto sm:hidden"
-            />
-            <nav aria-label="Breadcrumb" className="hidden min-w-0 text-sm sm:block">
-              <span className="text-slate-400">Command Center</span>
-              <span className="mx-2 text-slate-300">/</span>
-              <span className="font-medium text-brand-ink">
-                {current === "/admin" ? "Overview" : TITLES[current]}
-              </span>
-            </nav>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
-              aria-label="Search"
-            >
-              <Search className="size-5" />
-            </button>
-            <span className="hidden items-center gap-2 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200 md:inline-flex">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-md sm:px-5">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            className="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
+          >
+            <Menu className="size-5" />
+          </button>
+          <img
+            src="/brand/ras-logo.svg"
+            alt=""
+            width={176}
+            height={87}
+            className="h-6 w-auto sm:hidden"
+          />
+          <p className="hidden min-w-0 truncate text-sm font-medium text-slate-900 sm:block lg:w-48">
+            {current === "/admin" ? "Overview" : TITLES[current]}
+          </p>
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="ml-auto flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 transition-colors hover:border-slate-300 hover:bg-white sm:ml-0 sm:w-full sm:max-w-md"
+            aria-label="Search (Command K)"
+          >
+            <Search className="size-4 shrink-0" aria-hidden="true" />
+            <span className="hidden flex-1 truncate text-left sm:block">Search or jump to…</span>
+            <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-px font-sans text-[0.68rem] text-slate-500 sm:inline">
+              ⌘K
+            </kbd>
+          </button>
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <span className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200 md:inline-flex">
               <span className="size-1.5 rounded-full bg-emerald-500" />
               {liveNow} live
             </span>
-            <span className="hidden text-sm text-slate-500 xl:inline">
-              {new Date().toLocaleDateString(undefined, {
-                weekday: "short",
-                month: "short",
-                day: "numeric",
-              })}
-            </span>
-            <Link
-              to="/admin/support"
-              className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 sm:inline-flex"
-            >
-              <LifeBuoy className="size-4 text-slate-500" /> Get support
-            </Link>
+            <CreateMenu />
           </div>
         </header>
 
         {data?.settings.demo ? <SampleDataBar /> : null}
 
         {data?.storage === "memory" ? (
-          <div className="flex items-start gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:px-6 lg:px-8">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <p>
-              <strong className="font-semibold">Temporary storage.</strong> This preview environment
-              can’t save data permanently, so changes reset when it restarts. Everything is saved
-              permanently on the live site.
+          <div className="flex shrink-0 items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-[0.8rem] text-amber-900 sm:px-5">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+            <p className="truncate">
+              <strong className="font-semibold">Temporary storage.</strong> Changes reset when this
+              preview restarts. The live site saves everything to the database.
             </p>
           </div>
         ) : null}
 
-        <main className="mx-auto max-w-[90rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[100rem] px-4 py-4 sm:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto xl:px-6">
+          {children}
+        </main>
       </div>
 
       {/* Phone tab bar */}
@@ -416,13 +422,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   </span>
                 ) : null}
               </span>
-              {path === "/admin"
-                ? "Home"
-                : path === "/admin/requests"
-                  ? "Leads"
-                  : path === "/admin/service-requests"
-                    ? "Requests"
-                    : "Careers"}
+              {TAB_LABELS[path]}
             </Link>
           );
         })}
@@ -446,30 +446,134 @@ export function AdminShell({ children }: { children: ReactNode }) {
         >
           <button
             type="button"
-            className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-slate-950/30 backdrop-blur-[2px]"
             onClick={() => setMenuOpen(false)}
             aria-label="Close menu"
             tabIndex={-1}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,86vw)] flex-col bg-[linear-gradient(180deg,#0f1a33_0%,#1a2a4d_100%)] px-4 py-5 shadow-2xl animate-in slide-in-from-left-8 duration-200">
-            <div className="flex items-center justify-between">
+          <div className="absolute inset-y-0 left-0 flex w-[min(17rem,84vw)] flex-col bg-white px-3 shadow-2xl animate-in slide-in-from-left-8 duration-200">
+            <div className="flex h-14 shrink-0 items-center justify-between px-1.5">
               {brand}
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10"
+                className="grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
                 aria-label="Close menu"
               >
                 <X className="size-5" />
               </button>
             </div>
-            <div className="mt-6 flex-1 overflow-y-auto">{nav}</div>
-            {sidebarFooter}
+            <div className="mt-2 min-h-0 flex-1 overflow-y-auto">{nav}</div>
+            <div className="shrink-0 pb-3">{sidebarFooter}</div>
           </div>
         </div>
       ) : null}
 
       {paletteOpen ? <CommandPalette onClose={() => setPaletteOpen(false)} /> : null}
+    </div>
+  );
+}
+
+const TAB_LABELS: Partial<Record<AdminPath, string>> = {
+  "/admin": "Home",
+  "/admin/requests": "Leads",
+  "/admin/careers": "Careers",
+  "/admin/blog": "Blog",
+};
+
+/** Quick create: the things people add most, from any screen. */
+function CreateMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (
+        event instanceof KeyboardEvent
+          ? event.key === "Escape"
+          : !ref.current?.contains(event.target as Node)
+      )
+        setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  const items: {
+    to: AdminPath;
+    label: string;
+    hint: string;
+    icon: typeof Inbox;
+    search?: object;
+  }[] = [
+    {
+      to: "/admin/blog",
+      label: "Blog article",
+      hint: "Write and publish",
+      icon: PenLine,
+      search: { new: 1 },
+    },
+    {
+      to: "/admin/careers",
+      label: "Job opening",
+      hint: "Goes live on Careers",
+      icon: BriefcaseBusiness,
+      search: { new: 1 },
+    },
+    {
+      to: "/admin/website",
+      label: "Announcement",
+      hint: "Banner across the site",
+      icon: Megaphone,
+    },
+    {
+      to: "/admin/support",
+      label: "Support ticket",
+      hint: "Ask the web team",
+      icon: LifeBuoy,
+      search: { new: 1 },
+    },
+  ];
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
+      >
+        <Plus className="size-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Create</span>
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-11 z-50 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-100"
+        >
+          {items.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              search={item.search as never}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 rounded-lg px-2.5 py-2 hover:bg-slate-50"
+            >
+              <span className="grid size-8 place-items-center rounded-lg bg-brand/[0.07] text-brand">
+                <item.icon className="size-4" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-sm font-medium text-slate-900">{item.label}</span>
+                <span className="block text-xs text-slate-500">{item.hint}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -546,6 +650,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         group: "Website pages",
         label: item.title,
         hint: item.path,
+        terms: item.keywords ?? "",
         icon: FileText,
         run: open(item.path),
       })),
@@ -557,7 +662,9 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     const found = terms.length
       ? items.filter((item) =>
           terms.every((term) =>
-            `${item.label} ${item.hint} ${item.group}`.toLowerCase().includes(term),
+            `${item.label} ${item.hint} ${item.group} ${"terms" in item ? item.terms : ""}`
+              .toLowerCase()
+              .includes(term),
           ),
         )
       : items

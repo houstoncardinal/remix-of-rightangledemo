@@ -1,37 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   AlertCircle,
-  ArrowRight,
-  ArrowUpRight,
   BriefcaseBusiness,
-  Building2,
-  Check,
   CheckCircle2,
-  Earth,
   ClipboardCheck,
   Handshake,
-  Mail,
-  MapPin,
   MessageSquareText,
-  Phone,
   Send,
   Siren,
   Landmark,
 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "@/components/site/icons";
 
-import {
-  contact,
-  contactForm,
-  fieldOffices,
-  servedStates,
-  offices,
-  serviceRegions,
-} from "@/data/content";
-import { US_MAP_VIEWBOX, officePins, usStates } from "@/data/us-map";
+import { contact, contactForm, fieldOfficeSummary } from "@/data/content";
 import {
   INDEED_URL,
-  CSLB_LICENSE,
   CONTACT_EMAIL,
   EMERGENCY_PHONE,
   EMERGENCY_TEL,
@@ -40,8 +23,12 @@ import {
   SERVICE_REQUEST_URL,
   divisions,
 } from "@/data/site";
+import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { companyInfo } from "@/data/company";
+import { ofCategory, shownNumber } from "@/lib/credentials/model";
+import { useCredentials } from "./credentials/context";
+import { CoveragePanel, LocationDirectory } from "./CoverageMap";
 import { FederalCredentials } from "./FederalCredentials";
 import { PrivacyNotice } from "./PrivacyNotice";
 import { submitContactForm } from "@/lib/admin-api";
@@ -56,9 +43,12 @@ import {
   suggestEmail,
 } from "@/lib/form-smarts";
 import { notifyByEmail } from "@/lib/notify";
-import { Anchor, HeaderRow, SectionNav } from "./Enterprise";
+import { Anchor, HeaderRow } from "./Enterprise";
 import { ButtonLink, ContactText, Email, HeroBreadcrumbs, Reveal, TrustBadges } from "./Shared";
+import { altFor, srcSetFor } from "@/data/image-catalog";
 
+import { contactFaqs } from "@/data/faqs";
+import { FaqBand } from "./Landing";
 const labels = contactForm.fields;
 
 /** How soon the work is needed — the first option routes to the 24/7 line. */
@@ -94,188 +84,6 @@ const DRAFT_FIELDS = CHECKED_FIELDS;
 const DRAFT_KEY = "ras-contact-draft";
 const MESSAGE_MAX = 4000;
 
-const stateName = (code: string) => usStates.find((state) => state.code === code)?.name ?? code;
-
-/** The five regional teams (headquarters sits inside the West region). */
-const teamRegions = serviceRegions.filter((region) => region.id !== "corporate");
-const teamForState = (code: string) => teamRegions.find((region) => region.states.includes(code));
-
-/**
- * Coverage map colour key: each regional team has its own shade and a label
- * spot (map units). Every other state carries the deeper deployment shade.
- */
-const REGION_STYLE: Record<string, { fill: string; at: [number, number] }> = {
-  west: { fill: "#7aa7f7", at: [196, 262] },
-  southwest: { fill: "#48b5c4", at: [430, 482] },
-  midwest: { fill: "#a594f5", at: [462, 192] },
-  southeast: { fill: "#5a7fe0", at: [688, 316] },
-  northeast: { fill: "#b9d3f7", at: [800, 184] },
-};
-const DEPLOY_FILL = "#2a4272";
-
-/** Which side of its pin each office's city label sits on. */
-const PIN_LABEL: Record<string, "left" | "right" | "below"> = {
-  Anaheim: "below",
-  "Twin Falls": "right",
-  Dallas: "right",
-  Gainesville: "left",
-  "Winter Haven": "left",
-};
-
-/** The offices inside a region (the headquarters counts toward the West). */
-const officesIn = (states: readonly string[]) =>
-  offices.filter((item) => states.includes(item.state));
-
-const HQ = offices[0]!;
-
-const [MAP_W, MAP_H] = US_MAP_VIEWBOX.split(" ").slice(2).map(Number) as [number, number];
-const pct = ([x, y]: [number, number]) => ({ x: (x / MAP_W) * 100, y: (y / MAP_H) * 100 });
-
-/**
- * Static, at-a-glance coverage map: regional teams in their own shades,
- * every other state in the nationwide-deployment shade, and every office
- * pinned and named. Labels are HTML on top of the SVG so they stay readable
- * at phone sizes. Hovering a state (or a key entry) is a bonus, never required.
- */
-function CoverageMap({
-  focusRegion,
-  hoveredState,
-  onHoverState,
-}: {
-  focusRegion: string | null;
-  hoveredState: string | null;
-  onHoverState: (code: string | null) => void;
-}) {
-  const hovered = usStates.find((state) => state.code === hoveredState);
-  const hoveredTeam = hovered ? teamForState(hovered.code) : undefined;
-
-  return (
-    <div className="@container relative">
-      <svg
-        viewBox={US_MAP_VIEWBOX}
-        className="block h-auto w-full"
-        role="img"
-        aria-label={`Map of RAS coverage: headquarters in Anaheim, California; ${teamRegions.length} regional teams serving ${servedStates.length} states from offices in ${fieldOffices.map((item) => `${item.city}, ${item.state}`).join("; ")}; and crews that deploy to all 50 states and OCONUS.`}
-      >
-        {usStates.map((state) => {
-          const team = teamForState(state.code);
-          const dimmed = focusRegion !== null && team?.id !== focusRegion;
-          return (
-            <path
-              key={state.code}
-              d={state.d}
-              onMouseEnter={() => onHoverState(state.code)}
-              onMouseLeave={() => onHoverState(null)}
-              style={{ fill: team ? REGION_STYLE[team.id]?.fill : DEPLOY_FILL }}
-              className={cn(
-                "stroke-navy-deep transition-[opacity,filter] duration-300 [stroke-width:1.2]",
-                dimmed && "opacity-35",
-                state.code === hoveredState && "brightness-125",
-              )}
-            >
-              <title>
-                {`${state.name} — ${team ? `${team.short} regional team` : "nationwide deployment"}`}
-              </title>
-            </path>
-          );
-        })}
-      </svg>
-
-      {/* Region names */}
-      {teamRegions.map((region) => {
-        const style = REGION_STYLE[region.id];
-        if (!style) return null;
-        const { x, y } = pct(style.at);
-        return (
-          <span
-            key={region.id}
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-[0.35em] whitespace-nowrap rounded-full bg-navy-deep/85 px-[0.6em] py-[0.25em] font-display text-[clamp(0.5rem,1.45cqw,0.76rem)] font-semibold uppercase leading-none tracking-[0.12em] text-white ring-1 ring-white/15 transition-opacity duration-300",
-              focusRegion !== null && focusRegion !== region.id && "opacity-40",
-            )}
-            style={{ left: `${x}%`, top: `${y}%` }}
-          >
-            <span className="size-[0.7em] rounded-full" style={{ background: style.fill }} />
-            {region.short}
-          </span>
-        );
-      })}
-
-      {/* Offices */}
-      {offices.map((item) => {
-        const pin = officePins[item.city];
-        if (!pin) return null;
-        const { x, y } = pct(pin);
-        const corporate = item.name === "Corporate Office";
-        const side = PIN_LABEL[item.city] ?? "right";
-        return (
-          <span key={item.name} aria-hidden="true" className="pointer-events-none">
-            {corporate ? (
-              <span
-                className="absolute size-[clamp(0.8rem,2.2cqw,1.25rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-safety-red/30"
-                style={{ left: `${x}%`, top: `${y}%` }}
-              />
-            ) : null}
-            <span
-              className={cn(
-                "absolute -translate-x-1/2 -translate-y-1/2 bg-safety-red shadow-[0_2px_6px_rgb(0_0_0/0.45)] ring-2 ring-white",
-                corporate
-                  ? "size-[clamp(0.5rem,1.3cqw,0.75rem)] rounded-[2px]"
-                  : "size-[clamp(0.45rem,1.15cqw,0.68rem)] rounded-full",
-              )}
-              style={{ left: `${x}%`, top: `${y}%` }}
-            />
-            <span
-              className={cn(
-                "absolute whitespace-nowrap font-display text-[clamp(0.52rem,1.5cqw,0.82rem)] font-semibold uppercase leading-none tracking-[0.08em] text-white [text-shadow:0_1px_2px_#0f1830,0_0_6px_#0f1830,0_0_10px_#0f1830]",
-                side === "below" ? "-translate-x-1/2" : "-translate-y-1/2",
-              )}
-              style={
-                side === "left"
-                  ? { right: `calc(${100 - x}% + 0.7em)`, top: `${y}%` }
-                  : side === "right"
-                    ? { left: `calc(${x}% + 0.7em)`, top: `${y}%` }
-                    : { left: `${x}%`, top: `calc(${y}% + 0.9em)` }
-              }
-            >
-              {item.city}
-              {corporate ? (
-                <span className="ml-[0.35em] rounded-[3px] bg-safety-red px-[0.35em] py-[0.15em] [text-shadow:none]">
-                  HQ
-                </span>
-              ) : null}
-            </span>
-          </span>
-        );
-      })}
-
-      {/* OCONUS */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[3%] right-[1.5%] inline-flex items-center gap-[0.4em] rounded-full border border-white/25 bg-navy-deep/80 px-[0.7em] py-[0.35em] font-display text-[clamp(0.5rem,1.4cqw,0.74rem)] font-semibold uppercase leading-none tracking-[0.12em] text-white"
-      >
-        <Earth className="size-[1.1em]" /> + OCONUS
-      </span>
-
-      {hovered ? (
-        <span
-          className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-white px-2.5 py-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card sm:block"
-          style={{
-            left: `${pct(hovered.c).x}%`,
-            top: `calc(${pct(hovered.c).y}% - 0.75rem)`,
-          }}
-        >
-          {hovered.name}
-          <span className="ml-1.5 text-brand">
-            {hoveredTeam ? `· ${hoveredTeam.short} regional team` : "· Nationwide deployment"}
-          </span>
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
 export function ContactPage() {
   const poc = companyInfo.pointOfContact;
   const [sent, setSent] = useState<false | "saved" | "mailto">(false);
@@ -305,12 +113,8 @@ export function ContactPage() {
           interestOptions.filter((item) => item === option || current.includes(item)),
     );
   };
-  /** A regional team highlighted from the map key (hover only, optional). */
-  const [focusRegion, setFocusRegion] = useState<string | null>(null);
   /** The option a visitor arrived for (e.g. "Partner with RAS"), shown above the form. */
   const [prefilled, setPrefilled] = useState<string | null>(null);
-  /** The state under the pointer on the map. */
-  const [hoveredState, setHoveredState] = useState<string | null>(null);
 
   // "#partner" or "#interest-<division>" (from anywhere on the site, or the
   // "How can we help" cards below) ticks that option and brings up the form.
@@ -591,8 +395,8 @@ export function ContactPage() {
       <section className="surface-dark relative isolate overflow-hidden bg-navy-deep">
         <img
           src={contact.images.hero}
-          alt=""
-          aria-hidden="true"
+          srcSet={srcSetFor(contact.images.hero)}
+          alt={altFor(contact.images.hero)}
           fetchPriority="high"
           className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-30 lg:w-[60%] lg:opacity-55"
         />
@@ -667,22 +471,6 @@ export function ContactPage() {
           </ul>
         </div>
       </section>
-
-      <SectionNav
-        items={[
-          { id: "enquiry", label: "Send a message" },
-          { id: "offices", label: "Offices" },
-          { id: "careers", label: "Careers" },
-        ]}
-        cta={
-          <a
-            href={EMERGENCY_TEL}
-            className="inline-flex items-center gap-2 rounded-sm bg-safety-red px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-safety-red-hover"
-          >
-            <Phone className="size-3.5" aria-hidden="true" /> 24/7: {EMERGENCY_PHONE}
-          </a>
-        }
-      />
 
       {/* Enquiry: the form, with every other way to reach us beside it */}
       <Anchor id="enquiry" label="Send a message" className="bg-tint">
@@ -1091,7 +879,7 @@ export function ContactPage() {
           </div>
 
           {/* Every other way to reach us */}
-          <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h,7.5rem)+4.5rem)]">
+          <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h,7.5rem)+1.5rem)]">
             <div className="overflow-hidden rounded-xl border border-border bg-white">
               <p className="border-b border-border px-5 py-3.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
                 Prefer another way?
@@ -1196,6 +984,7 @@ export function ContactPage() {
 
       {/* Government contracting */}
       <FederalCredentials
+        placement="summary_contact"
         id="government"
         eyebrow="Government contracting"
         title="Contract-ready."
@@ -1210,230 +999,28 @@ export function ContactPage() {
             title="Coast to coast. One number."
             description={
               <ContactText
-                text={`Our corporate headquarters is in Anaheim, California, with ${serviceRegions
-                  .filter((item) => item.id !== "corporate")
-                  .map((item) => item.short)
-                  .join(", ")
-                  .replace(
-                    /, (?=[^,]*$)/,
-                    " and ",
-                  )} regional offices and field offices in ${fieldOffices
-                  .map((item) => `${item.city}, ${item.state}`)
-                  .join(
-                    " · ",
-                  )}. From these bases, crews deploy nationwide—and OCONUS. Every office is reached at ${OFFICE_PHONE}.`}
+                text={`Our corporate headquarters is in Anaheim, California, with ${fieldOfficeSummary}. West, Southwest, Midwest, Southeast and Northeast regional teams cover their states, and crews deploy nationwide—and OCONUS. Every location is reached at ${OFFICE_PHONE}.`}
               />
             }
           />
 
-          <div className="mt-8 grid gap-5 lg:mt-10">
-            {/* Map card */}
-            <Reveal className="min-w-0">
-              <div className="surface-dark relative isolate flex flex-col overflow-hidden rounded-xl bg-navy-deep shadow-[0_40px_80px_-50px_rgb(5_10_25/0.9)]">
-                <div
-                  className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_40%,rgb(91_127_196/0.16),transparent_65%)]"
-                  aria-hidden="true"
-                />
+          <Reveal className="mt-7 lg:mt-8">
+            <CoveragePanel layout="side" />
+          </Reveal>
 
-                {/* Header + pin legend */}
-                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-b border-on-dark/10 px-4 py-3.5 sm:px-6">
-                  <p className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-on-dark">
-                    {offices.length} offices · {teamRegions.length} regional teams ·{" "}
-                    <span className="text-mist">Nationwide deployment</span>
-                  </p>
-                  <ul className="flex items-center gap-4 font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-on-dark">
-                    <li className="flex items-center gap-2">
-                      <span
-                        className="size-3 rounded-[2px] bg-safety-red ring-2 ring-white"
-                        aria-hidden="true"
-                      />
-                      Headquarters
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span
-                        className="size-2.5 rounded-full bg-safety-red ring-2 ring-white"
-                        aria-hidden="true"
-                      />
-                      Field office
-                    </li>
-                  </ul>
-                </div>
+          <Reveal delay={80} className="mt-4">
+            <LocationDirectory />
+          </Reveal>
 
-                <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_21rem]">
-                  <div className="self-center px-2 pb-2 pt-4 sm:px-6 sm:pb-4 sm:pt-6">
-                    <CoverageMap
-                      focusRegion={focusRegion}
-                      hoveredState={hoveredState}
-                      onHoverState={setHoveredState}
-                    />
-                  </div>
-
-                  {/* Colour key: every region, its offices and states */}
-                  <ul
-                    aria-label="Regional teams and coverage"
-                    className="grid gap-px border-t border-on-dark/10 bg-on-dark/10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1 xl:border-l xl:border-t-0"
-                  >
-                    {teamRegions.map((item) => {
-                      const fill = REGION_STYLE[item.id]?.fill;
-                      const here = officesIn(item.states);
-                      return (
-                        <li
-                          key={item.id}
-                          onMouseEnter={() => setFocusRegion(item.id)}
-                          onMouseLeave={() => setFocusRegion(null)}
-                          className="bg-navy-deep px-4 py-3.5 transition-colors hover:bg-[#16223f] sm:px-5"
-                        >
-                          <p className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-on-dark">
-                            <span
-                              className="size-3.5 shrink-0 rounded-[3px]"
-                              style={{ background: fill }}
-                              aria-hidden="true"
-                            />
-                            {item.short}
-                            <span className="ml-auto font-display text-[0.72rem] tracking-[0.12em] text-mist">
-                              {item.states.length} state{item.states.length === 1 ? "" : "s"}
-                            </span>
-                          </p>
-                          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] font-semibold text-on-dark">
-                            {here.length ? (
-                              here.map((office) => (
-                                <a
-                                  key={office.name}
-                                  href={office.href}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1.5 hover:text-mist"
-                                >
-                                  <MapPin
-                                    className="size-3.5 shrink-0 text-safety-red"
-                                    aria-hidden="true"
-                                  />
-                                  {office.city}, {office.state}
-                                  {office.name === "Corporate Office" ? " (HQ)" : ""}
-                                </a>
-                              ))
-                            ) : (
-                              <span className="font-normal">Served by our regional team</span>
-                            )}
-                          </p>
-                          <p className="mt-1 text-[0.82rem] leading-snug text-on-dark">
-                            {item.states.map(stateName).join(", ")}
-                          </p>
-                        </li>
-                      );
-                    })}
-                    <li className="bg-navy-deep px-4 py-3.5 sm:px-5">
-                      <p className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-on-dark">
-                        <span
-                          className="size-3.5 shrink-0 rounded-[3px] ring-1 ring-white/30"
-                          style={{ background: DEPLOY_FILL }}
-                          aria-hidden="true"
-                        />
-                        Nationwide deployment
-                      </p>
-                      <p className="mt-1.5 text-[0.88rem] font-semibold text-on-dark">
-                        All 50 states + OCONUS
-                      </p>
-                      <p className="mt-1 text-[0.82rem] leading-snug text-on-dark">
-                        Crews, equipment and resources mobilize from any office.
-                      </p>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Headquarters, deployment, licence */}
-            <Reveal
-              delay={120}
-              className="grid min-w-0 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5"
-            >
-              <div className="rounded-xl border border-border bg-card p-5">
-                <p className="flex items-center gap-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
-                  <Building2 className="size-4 text-brand" aria-hidden="true" />
-                  Corporate headquarters
-                </p>
-                <address className="mt-2.5 text-[0.98rem] not-italic leading-relaxed text-foreground">
-                  {HQ.lines.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </address>
-                <div className="mt-4 flex flex-wrap gap-2.5">
-                  <a
-                    href={OFFICE_TEL}
-                    className="flex min-h-11 items-center justify-center gap-2 rounded-sm bg-brand px-4 font-display text-sm font-semibold tracking-[0.04em] text-white transition-colors hover:bg-brand-ink"
-                  >
-                    <Phone className="size-4" aria-hidden="true" /> {OFFICE_PHONE}
-                  </a>
-                  <a
-                    href={HQ.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-sm border border-border px-4 font-display text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink transition-colors hover:border-brand/40"
-                  >
-                    Directions <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-border bg-tint p-5 md:row-span-2 lg:row-span-1">
-                <p className="flex items-center gap-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
-                  <Earth className="size-4 text-brand" aria-hidden="true" />
-                  Nationwide deployment capability
-                </p>
-                <p className="mt-2 text-[0.95rem] leading-relaxed text-foreground">
-                  Our offices anchor five regional teams, but our crews aren’t limited to them. RAS
-                  mobilizes labor, equipment and resources to any state, and provides remote,
-                  contingency, expeditionary and international (OCONUS) support.
-                </p>
-                <ul className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  {[
-                    ["50", "States"],
-                    ["24/7/365", "Response"],
-                    ["OCONUS", "Support"],
-                  ].map(([value, label]) => (
-                    <li key={label} className="rounded-md border border-border bg-card px-2 py-2.5">
-                      <span className="block font-display text-[1.05rem] font-bold leading-none text-brand-ink">
-                        {value}
-                      </span>
-                      <span className="mt-1 block font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-foreground">
-                        {label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <a
-                href={CSLB_LICENSE.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-brand/40"
-              >
-                <span className="flex items-center gap-2.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
-                  <ClipboardCheck className="size-4 text-brand" aria-hidden="true" />
-                  California contractor license
-                </span>
-                <span className="mt-2.5 block font-display text-[1.6rem] font-bold leading-none tracking-[0.02em] text-brand-ink">
-                  CSLB #{CSLB_LICENSE.number}
-                </span>
-                <span className="mt-2 block text-[0.93rem] text-foreground">
-                  Classifications {CSLB_LICENSE.classes}
-                </span>
-                <span className="mt-auto inline-flex items-center gap-1 pt-4 font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-brand">
-                  Verify with the CSLB{" "}
-                  <ArrowUpRight
-                    className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </a>
-            </Reveal>
-          </div>
+          <LicenseLine />
         </div>
       </Anchor>
+
+      <FaqBand
+        faqs={contactFaqs}
+        title="Before you reach out."
+        lead="How to get the fastest answer from the right team."
+      />
 
       {/* Careers */}
       <Anchor id="careers" label="Careers" className="border-t border-border bg-card">
@@ -1441,6 +1028,7 @@ export function ContactPage() {
           <Reveal className="surface-dark relative isolate overflow-hidden rounded-xl bg-navy-deep">
             <img
               src={contact.images.careers}
+              srcSet={srcSetFor(contact.images.careers)}
               alt="RAS crew members in RAS safety vests reviewing equipment on site at sunrise"
               loading="lazy"
               className="absolute inset-0 -z-20 size-full object-cover object-[70%_center]"
@@ -1729,5 +1317,31 @@ function Field({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** The California license number (required in advertising) and where else RAS is licensed. */
+function LicenseLine() {
+  const { items, phrases } = useCredentials();
+  const cslb = ofCategory(items, "contractor_license").find((item) =>
+    /cslb/i.test(`${item.issuer} ${item.slug}`),
+  );
+  const states = phrases["license_states"];
+  if (!cslb && !states) return null;
+  return (
+    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.86rem] text-muted-foreground">
+      <ClipboardCheck className="size-4 text-brand" aria-hidden="true" />
+      {cslb && shownNumber(cslb) ? (
+        <>California contractor license CSLB #{shownNumber(cslb)}.</>
+      ) : null}
+      {states ? <> Contractor licenses or registrations in {states}.</> : null}
+      <Link
+        to="/why-choose-us"
+        hash="credentials"
+        className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+      >
+        All licenses &amp; credentials <ArrowRight className="size-3.5" aria-hidden="true" />
+      </Link>
+    </p>
   );
 }

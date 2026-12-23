@@ -24,7 +24,8 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   daysUntil,
@@ -63,8 +64,9 @@ type Change = Partial<ReturnType<typeof toInput>>;
 /** Types shown as compact tiles (no number or dates to edit in the row). */
 const TILE_CATEGORIES: Category[] = ["naics"];
 
-export function CredentialsScreen() {
+export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) {
   const { data, isLoading, error } = useAdminCredentials();
+  const navigate = useNavigate();
   const [actor, setActor] = useEditorName();
   const actions = useCredentialActions(actor);
   const today = todayPacific();
@@ -201,11 +203,21 @@ export function CredentialsScreen() {
     });
   const open = (item: AdminCredential) => setEditing({ item, start: toInput(item) });
 
+  // ?new=1 (Create menu, command palette) opens a blank form once data is in.
+  const openedNew = useRef(false);
+  useEffect(() => {
+    if (!startNew || !data || openedNew.current) return;
+    openedNew.current = true;
+    addNew("certification");
+    void navigate({ to: "/admin/credentials", search: {}, replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startNew, data]);
+
   if (isLoading) return <Loading label="Loading credentials…" />;
   if (error)
     return (
       <Screen>
-        <PageHeader title="Credentials" />
+        <PageHeader title="Licenses & Credentials" />
         <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-inset ring-rose-200">
           {errorText(error)}
         </p>
@@ -253,7 +265,7 @@ export function CredentialsScreen() {
   return (
     <Screen className="pb-24 lg:pb-0">
       <PageHeader
-        title="Credentials"
+        title="Licenses & Credentials"
         description="Licenses, registrations, training, NAICS codes and bonding. Changes show on the website as soon as you save."
         actions={
           <>

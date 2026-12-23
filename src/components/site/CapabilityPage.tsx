@@ -11,7 +11,6 @@ import { SERVICE_REQUEST_URL } from "@/data/site";
 import { projectDetails, projectLink } from "@/data/panels";
 import { capabilityService, faqPage, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
 import { QuestionsAside, actionPromises } from "./DivisionPage";
 import {
@@ -24,7 +23,6 @@ import {
   PartnerBand,
   PhotoCredit,
   PillarBand,
-  StatBand,
   StepBadge,
 } from "./Landing";
 import { ButtonLink, Reveal } from "./Shared";
@@ -74,11 +72,6 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
   const points = capability.overview.points.flatMap((point) => {
     const text = fill(point.text);
     return text ? [{ ...point, text }] : [];
-  });
-  const stats = capability.stats.flatMap((stat) => {
-    const value = fill(stat.value);
-    const caption = fill(stat.caption);
-    return value && caption ? [{ ...stat, value, caption }] : [];
   });
   const codes = ofCategory(items, "naics").filter((naics) =>
     capability.naics.includes(naics.number),
@@ -264,8 +257,6 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           action={{ label: "All past performance", to: "/capabilities" }}
         />
       ) : null}
-
-      <StatBand label={`${capability.title} by the numbers`} stats={stats} />
 
       {/* 4. How we deliver */}
       <PillarBand

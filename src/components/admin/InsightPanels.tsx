@@ -6,10 +6,11 @@ import { Clock3, MapPin, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import { capabilities } from "@/data/capabilities";
-import { offices, servedStates } from "@/data/content";
 import { markets } from "@/data/markets";
 import { divisions } from "@/data/site";
-import { officePins, usStates, US_MAP_VIEWBOX } from "@/data/us-map";
+import { usStates, US_MAP_VIEWBOX } from "@/data/us-map";
+import { servedStates } from "@/lib/locations/model";
+import { useLocations } from "@/components/site/locations/context";
 import { cn } from "@/lib/utils";
 import { Panel, Segmented, Sparkline, mergeCounts, type Analytics } from "./kit";
 
@@ -23,7 +24,8 @@ export function CoverageMap({ days, fill = false }: { days: Days; fill?: boolean
   const byState: Record<string, number> = {};
   for (const row of regions) if (row.key.startsWith("US-")) byState[row.key.slice(3)] = row.value;
   const peak = Math.max(1, ...Object.values(byState));
-  const served = new Set(servedStates);
+  const { offices, areas } = useLocations();
+  const served = new Set(servedStates(areas));
   const cities = mergeCounts(days.map((d) => d.cities ?? {})).slice(0, 6);
   const top = Object.entries(byState)
     .sort((a, b) => b[1] - a[1])
@@ -73,14 +75,13 @@ export function CoverageMap({ days, fill = false }: { days: Days; fill?: boolean
               </path>
             ))}
             {offices.map((office) => {
-              const pin = officePins[office.city];
-              if (!pin) return null;
+              const pin = office.pin;
               const hq = office.kind === "headquarters";
               return (
-                <g key={office.name} transform={`translate(${pin[0]},${pin[1]})`}>
+                <g key={office.id} transform={`translate(${pin[0]},${pin[1]})`}>
                   <circle r={hq ? 13 : 10} fill="#c8102e" opacity={0.18} />
                   <circle r={hq ? 6.5 : 5} fill="#c8102e" stroke="white" strokeWidth={2} />
-                  <title>{`${office.name} · ${office.region}`}</title>
+                  <title>{`${office.city}, ${office.state} · ${office.label}`}</title>
                 </g>
               );
             })}

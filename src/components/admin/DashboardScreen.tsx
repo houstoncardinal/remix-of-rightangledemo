@@ -43,7 +43,7 @@ import {
   useCareers,
   type Analytics,
 } from "./kit";
-import { seoIssues, sitePages } from "./WebsiteScreen";
+import { seoIssues, sitePages } from "./seo-pages";
 import { credentialAlerts, useAdminCredentials } from "./credentials-data";
 
 type Days = Analytics["current"];

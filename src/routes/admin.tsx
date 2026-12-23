@@ -1,5 +1,7 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 
+import { adminQueries, preload, useSeed } from "@/components/admin/preload";
+
 import { AdminShell } from "@/components/admin/AdminShell";
 
 /**
@@ -14,9 +16,22 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex, nofollow, noarchive" },
     ],
   }),
-  component: () => (
-    <AdminShell>
-      <Outlet />
-    </AdminShell>
-  ),
+  loader: ({ context }) =>
+    preload(context.queryClient, [
+      adminQueries.data,
+      adminQueries.analytics(1),
+      adminQueries.careers,
+      adminQueries.credentials,
+      adminQueries.review,
+    ]),
+  // Shell data is refreshed by its own queries; don't re-run on every screen change.
+  shouldReload: false,
+  component: function AdminLayout() {
+    useSeed(Route.useLoaderData());
+    return (
+      <AdminShell>
+        <Outlet />
+      </AdminShell>
+    );
+  },
 });

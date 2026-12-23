@@ -71,7 +71,7 @@ import {
   useUpdateTicket,
   type PillTone,
 } from "./kit";
-import { sitePages } from "./WebsiteScreen";
+import { sitePages } from "./seo-pages";
 
 const statusTone: Record<TicketStatus, PillTone> = {
   open: "blue",

@@ -21,6 +21,8 @@ export type KV = {
   set: (key: string, value: unknown) => Promise<void>;
   remove: (key: string) => Promise<void>;
   keys: (prefix: string) => Promise<string[]>;
+  /** Several records in one round trip where the store supports it. */
+  getMany?: <T>(keys: string[]) => Promise<Map<string, T>>;
   /**
    * Read-modify-write that's safe when two people save at the same moment:
    * the write only lands if nobody changed the record since it was read,
@@ -172,8 +174,21 @@ export function kv(): Promise<KV> {
 export async function all<T>(prefix: string): Promise<T[]> {
   const store = await kv();
   const keys = await store.keys(prefix);
-  const items = await Promise.all(keys.map((key) => store.get<T>(key)));
-  return items.filter((item): item is Awaited<T> & T => item !== null);
+  const found = await getMany<T>(keys);
+  return keys.map((key) => found.get(key)).filter((item): item is T => item != null);
+}
+
+/** Several records at once: one database query when Supabase is connected. */
+export async function getMany<T>(keys: string[]): Promise<Map<string, T>> {
+  const store = await kv();
+  if (store.getMany) return store.getMany<T>(keys);
+  const values = await Promise.all(keys.map((key) => store.get<T>(key)));
+  const out = new Map<string, T>();
+  keys.forEach((key, index) => {
+    const value = values[index];
+    if (value !== null && value !== undefined) out.set(key, value as T);
+  });
+  return out;
 }
 
 /** Next number of a counter (tickets, submissions, applications). */

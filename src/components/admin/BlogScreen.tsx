@@ -28,6 +28,7 @@ import {
 import { useMemo, useState } from "react";
 
 import {
+  BLOG_CATEGORIES,
   BLOG_PATH,
   categoryLabel,
   isLivePost,
@@ -47,7 +48,10 @@ import { BLOG_TEMPLATES, type BlogTemplate } from "./blog-templates";
 import {
   Button,
   Drawer,
+  DrawerFooter,
   Empty,
+  Field,
+  FormSection,
   Fill,
   Kpi,
   KpiRow,
@@ -620,24 +624,17 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
       </Fill>
 
       {choosing ? (
-        <Drawer
-          title="New article"
-          subtitle="Pick a starting point. Every template is a proven outline you fill in."
-          label="New article"
+        <NewArticleDrawer
+          ideas={ideas}
           onClose={() => {
             setChoosing(false);
             if (startNew) void navigate({ to: "/admin/blog", search: {} });
           }}
-          width="max-w-lg"
-        >
-          <TemplateList
-            onPick={(template) => {
-              setChoosing(false);
-              startTemplate(template);
-            }}
-            withBlank
-          />
-        </Drawer>
+          onStart={(input) => {
+            setChoosing(false);
+            open("new", input);
+          }}
+        />
       ) : null}
 
       {editing ? (
@@ -651,6 +648,230 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
         />
       ) : null}
     </Screen>
+  );
+}
+
+type Idea = (typeof IDEAS)[number] & { gap: number };
+
+/**
+ * The "New article" starter: name it (optional), pick an outline or a topic
+ * idea, and the editor opens pre-filled. Two taps on a phone, Ctrl/⌘ + Enter
+ * on a keyboard.
+ */
+function NewArticleDrawer({
+  ideas,
+  onClose,
+  onStart,
+}: {
+  ideas: Idea[];
+  onClose: () => void;
+  onStart: (input: Partial<PostInput>) => void;
+}) {
+  const [title, setTitle] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const [category, setCategory] = useState<BlogCategory | "">("");
+  const [picked, setPicked] = useState<string>(BLOG_TEMPLATES[0]?.id ?? "blank");
+  const [idea, setIdea] = useState<Idea | null>(null);
+  const template = BLOG_TEMPLATES.find((item) => item.id === picked) ?? null;
+
+  const chooseIdea = (next: Idea) => {
+    if (idea?.title === next.title) {
+      setIdea(null);
+      return;
+    }
+    setIdea(next);
+    setTitle(next.title);
+    setKeyword(next.keyword);
+    setCategory(next.category);
+  };
+
+  const start = () => {
+    const chosenCategory = category || template?.category;
+    onStart({
+      ...(template ? { body: template.body } : idea ? { body: STARTER } : {}),
+      ...(template?.dek ? { dek: template.dek } : {}),
+      ...(chosenCategory ? { category: chosenCategory } : {}),
+      ...(title.trim() ? { title: title.trim() } : {}),
+      ...(idea ? { related: idea.related } : {}),
+      ...(keyword.trim() ? { seo: { title: "", description: "", keyword: keyword.trim() } } : {}),
+    });
+  };
+
+  return (
+    <Drawer
+      title="New article"
+      label="New article"
+      icon={<Pencil />}
+      subtitle="Name it and pick an outline. Everything can be changed in the editor."
+      onClose={onClose}
+      onSubmit={start}
+      width="max-w-2xl"
+      sections={[
+        { id: "new-basics", label: "Basics", done: Boolean(title.trim()) },
+        { id: "new-outline", label: "Outline", done: true },
+        ...(ideas.length ? [{ id: "new-ideas", label: "Topic ideas", done: Boolean(idea) }] : []),
+      ]}
+      footer={
+        <DrawerFooter shortcut>
+          <Button variant="ghost" onClick={onClose} className="max-sm:hidden">
+            Cancel
+          </Button>
+          <Button onClick={start}>
+            <Pencil className="size-4" /> Start writing
+          </Button>
+        </DrawerFooter>
+      }
+    >
+      <div className="space-y-4">
+        <FormSection
+          id="new-basics"
+          title="Basics"
+          description="Optional now. A title and keyword give the SEO checks something to score from the first line."
+        >
+          <Field label="Working title" className="sm:col-span-2">
+            <input
+              className={inputClass}
+              value={title}
+              autoFocus
+              maxLength={160}
+              placeholder="e.g. What a Spill Response Plan Needs Before Your Next Inspection"
+              onChange={(event) => {
+                setTitle(event.target.value);
+                if (idea && event.target.value !== idea.title) setIdea(null);
+              }}
+            />
+          </Field>
+          <Field label="Focus keyword" hint="The phrase you want to be found for.">
+            <input
+              className={inputClass}
+              value={keyword}
+              maxLength={80}
+              placeholder="e.g. spill response plan"
+              onChange={(event) => setKeyword(event.target.value)}
+            />
+          </Field>
+          <Field label="Category" hint="Templates suggest one.">
+            <select
+              className={inputClass}
+              value={category}
+              onChange={(event) => setCategory(event.target.value as BlogCategory | "")}
+            >
+              <option value="">
+                {template?.category
+                  ? `${categoryLabel(template.category)} (suggested)`
+                  : "Choose later"}
+              </option>
+              {BLOG_CATEGORIES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </FormSection>
+
+        <FormSection
+          id="new-outline"
+          title="Outline"
+          description="Each outline is written as instructions. Replace them with your own words."
+        >
+          <div
+            className="grid gap-2 sm:col-span-2 sm:grid-cols-2"
+            role="radiogroup"
+            aria-label="Outline"
+          >
+            {[...BLOG_TEMPLATES, null].map((item) => {
+              const id = item?.id ?? "blank";
+              const Icon = item ? (TEMPLATE_ICONS[item.id] ?? FileText) : FileText;
+              const active = picked === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setPicked(id)}
+                  onDoubleClick={start}
+                  className={cn(
+                    "group flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
+                    active
+                      ? "border-brand bg-brand/[0.05] ring-1 ring-brand"
+                      : item
+                        ? "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        : "border-dashed border-slate-300 bg-white hover:bg-slate-50",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-9 shrink-0 place-items-center rounded-lg transition-colors",
+                      active ? "bg-brand text-white" : "bg-brand/[0.07] text-brand",
+                    )}
+                  >
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[0.86rem] font-semibold text-slate-900">
+                      {item?.name ?? "Blank article"}
+                    </span>
+                    <span className="mt-0.5 block text-[0.76rem] leading-snug text-slate-500">
+                      {item?.description ?? "Start from an empty page."}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </FormSection>
+
+        {ideas.length ? (
+          <FormSection
+            id="new-ideas"
+            title="Topic ideas"
+            columns={1}
+            description="Picked for pages that no article links to yet. Tap one to fill in the title, keyword and category."
+          >
+            <ul className="grid gap-1.5">
+              {ideas.map((item) => {
+                const active = idea?.title === item.title;
+                return (
+                  <li key={item.title}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => chooseIdea(item)}
+                      className={cn(
+                        "flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                        active
+                          ? "border-brand bg-brand/[0.05] ring-1 ring-brand"
+                          : "border-slate-200 bg-white hover:bg-slate-50",
+                      )}
+                    >
+                      <Lightbulb
+                        className={cn(
+                          "mt-0.5 size-4 shrink-0",
+                          active ? "text-brand" : "text-amber-500",
+                        )}
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[0.84rem] font-medium leading-snug text-slate-900">
+                          {item.title}
+                        </span>
+                        <span className="mt-0.5 block text-[0.74rem] text-slate-500">
+                          {categoryLabel(item.category)} · “{item.keyword}”
+                          {item.gap ? (
+                            <span className="font-medium text-amber-700"> · fills a gap</span>
+                          ) : null}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </FormSection>
+        ) : null}
+      </div>
+    </Drawer>
   );
 }
 

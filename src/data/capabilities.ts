@@ -198,7 +198,7 @@ export const capabilities: Capability[] = [
       "Water & wastewater plants",
     ],
     proof: ["theme-park-resort", "food-beverage-programs", "aerospace-design-build"],
-    naics: ["561210", "561790", "811310"],
+    naics: ["561210", "561790", "811310", "561990"],
     credentials: ["osha-10-30", "confined-space", "cpr-first-aid-aed"],
     stats: [
       { icon: Network, value: "Nationwide", caption: "Multi-site facility programs" },
@@ -477,7 +477,7 @@ export const capabilities: Capability[] = [
       "Stormwater & environmental sites",
     ],
     proof: ["federal-stormwater", "ev-charging-program", "theme-park-resort"],
-    naics: ["237990", "238190", "238990"],
+    naics: ["237990", "237310", "238190", "238990"],
     credentials: ["osha-10-30", "confined-space", "hazwoper-40"],
     stats: [
       {
@@ -504,7 +504,7 @@ export const capabilities: Capability[] = [
       {
         question: "Which NAICS codes cover RAS civil work?",
         answer:
-          "RAS civil work is registered under {{!naics:237990}}. Foundation, structure and exterior work is registered under {{naics:238190}}, and specialty trade work under {{naics:238990}}.",
+          "RAS civil work is registered under {{!naics:237990}}. Highway, street and bridge work falls under {{naics:237310}}. Foundation, structure and exterior work is registered under {{naics:238190}}, and specialty trade work under {{naics:238990}}.",
       },
       {
         question: "Can RAS work around live utilities and traffic?",
@@ -569,7 +569,7 @@ export const capabilities: Capability[] = [
         },
         {
           label: "Stay compliant",
-          text: "Clean Water Act, NPDES/SWPPP, FOG and industrial discharge programs—backed by an EPA ID and HAZWOPER-trained crews.",
+          text: "Clean Water Act, NPDES/SWPPP, FOG and industrial discharge programs. Backed by {{epa}} and {{cred:hazwoper-40}}-trained crews.",
         },
         {
           label: "Proven at scale",
@@ -699,7 +699,7 @@ export const capabilities: Capability[] = [
       points: [
         {
           label: "Trained crews",
-          text: "40-hour HAZWOPER, FEMA incident management trained and confined space qualified.",
+          text: "Crews trained in {{cred:hazwoper-40}}, {{cred:fema-incident-management}} and {{cred:confined-space}}.",
         },
         {
           label: "Equipped to stabilize",
@@ -734,12 +734,12 @@ export const capabilities: Capability[] = [
       },
       {
         title: "Hazardous spill response",
-        text: "Containment and mitigation by HAZWOPER-trained crews.",
+        text: "Containment and mitigation by trained crews. Crews hold {{cred:hazwoper-40}} training.",
         icon: Biohazard,
       },
       {
         title: "Incident coordination",
-        text: "FEMA incident management–trained leadership on scene.",
+        text: "Trained incident leadership on scene. Leaders hold {{cred:fema-incident-management}} training.",
         icon: ClipboardCheck,
       },
     ],
@@ -758,7 +758,7 @@ export const capabilities: Capability[] = [
       "Hazardous materials & spill sites",
     ],
     proof: ["theme-park-resort"],
-    naics: ["562910"],
+    naics: ["562910", "562998"],
     credentials: ["hazwoper-40", "fema-incident-management", "confined-space", "cpr-first-aid-aed"],
     stats: [
       { icon: Clock3, value: "24/7/365", caption: "Emergency response" },
@@ -774,7 +774,7 @@ export const capabilities: Capability[] = [
       {
         question: "What emergencies does RAS respond to?",
         answer:
-          "RAS responds to infrastructure failures, flooding, water and mold damage, hazardous material spills, and disaster recovery events, with HAZWOPER 40– and FEMA incident management–trained crews.",
+          "RAS responds to infrastructure failures, flooding, water and mold damage, hazardous material spills, and disaster recovery events. Crews hold {{cred:hazwoper-40}} and {{cred:fema-incident-management}} training.",
       },
       {
         question: "Does RAS repair the cause after the emergency?",
@@ -974,7 +974,7 @@ export const capabilities: Capability[] = [
         },
         {
           label: "Self-sufficient teams",
-          text: "OSHA 10/30 and HAZWOPER 40 trained, with TWIC credential holders—from mobilization to demobilization.",
+          text: "Trained in {{training}}, from mobilization to demobilization.",
         },
         {
           label: "Contract-ready",
@@ -1029,7 +1029,7 @@ export const capabilities: Capability[] = [
       "Disaster recovery zones",
     ],
     proof: [],
-    naics: ["561210"],
+    naics: ["561210", "561990"],
     credentials: ["twic", "osha-10-30", "hazwoper-40", "cmmc-level-1"],
     stats: [
       { icon: Globe, value: "OCONUS", caption: "International support" },

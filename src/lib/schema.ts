@@ -6,7 +6,9 @@
  * @id so search engines see one connected entity.
  */
 import { capabilityStatement, coreCapabilities, companyInfo } from "@/data/company";
-import { about, fieldOffices, servedStates } from "@/data/content";
+import { about } from "@/data/content";
+import { branchOffices, contactOf, servedStates } from "./locations/model";
+import { locationSnapshot } from "./locations/snapshot";
 import { capabilityById, type Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
 import { markets, type Market } from "@/data/markets";
@@ -92,7 +94,7 @@ const serviceName = (division: Division) =>
 /** Every state RAS serves, plus the country, for Service.areaServed. */
 const serviceArea = (): Node[] => [
   { "@type": "Country", name: "United States" },
-  ...servedStates.map(state),
+  ...servedStates(locationSnapshot().areas).map(state),
 ];
 
 const allWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -183,7 +185,7 @@ function credentialNodes(items: PublicCredential[]) {
 }
 
 export function siteGraph(credentials: PublicCredential[] = []): Node[] {
-  const allStates = servedStates;
+  const allStates = servedStates(locationSnapshot().areas);
   const creds = credentialNodes(credentials);
   return [
     {
@@ -552,13 +554,13 @@ export function itemList(
 
 /** Field offices as sub-organizations, each with its city and state. */
 export function regionalOffices(): Node[] {
-  return fieldOffices.map((office) => ({
+  return branchOffices(locationSnapshot().offices).map((office) => ({
     "@type": "Organization",
     "@id": `${SITE_URL}/#${`${office.city}-${office.state}-office`.toLowerCase().replace(/[^a-z]+/g, "-")}`,
-    name: `${SITE_NAME} — ${office.city}, ${office.state} ${office.region}`,
+    name: `${SITE_NAME} — ${office.city}, ${office.state} ${office.label}`,
     parentOrganization: ref(ids.organization),
-    telephone: office.tel.replace(/^tel:/, ""),
-    email: office.email,
+    telephone: contactOf(office).tel.replace(/^tel:/, ""),
+    email: contactOf(office).email,
     address: {
       "@type": "PostalAddress",
       addressLocality: office.city,

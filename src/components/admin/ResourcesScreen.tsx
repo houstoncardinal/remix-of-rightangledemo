@@ -112,7 +112,7 @@ export function ResourcesScreen() {
         <Panel
           fill
           title="Registrations"
-          subtitle="Live from Credentials"
+          subtitle="Live from Licenses & Credentials"
           action={
             <Link
               to="/admin/credentials"

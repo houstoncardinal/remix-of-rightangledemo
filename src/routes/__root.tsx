@@ -22,7 +22,10 @@ import { siteGraph } from "@/lib/schema";
 
 import { IconSprite } from "@/components/site/icons";
 import { CredentialsProvider, credentialsQuery } from "@/components/site/credentials/context";
-import { setCredentialSnapshot } from "@/lib/credentials/snapshot";
+import { setCredentialSnapshot, setLocationPhrases } from "@/lib/credentials/snapshot";
+import { LocationsProvider, locationsQuery } from "@/components/site/locations/context";
+import { locationPhrases } from "@/lib/locations/model";
+import { setLocationSnapshot } from "@/lib/locations/snapshot";
 function NotFoundComponent() {
   return <NotFoundPage />;
 }
@@ -69,10 +72,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Live credentials (Supabase), read on every server render so /admin edits
   // appear on the next page load. Never throws: an outage returns the last
   // good copy or an empty, "unavailable" set.
+  // Locations (/admin › Locations) load the same way for every map.
   loader: async ({ context }) => {
-    const credentials = await context.queryClient.ensureQueryData(credentialsQuery);
+    const [credentials, locations] = await Promise.all([
+      context.queryClient.ensureQueryData(credentialsQuery),
+      context.queryClient.ensureQueryData(locationsQuery),
+    ]);
+    setLocationSnapshot(locations);
+    setLocationPhrases(locationPhrases(locations));
     setCredentialSnapshot(credentials);
-    return { credentials };
+    return { credentials, locations };
   },
   // The provider refreshes credentials itself; don't refetch on every navigation.
   shouldReload: false,
@@ -159,7 +168,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { credentials } = Route.useLoaderData();
+  const { credentials, locations } = Route.useLoaderData();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useSiteAnalytics();
 
@@ -168,30 +177,34 @@ function RootComponent() {
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname === REVIEW_PATH) {
     return (
       <QueryClientProvider client={queryClient}>
-        <CredentialsProvider initial={credentials}>
-          {/* Required: nested routes render here. */}
-          <Outlet />
-        </CredentialsProvider>
+        <LocationsProvider initial={locations}>
+          <CredentialsProvider initial={credentials}>
+            {/* Required: nested routes render here. */}
+            <Outlet />
+          </CredentialsProvider>
+        </LocationsProvider>
       </QueryClientProvider>
     );
   }
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CredentialsProvider initial={credentials}>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-3 focus:font-display focus:font-semibold focus:uppercase focus:text-primary-foreground"
-        >
-          Skip to content
-        </a>
-        <Header />
-        <main id="main">
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </main>
-        <Footer />
-      </CredentialsProvider>
+      <LocationsProvider initial={locations}>
+        <CredentialsProvider initial={credentials}>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-3 focus:font-display focus:font-semibold focus:uppercase focus:text-primary-foreground"
+          >
+            Skip to content
+          </a>
+          <Header />
+          <main id="main">
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </main>
+          <Footer />
+        </CredentialsProvider>
+      </LocationsProvider>
     </QueryClientProvider>
   );
 }

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Factory, Layers, MapPinned } from "lucide-react";
 import { ArrowRight } from "@/components/site/icons";
 
 import { pastPerformance } from "@/data/company";
@@ -8,15 +7,7 @@ import { markets } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { projectDetails, projectLink } from "@/data/panels";
 import { cn } from "@/lib/utils";
-import {
-  BandHeading,
-  BandIcon,
-  LandingHero,
-  PanelStrip,
-  PartnerBand,
-  PillarBand,
-  StatBand,
-} from "./Landing";
+import { BandHeading, BandIcon, LandingHero, PanelStrip, PartnerBand, PillarBand } from "./Landing";
 import { industryIcon, marketIcon } from "./MarketPage";
 import { ButtonLink, CheckList, Reveal } from "./Shared";
 import { useFill } from "./credentials/context";
@@ -220,16 +211,6 @@ export function MarketsPage() {
           ...projectLink(item),
         }))}
         action={{ label: "View capabilities", to: "/capabilities" }}
-      />
-
-      <StatBand
-        label="Markets by the numbers"
-        stats={[
-          { icon: Layers, value: "4", label: "Markets", caption: "One accountable partner" },
-          { icon: Factory, value: "9", label: "Industries", caption: "Served nationwide" },
-          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
-          { icon: MapPinned, value: "Nationwide", caption: "& OCONUS deployment" },
-        ]}
       />
 
       <PartnerBand />

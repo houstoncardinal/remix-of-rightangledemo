@@ -19,7 +19,7 @@ import {
   Inbox,
   LayoutDashboard,
   LifeBuoy,
-  Megaphone,
+  MapPin,
   Menu,
   Newspaper,
   PenLine,
@@ -47,6 +47,7 @@ export type AdminPath =
   | "/admin/blog"
   | "/admin/website"
   | "/admin/credentials"
+  | "/admin/locations"
   | "/admin/support"
   | "/admin/resources"
   | "/admin/launch-review";
@@ -117,13 +118,19 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
         to: "/admin/website",
         label: "Website & SEO",
         icon: Globe2,
-        hint: "Announcement banner, pages, search snippets",
+        hint: "Pages, search snippets, site health and data",
       },
       {
         to: "/admin/credentials",
-        label: "Credentials",
+        label: "Licenses & Credentials",
         icon: BadgeCheck,
         hint: "Licenses, registrations, training and NAICS codes",
+      },
+      {
+        to: "/admin/locations",
+        label: "Locations",
+        icon: MapPin,
+        hint: "Headquarters, offices and service areas on the maps",
       },
       {
         to: "/admin/blog",
@@ -193,7 +200,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
     today.data?.current
       .flatMap((day) => day.recent)
       .filter((entry) => Date.now() - new Date(entry.t).getTime() < 5 * 60_000).length ?? 0;
-  const bannerLive = data?.settings.announcement.enabled ?? false;
   const current = ALL_ITEMS.find((item) => item.to === pathname)?.to ?? "/admin";
 
   const counts: Partial<Record<AdminPath, number>> = {
@@ -311,11 +317,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
           )}
         />
         {storageLabel}
-        {bannerLive ? (
-          <span className="ml-auto inline-flex items-center gap-1 text-brand">
-            <Megaphone className="size-3" aria-hidden="true" /> Banner on
-          </span>
-        ) : null}
       </p>
       <a
         href="/"
@@ -524,10 +525,18 @@ function CreateMenu() {
       search: { new: 1 },
     },
     {
-      to: "/admin/website",
-      label: "Announcement",
-      hint: "Banner across the site",
-      icon: Megaphone,
+      to: "/admin/credentials",
+      label: "License or credential",
+      hint: "Shows on the website",
+      icon: BadgeCheck,
+      search: { new: 1 },
+    },
+    {
+      to: "/admin/locations",
+      label: "Office location",
+      hint: "Adds a pin to every map",
+      icon: MapPin,
+      search: { new: "office" },
     },
     {
       to: "/admin/support",
@@ -596,7 +605,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   const list = useRef<HTMLUListElement>(null);
 
   const items = useMemo<PaletteItem[]>(() => {
-    const go = (to: AdminPath, search?: Record<string, number>) => () => {
+    const go = (to: AdminPath, search?: Record<string, number | string>) => () => {
       onClose();
       void navigate({ to, ...(search ? { search } : {}) } as never);
     };
@@ -622,12 +631,28 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         run: go("/admin/blog", { new: 1 }),
       },
       {
-        id: "banner",
+        id: "new-credential",
         group: "Actions",
-        label: "Post an announcement banner",
-        hint: "Website & SEO",
-        icon: Megaphone,
-        run: go("/admin/website"),
+        label: "Add a license or credential",
+        hint: "Licenses & Credentials",
+        icon: BadgeCheck,
+        run: go("/admin/credentials", { new: 1 }),
+      },
+      {
+        id: "new-office",
+        group: "Actions",
+        label: "Add an office location",
+        hint: "Locations",
+        icon: MapPin,
+        run: go("/admin/locations", { new: "office" }),
+      },
+      {
+        id: "new-area",
+        group: "Actions",
+        label: "Add a service area",
+        hint: "Locations",
+        icon: MapPin,
+        run: go("/admin/locations", { new: "area" }),
       },
       {
         id: "ticket",

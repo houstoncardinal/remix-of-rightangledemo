@@ -86,7 +86,7 @@ describe("seed", () => {
 
   it("computes live counts from the records", () => {
     // 20 NAICS codes in the seed; the 3 not in SAM.gov start hidden.
-    expect(credentialStats(seed)).toEqual({ states: 7, naics: 17, training: 6 });
+    expect(credentialStats(seed)).toEqual({ states: 7, naics: 20, training: 6 });
     expect(licensedStates(seed)).toEqual([
       "California",
       "Arizona",
@@ -181,8 +181,8 @@ describe("blog articles (Markdown)", () => {
     expect(values["naics_primary"]).toBe(
       "NAICS 236220 (Commercial and Institutional Building Construction)",
     );
-    expect(values["naics_count"]).toBe("17");
-    expect(values["naics:561990"]).toBeUndefined();
+    expect(values["naics_count"]).toBe("20");
+    expect(values["naics:561990"]).toContain("561990");
   });
 
   it("offers the licensed-since year and any credential by slug", () => {

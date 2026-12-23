@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "@/components/site/icons";
 
-import { contact, contactForm, fieldOfficeSummary } from "@/data/content";
+import { contact, contactForm } from "@/data/content";
 import {
   INDEED_URL,
   CONTACT_EMAIL,
@@ -27,7 +27,7 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { companyInfo } from "@/data/company";
 import { ofCategory, shownNumber } from "@/lib/credentials/model";
-import { useCredentials } from "./credentials/context";
+import { useCredentials, useFill } from "./credentials/context";
 import { CoveragePanel, LocationDirectory } from "./CoverageMap";
 import { FederalCredentials } from "./FederalCredentials";
 import { PrivacyNotice } from "./PrivacyNotice";
@@ -86,6 +86,7 @@ const MESSAGE_MAX = 4000;
 
 export function ContactPage() {
   const poc = companyInfo.pointOfContact;
+  const { fill } = useFill();
   const [sent, setSent] = useState<false | "saved" | "mailto">(false);
   const [sending, setSending] = useState(false);
   const [interests, setInterests] = useState<string[]>([]);
@@ -999,7 +1000,9 @@ export function ContactPage() {
             title="Coast to coast. One number."
             description={
               <ContactText
-                text={`Our corporate headquarters is in Anaheim, California, with ${fieldOfficeSummary}. West, Southwest, Midwest, Southeast and Northeast regional teams cover their states, and crews deploy nationwide—and OCONUS. Every location is reached at ${OFFICE_PHONE}.`}
+                text={fill(
+                  `Our corporate headquarters is in {{hq_city}}, with {{office_summary}}. {{area_names}} regional teams cover their states, and crews deploy nationwide—and OCONUS. Every location is reached at ${OFFICE_PHONE}.`,
+                )}
               />
             }
           />

@@ -20,8 +20,8 @@ import {
 import { ArrowRight, ArrowUpRight, MapPin } from "@/components/site/icons";
 import { useMemo, useState } from "react";
 
-import { fieldOffices, fieldOfficeSummary } from "@/data/content";
 import { CoveragePanel } from "../CoverageMap";
+import { useFill } from "../credentials/context";
 import { EMPLOYMENT_TYPES, jobLocation, payRange, postedAgo, type Job } from "@/data/careers";
 import { INDEED_URL, divisionBySlug, divisions } from "@/data/site";
 import { cn } from "@/lib/utils";
@@ -34,6 +34,7 @@ import { altFor, srcSetFor } from "@/data/image-catalog";
 const ALL = "";
 
 export function CareersPage({ jobs }: { jobs: Job[] }) {
+  const { fill } = useFill();
   const [query, setQuery] = useState("");
   const [division, setDivision] = useState(ALL);
   const [state, setState] = useState(ALL);
@@ -276,7 +277,10 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
               {
                 icon: Users,
                 title: "One accountable team",
-                text: `Headquartered in Anaheim, CA, with field offices in ${fieldOffices.map((item) => `${item.city}, ${item.state}`).join("; ")}—and crews nationwide.`,
+                text:
+                  fill(
+                    "Headquartered in {{hq_city}}, with field offices in {{office_places}}—and crews nationwide.",
+                  ) || "Field offices across the country—and crews nationwide.",
               },
             ].map((item, index) => (
               <Reveal as="li" key={item.title} delay={index * 60} className="h-full">
@@ -302,7 +306,9 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
             id="locations-title"
             eyebrow="Where we work"
             title="Based coast to coast. Deployed nationwide."
-            lead={`Our corporate headquarters is in Anaheim, California, with ${fieldOfficeSummary}. Crews travel to project sites in all 50 states and OCONUS. Select any location for its contact line.`}
+            lead={fill(
+              "Our corporate headquarters is in {{hq_city}}, with {{office_summary}}. Crews travel to project sites in all 50 states and OCONUS. Select any location for its contact line.",
+            )}
           />
           <Reveal className="mt-8">
             <CoveragePanel layout="side" />

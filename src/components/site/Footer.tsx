@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Linkedin, Siren } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { ChevronDown, Linkedin, Siren } from "lucide-react";
 import { ArrowUpRight, Mail, MapPin, Phone, Star } from "@/components/site/icons";
 
 import {
@@ -27,7 +28,7 @@ import { AddressText, Email } from "./Shared";
 /** Footer link; styles live in styles.css (.footer-link). */
 const linkClass = "footer-link";
 const headingClass =
-  "font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand-ink";
+  "font-display text-[0.76rem] font-semibold uppercase tracking-[0.2em] text-brand-ink";
 
 const company: { label: string; to?: SitePath; href?: string }[] = [
   { label: "About", to: "/about-us" },
@@ -40,6 +41,58 @@ const company: { label: string; to?: SitePath; href?: string }[] = [
   { label: "Contact", to: "/contact" },
 ];
 
+/** A link group: a tap-to-open row on phones, an always-open column from lg. */
+function LinkGroup({
+  title,
+  rows,
+  className,
+  children,
+}: {
+  title: string;
+  /** From xl the list runs down this many rows, then into a second column. */
+  rows?: "xl:grid-rows-3" | "xl:grid-rows-4";
+  className?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <nav aria-label={title} className={cn("border-b border-border lg:border-0", className)}>
+      <h2>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((value) => !value)}
+          className={cn(
+            headingClass,
+            "flex min-h-12 w-full items-center justify-between text-left lg:pointer-events-none lg:min-h-0 lg:cursor-default",
+          )}
+        >
+          {title}
+          <ChevronDown
+            className={cn("size-4 text-brand transition-transform lg:hidden", open && "rotate-180")}
+            aria-hidden="true"
+          />
+        </button>
+      </h2>
+      <ul
+        id={id}
+        className={cn(
+          "pb-3 lg:mt-2.5 lg:block lg:pb-0",
+          open ? "block" : "hidden",
+          rows && [
+            "sm:columns-2 sm:gap-x-8 lg:columns-auto xl:grid xl:grid-flow-col xl:gap-x-6",
+            rows,
+          ],
+        )}
+      >
+        {children}
+      </ul>
+    </nav>
+  );
+}
+
 export function Footer() {
   const year = new Date().getFullYear();
   // License and registration numbers, live from /admin › Credentials (Footer placement).
@@ -50,29 +103,67 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border bg-card text-foreground">
-      <div className="site-container grid grid-cols-2 gap-x-6 gap-y-9 py-10 sm:gap-x-10 lg:grid-cols-[0.7fr_0.75fr_1.1fr_1.3fr] lg:gap-x-8 lg:py-12 xl:grid-cols-[1.15fr_0.65fr_0.7fr_1.05fr_1.3fr] xl:gap-x-10">
-        {/* Brand — a slim row on laptops, a column on wide screens. */}
-        <div className="col-span-2 sm:col-span-1 lg:col-span-4 lg:flex lg:items-center lg:gap-10 lg:border-b lg:border-border lg:pb-8 xl:col-span-1 xl:block xl:border-0 xl:pb-0">
-          <Link to="/" aria-label="Right Angle Solutions home" className="inline-block shrink-0">
-            <img
-              src="/brand/ras-logo.svg"
-              alt="RAS — Right Angle Solutions"
-              width={176}
-              height={87}
-              className="h-14 w-auto"
-              loading="lazy"
-            />
-          </Link>
-          <CredentialText
-            className="mt-4 max-w-sm text-[0.92rem] leading-relaxed text-muted-foreground lg:mt-0 lg:max-w-xl lg:flex-1 xl:mt-4 xl:max-w-sm"
-            text="Integrated construction, technical services, and workforce solutions for the most demanding commercial, industrial, and government organizations. Right Angle Solutions, Inc. is headquartered in Anaheim, California. RAS is an {{mbe_name}}. Licensed under {{cslb}}. Registered for federal work with {{sam_ids}}."
-          />
-          <div className="mt-5 flex items-center gap-3 lg:mt-0 xl:mt-5">
+      <div className="site-container py-7 lg:py-8">
+        {/* Brand and the two numbers people need, on one line from lg (the
+            description drops out between lg and xl to make room). */}
+        <div className="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div className="flex items-center gap-5 sm:gap-6">
+            <Link to="/" aria-label="Right Angle Solutions home" className="shrink-0">
+              <img
+                src="/brand/ras-logo.svg"
+                alt="RAS — Right Angle Solutions"
+                width={176}
+                height={87}
+                className="h-11 w-auto sm:h-12"
+                loading="lazy"
+              />
+            </Link>
+            <div className="border-l border-border pl-5 text-[0.86rem] leading-snug text-muted-foreground sm:pl-6 lg:hidden xl:block">
+              <p className="max-w-[24rem]">
+                Integrated construction, technical services and workforce solutions for government,
+                industrial and commercial clients.
+              </p>
+              <CredentialText
+                className="mt-1 hidden font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-brand-ink sm:block"
+                text="{{mbe}} · Anaheim, California"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3 lg:shrink-0 lg:flex-nowrap">
+            <a
+              href={EMERGENCY_TEL}
+              className="group flex min-h-12 items-center gap-2.5 rounded-sm bg-safety-red px-3 text-white transition-colors hover:bg-safety-red-hover sm:px-4"
+            >
+              <Siren className="size-4 shrink-0" aria-hidden="true" />
+              <span className="leading-none">
+                <span className="block font-display text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-white/85">
+                  24/7 Emergency
+                </span>
+                <span className="mt-1 block whitespace-nowrap font-display text-[0.98rem] font-semibold tracking-[0.02em]">
+                  {EMERGENCY_PHONE}
+                </span>
+              </span>
+            </a>
+            <a
+              href={OFFICE_TEL}
+              className="group flex min-h-12 items-center gap-2.5 rounded-sm border border-border px-3 text-brand-ink transition-colors hover:border-brand sm:px-4"
+            >
+              <Phone className="size-4 shrink-0 text-brand" aria-hidden="true" />
+              <span className="leading-none">
+                <span className="block font-display text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Office
+                </span>
+                <span className="mt-1 block whitespace-nowrap font-display text-[0.98rem] font-semibold tracking-[0.02em] group-hover:text-brand">
+                  {OFFICE_PHONE}
+                </span>
+              </span>
+            </a>
             <a
               href={SERVICE_REQUEST_URL}
               target="_blank"
               rel="noreferrer"
-              className="group inline-flex min-h-11 items-center gap-2.5 rounded-sm bg-brand px-5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
+              className="group col-span-2 inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
             >
               Request service
               <ArrowUpRight
@@ -86,7 +177,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Right Angle Solutions on LinkedIn"
-                className="grid size-11 shrink-0 place-items-center rounded-sm border border-border text-brand transition-colors hover:border-brand hover:bg-brand hover:text-primary-foreground"
+                className="grid size-12 shrink-0 place-items-center rounded-sm border border-border text-brand transition-colors hover:border-brand hover:bg-brand hover:text-primary-foreground"
               >
                 <Linkedin
                   className="size-5"
@@ -99,67 +190,11 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Contact — high on phones, last column on desktop. */}
-        <address className="col-span-2 not-italic sm:col-span-1 lg:order-last">
-          <h2 className={headingClass}>Contact</h2>
-          <ul className="mt-3 space-y-1.5">
-            <li>
-              <a href={EMERGENCY_TEL} className="group flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-safety-red text-white transition-colors group-hover:bg-safety-red-hover">
-                  <Siren className="size-4" aria-hidden="true" />
-                </span>
-                <span className="leading-tight">
-                  <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-safety-red">
-                    24/7 Emergency
-                  </span>
-                  <span className="font-display text-[1.1rem] font-semibold tracking-[0.02em] text-safety-red group-hover:text-safety-red-hover">
-                    {EMERGENCY_PHONE}
-                  </span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a href={OFFICE_TEL} className="group flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mist-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                  <Phone className="size-4" aria-hidden="true" />
-                </span>
-                <span className="leading-tight">
-                  <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    Office
-                  </span>
-                  <span className="font-display text-[1.1rem] font-semibold tracking-[0.02em] text-brand-ink group-hover:text-brand">
-                    {OFFICE_PHONE}
-                  </span>
-                </span>
-              </a>
-            </li>
-            {[CONTACT_EMAIL, INFO_EMAIL].map((address) => (
-              <li key={address}>
-                <a href={`mailto:${address}`} className={cn(linkClass, "gap-3 text-[0.875rem]")}>
-                  <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                  <Email address={address} />
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href={MAP_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-start gap-3 text-[0.875rem] leading-snug text-muted-foreground transition-colors hover:text-brand"
-              >
-                <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                <AddressText lines={HEADQUARTERS_LINES} />
-              </a>
-            </li>
-          </ul>
-        </address>
-
-        <nav aria-label="Company">
-          <h2 className={headingClass}>Company</h2>
-          <ul className="mt-2">
+        {/* Directory: four aligned columns from lg; tap-to-open groups on phones. */}
+        <div className="grid lg:grid-cols-[repeat(4,auto)] lg:justify-between lg:gap-x-8 lg:pt-6">
+          <LinkGroup title="Company" rows="xl:grid-rows-4">
             {company.map((item) => (
-              <li key={item.label}>
+              <li key={item.label} className="break-inside-avoid">
                 {item.href ? (
                   <a href={item.href} target="_blank" rel="noreferrer" className={linkClass}>
                     {item.label}
@@ -172,32 +207,26 @@ export function Footer() {
                 )}
               </li>
             ))}
-          </ul>
-        </nav>
+          </LinkGroup>
 
-        <nav aria-label="Divisions">
-          <h2 className={headingClass}>Divisions</h2>
-          <ul className="mt-2">
+          <LinkGroup title="Divisions" rows="xl:grid-rows-3">
             {divisions.map((division) => (
-              <li key={division.path}>
-                <Link to={division.path} className={cn(linkClass, "gap-2.5")}>
+              <li key={division.path} className="break-inside-avoid">
+                <Link to={division.path} className={cn(linkClass, "gap-2")}>
                   <img
                     src={division.icon.dark}
                     alt=""
                     width={36}
                     height={50}
-                    className="h-[1.05rem] w-4 shrink-0 object-contain"
+                    className="h-[0.95rem] w-3.5 shrink-0 object-contain"
                   />
                   {division.title}
                 </Link>
               </li>
             ))}
-          </ul>
-        </nav>
+          </LinkGroup>
 
-        <nav aria-label="Capabilities" className="col-span-2 lg:col-span-1">
-          <h2 className={headingClass}>Capabilities</h2>
-          <ul className="mt-2 sm:columns-2 sm:gap-x-10 lg:columns-1">
+          <LinkGroup title="Capabilities" rows="xl:grid-rows-4">
             {coreCapabilities.map((capability) => (
               <li key={capability.id} className="break-inside-avoid">
                 <Link to={capability.path} className={linkClass}>
@@ -205,17 +234,46 @@ export function Footer() {
                 </Link>
               </li>
             ))}
-          </ul>
-        </nav>
+          </LinkGroup>
+
+          <address className="pt-5 not-italic lg:pt-0">
+            <h2 className={headingClass}>Headquarters</h2>
+            <ul className="mt-2.5 space-y-1.5 text-[0.86rem]">
+              <li>
+                <a
+                  href={MAP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-start gap-2.5 leading-snug text-muted-foreground transition-colors hover:text-brand"
+                >
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <AddressText lines={HEADQUARTERS_LINES} />
+                </a>
+              </li>
+              {[CONTACT_EMAIL, INFO_EMAIL].map((address) => (
+                <li key={address}>
+                  <a
+                    href={`mailto:${address}`}
+                    className={cn(linkClass, "min-h-7 gap-2.5 text-[0.86rem]")}
+                  >
+                    <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />
+                    <Email address={address} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </address>
+        </div>
       </div>
 
-      <div className="border-t border-border">
-        <div className="site-container flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-          <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-            <p>©{year} Right Angle Solutions. All rights reserved.</p>
+      {/* Legal bar: copyright, live license and registration numbers, policies. */}
+      <div className="border-t border-border bg-tint/60">
+        <div className="site-container flex flex-col gap-2.5 py-4 text-[0.8rem] text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div className="flex flex-col gap-1.5 xl:flex-row xl:items-center xl:gap-6">
+            <p className="whitespace-nowrap">©{year} Right Angle Solutions, Inc.</p>
             {ids.length ? (
               <ul
-                className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+                className="flex flex-wrap gap-x-4 gap-y-1 font-display text-[0.72rem] font-semibold uppercase tracking-[0.12em]"
                 aria-label="Licenses and registrations"
               >
                 {ids.map((id) => (
@@ -226,10 +284,7 @@ export function Footer() {
               </ul>
             ) : null}
           </div>
-          <nav
-            aria-label="Legal"
-            className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground"
-          >
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
             <Link
               to="/privacy-policy"
               className="inline-flex min-h-8 items-center hover:text-brand"

@@ -21,6 +21,7 @@ import {
   type CredentialSet,
 } from "@/lib/credentials/model";
 import { setCredentialSnapshot } from "@/lib/credentials/snapshot";
+import { useLocations } from "../locations/context";
 
 export const credentialsQuery = queryOptions({
   queryKey: ["public-credentials"] as const,
@@ -62,11 +63,13 @@ export function CredentialsProvider({
       : current;
 
   const today = todayPacific();
+  // Location values ({{office_summary}}, {{served_state_count}}…) fill the same copy.
+  const places = useLocations().phrases;
   const value = useMemo<Value>(() => {
     const items = visible(set.items, today);
     const next = { ...set, items };
-    return { ...next, phrases: phrases(items) };
-  }, [set, today]);
+    return { ...next, phrases: { ...places, ...phrases(items) } };
+  }, [set, today, places]);
   setCredentialSnapshot(value);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

@@ -3,15 +3,7 @@ import { Quote } from "lucide-react";
 import { ArrowRight, ArrowUpRight, Phone, Star } from "@/components/site/icons";
 
 import { headlineFigures, pastPerformance } from "@/data/company";
-import {
-  industries,
-  fieldOffices,
-  fieldOfficeSummary,
-  serviceRegions,
-  supplierPartners,
-  testimonials,
-  why,
-} from "@/data/content";
+import { industries, supplierPartners, testimonials, why } from "@/data/content";
 import { EMERGENCY_PHONE, EMERGENCY_TEL, REVIEW_URL } from "@/data/site";
 import { whyFaqs } from "@/data/faqs";
 import { markets } from "@/data/markets";
@@ -140,52 +132,42 @@ export function WhyChoosePage() {
         action={{ label: "Full capability statement", to: "/capabilities" }}
       />
 
-      {/* Coverage */}
+      {/* Coverage: a compact header row over a full-width map that fits the screen. */}
       <section id="coverage" aria-labelledby="coast-title" className="scroll-mt-28 bg-background">
-        <div className="site-container grid gap-6 py-11 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-12 lg:py-16">
-          <Reveal>
-            <p className="eyebrow tracking-[0.24em]">Nationwide &amp; OCONUS</p>
-            <h2
-              id="coast-title"
-              className="display-title mt-2 text-[2.1rem] text-brand-ink sm:text-[2.6rem]"
-            >
-              {why.coast.title}
-            </h2>
-            <p className="mt-3 text-[1.05rem] leading-relaxed text-muted-foreground">
-              {why.coast.text} Our corporate headquarters is in Anaheim, California, with{" "}
-              {fieldOfficeSummary}, plus regional teams that deploy anywhere in the country—and
-              beyond it.
-            </p>
-            <ul className="mt-5 grid grid-cols-3 divide-x divide-border rounded-md border border-border bg-card text-center">
-              {[
-                [`HQ + ${fieldOffices.length}`, "Field offices"],
-                [String(serviceRegions.length - 1), "Regional teams"],
-                ["50 + OCONUS", "Deployment"],
-              ].map(([value, label]) => (
-                <li key={label} className="px-2 py-3">
-                  <span className="block font-display text-[1.15rem] font-bold leading-none text-brand-ink">
-                    {value}
-                  </span>
-                  <span className="mt-1.5 block font-display text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    {label}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/contact"
-              hash="offices"
-              className="group mt-5 inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand underline-offset-4 hover:underline"
-            >
-              Office addresses &amp; contacts
-              <ArrowRight
-                className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-            </Link>
+        <div className="site-container py-11 sm:py-12 lg:py-14">
+          <Reveal className="grid gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end lg:gap-14">
+            <div>
+              <p className="eyebrow tracking-[0.24em]">Nationwide &amp; OCONUS</p>
+              <h2
+                id="coast-title"
+                className="display-title mt-2 text-[2.1rem] text-brand-ink sm:text-[2.6rem] lg:text-[2.9rem]"
+              >
+                {why.coast.title}
+              </h2>
+            </div>
+            <div className="lg:pb-1">
+              <p className="text-[1.02rem] leading-relaxed text-muted-foreground">
+                {why.coast.text}{" "}
+                {fillText(
+                  "Our corporate headquarters is in {{hq_city}}, with {{office_summary}}, plus regional teams that deploy anywhere in the country—and beyond it.",
+                  phrases,
+                )}
+              </p>
+              <Link
+                to="/contact"
+                hash="offices"
+                className="group mt-2 inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand underline-offset-4 hover:underline"
+              >
+                Office addresses &amp; contacts
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
           </Reveal>
-          <Reveal delay={120} className="min-w-0">
-            <CoveragePanel />
+          <Reveal delay={100} className="mt-5 min-w-0 lg:mt-7">
+            <CoveragePanel layout="side" />
           </Reveal>
         </div>
       </section>

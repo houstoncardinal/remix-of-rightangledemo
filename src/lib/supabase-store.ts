@@ -159,8 +159,47 @@ export async function supabaseKV(): Promise<KV> {
     return out;
   };
 
+  /** Many records in one query per table (chunked to keep URLs short). */
+  const getMany = async <T>(keys: string[]) => {
+    const out = new Map<string, T>();
+    const groups = new Map<string, { column: "id" | "key"; ids: Map<string, string> }>();
+    for (const key of keys) {
+      const t = target(key);
+      if (t.kind === "file") continue;
+      const table = t.kind === "row" ? t.table : "app_state";
+      const group = groups.get(table) ?? {
+        column: t.kind === "row" ? "id" : "key",
+        ids: new Map(),
+      };
+      group.ids.set(t.kind === "row" ? t.id : t.key, key);
+      groups.set(table, group);
+    }
+    await Promise.all(
+      [...groups].flatMap(([table, group]) => {
+        const ids = [...group.ids.keys()];
+        const chunks: string[][] = [];
+        for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+        return chunks.map(async (chunk) => {
+          const valueColumn = table === "app_state" ? "value" : "data";
+          const { data, error } = await db
+            .from(table)
+            .select(`${group.column}, ${valueColumn}`)
+            .in(group.column, chunk);
+          fail(error, `read many ${table}`);
+          for (const row of (data ?? []) as unknown as Record<string, unknown>[]) {
+            const key = group.ids.get(String(row[group.column]));
+            if (key && row[valueColumn] !== null && row[valueColumn] !== undefined)
+              out.set(key, row[valueColumn] as T);
+          }
+        });
+      }),
+    );
+    return out;
+  };
+
   return {
     mode: "supabase",
+    getMany,
     get: async <T>(key: string) => {
       const t = target(key);
       if (t.kind === "file") return null;

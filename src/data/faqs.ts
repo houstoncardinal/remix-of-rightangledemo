@@ -3,13 +3,13 @@
  * Every answer restates facts published elsewhere on the site.
  */
 import type { Market } from "./markets";
-import { fieldOffices, fieldOfficeSummary, servedStates } from "./content";
 import { companyInfo, coreCapabilities, specialEquipment } from "./company";
 import { EMERGENCY_PHONE, OFFICE_PHONE, divisions, type Division } from "./site";
 
 /**
- * An answer may use {{tokens}} for credential details (UEI, licenses, NAICS…).
- * They are filled from the live records in /admin › Credentials wherever the
+ * An answer may use {{tokens}} for credential details (UEI, licenses, NAICS…)
+ * and locations ({{hq_city}}, {{office_summary}}…). They are filled from the
+ * live records in /admin › Credentials and /admin › Locations wherever the
  * FAQ is shown or put in structured data (see fillText in
  * src/lib/credentials/model.ts); {{!token}} hides the answer if it's missing.
  */
@@ -33,7 +33,8 @@ const listSentence = (items: string[]) =>
 
 export const coverageFaq: Faq = {
   question: "Where does Right Angle Solutions provide services?",
-  answer: `RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate headquarters is in Anaheim, California, with ${fieldOfficeSummary}, and regional teams serving ${servedStates.join(", ")}—with crews that deploy anywhere in the country.`,
+  answer:
+    "RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate headquarters is in {{hq_city}}, with {{office_summary}}, and regional teams serving {{served_states}}—with crews that deploy anywhere in the country.",
 };
 
 /** Bonding capacity, live from /admin › Credentials (dropped if the record is hidden). */
@@ -109,7 +110,7 @@ export const whyFaqs: Faq[] = [
   },
   {
     question: "How quickly can RAS mobilize?",
-    answer: `Our 24/7/365 emergency line (${EMERGENCY_PHONE}) is answered around the clock. Crews, equipment and resources mobilize on compressed timelines from our corporate office in Anaheim, California, and field offices in ${listSentence(fieldOffices.map((office) => `${office.city}, ${office.stateName}`))}.`,
+    answer: `Our 24/7/365 emergency line (${EMERGENCY_PHONE}) is answered around the clock. Crews, equipment and resources mobilize on compressed timelines from our corporate office in {{hq_city}}, and field offices in {{office_places}}.`,
   },
   {
     question: "What safety credentials do RAS crews hold?",

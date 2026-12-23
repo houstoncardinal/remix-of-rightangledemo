@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   BadgeCheck,
   CheckCircle2,
-  ChevronDown,
   ExternalLink,
   FileUp,
   ImageUp,
@@ -17,7 +16,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   CATEGORIES,
@@ -42,7 +41,7 @@ import {
   type LiveStatus,
   type useCredentialActions,
 } from "./credentials-data";
-import { Button, Drawer, Field, inputClass } from "./kit";
+import { Button, Drawer, DrawerFooter, Field, FormSection, SwitchRow, inputClass } from "./kit";
 
 const STATES = [
   "Alabama",
@@ -151,7 +150,6 @@ export function CredentialEditor({
   const [form, setForm] = useState<CredentialInput>(start);
   const [classesText, setClassesText] = useState(start.classifications.join("\n"));
   const [slugEdited, setSlugEdited] = useState(Boolean(item));
-  const [more, setMore] = useState(false);
   const [problem, setProblem] = useState("");
   const [saving, setSaving] = useState(false);
   const isNew = !item;
@@ -264,62 +262,123 @@ export function CredentialEditor({
   return (
     <Drawer
       label={isNew ? "Add credential" : `Edit ${item.name}`}
-      title={isNew ? "Add a credential" : "Edit credential"}
-      subtitle={isNew ? "It shows on the website as soon as you save." : item.name}
+      title={isNew ? "Add a license or credential" : form.name || "Edit credential"}
+      icon={<CredentialIcon name={form.icon || TYPE_ICON[form.category]} />}
+      subtitle={
+        isNew
+          ? "It shows on the website as soon as you save."
+          : `${TYPE_LABELS[form.category]}${form.number ? ` · ${form.number}` : ""}`
+      }
       onClose={close}
       width="max-w-2xl"
+      onSubmit={() => void save()}
+      sections={[
+        { id: "cred-basics", label: "Details", required: true, done: Boolean(form.name.trim()) },
+        ...(show.dates
+          ? [
+              {
+                id: "cred-dates",
+                label: "Dates",
+                done: Boolean(form.issueDate || form.expirationDate),
+              },
+            ]
+          : []),
+        { id: "cred-website", label: "Website" },
+        {
+          id: "cred-record",
+          label: "Record check",
+          done: form.private.verificationStatus === "verified",
+        },
+        { id: "cred-more", label: "More" },
+      ]}
       footer={
-        <>
-          <div className="min-w-0 flex-1">
-            {problem ? (
-              <p className="flex items-start gap-2 text-[0.84rem] text-rose-700" role="alert">
+        <DrawerFooter
+          shortcut
+          error={Boolean(problem)}
+          message={
+            problem ? (
+              <>
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {problem}
-              </p>
-            ) : item ? (
+              </>
+            ) : undefined
+          }
+          start={
+            item ? (
               <Button variant="ghost" onClick={remove} className="text-rose-700 hover:bg-rose-50">
                 <Trash2 className="size-4" /> Remove
               </Button>
-            ) : null}
-          </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={close}>
-              Cancel
-            </Button>
-            <Button onClick={save} disabled={saving || !form.name.trim()}>
-              {saving ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <CheckCircle2 className="size-4" />
-              )}
-              {saving ? "Saving…" : "Save"}
-            </Button>
-          </div>
-        </>
+            ) : undefined
+          }
+        >
+          <Button variant="secondary" onClick={close} className="max-sm:hidden">
+            Cancel
+          </Button>
+          <Button onClick={save} disabled={saving || !form.name.trim()}>
+            {saving ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="size-4" />
+            )}
+            {saving ? "Saving…" : isNew ? "Add credential" : "Save changes"}
+          </Button>
+        </DrawerFooter>
       }
     >
       <form
-        className="space-y-5"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Type" className="sm:col-span-2">
-            <select
-              className={inputClass}
-              value={form.category}
-              onChange={(event) => changeType(event.target.value as Category)}
+        <FormSection
+          id="cred-basics"
+          title="What it is"
+          required
+          done={Boolean(form.name.trim())}
+          description="Pick the type first. The form only asks for what that type needs."
+        >
+          <fieldset className="sm:col-span-2">
+            <legend className="mb-1.5 text-[0.82rem] font-medium text-slate-700">Type</legend>
+            <div
+              className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+              role="radiogroup"
+              aria-label="Type"
             >
               {CATEGORIES.map((category) => (
-                <option key={category} value={category}>
+                <button
+                  key={category}
+                  type="button"
+                  role="radio"
+                  aria-checked={form.category === category}
+                  onClick={() => changeType(category)}
+                  className={cn(
+                    "flex min-h-11 items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-[0.8rem] font-medium leading-tight transition-colors",
+                    form.category === category
+                      ? "border-brand bg-brand/[0.06] text-brand-ink ring-1 ring-brand"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50",
+                  )}
+                >
+                  <CredentialIcon
+                    name={TYPE_ICON[category]}
+                    className={cn(
+                      "size-4 shrink-0",
+                      form.category === category ? "text-brand" : "text-slate-400",
+                    )}
+                  />
                   {TYPE_LABELS[category]}
-                </option>
+                </button>
               ))}
-            </select>
-          </Field>
+            </div>
+          </fieldset>
 
-          <Field label="Name" className="sm:col-span-2" hint={nameHint(form.category)}>
+          <Field
+            label="Name"
+            className="sm:col-span-2"
+            hint={nameHint(form.category)}
+            required
+            error={problem && !form.name.trim() ? "Add a name." : undefined}
+          >
             <input
               className={inputClass}
               value={form.name}
@@ -382,8 +441,15 @@ export function CredentialEditor({
               />
             </Field>
           ) : null}
+        </FormSection>
 
-          {show.dates ? (
+        {show.dates ? (
+          <FormSection
+            id="cred-dates"
+            title="Dates"
+            done={Boolean(form.issueDate || form.expirationDate)}
+            description="You’ll get a reminder on the dashboard before it expires."
+          >
             <>
               <Field label="Issue date">
                 <input
@@ -402,24 +468,25 @@ export function CredentialEditor({
                 />
               </Field>
             </>
-          ) : null}
-        </div>
+            {show.dates ? (
+              <SwitchRow
+                className="sm:col-span-2"
+                label="Hide automatically after it expires"
+                hint="Recommended. It comes back when you enter a new expiration date."
+                checked={form.hideWhenExpired}
+                onChange={(value) => set("hideWhenExpired", value)}
+              />
+            ) : null}
+          </FormSection>
+        ) : null}
 
-        <div className="space-y-2">
+        <FormSection id="cred-website" title="On the website" columns={1}>
           <Switch
             label="Show on website"
             hint={form.isPublished ? "Visitors can see it." : "Hidden. Only you can see it here."}
             checked={form.isPublished}
             onChange={(value) => set("isPublished", value)}
           />
-          {show.dates ? (
-            <Switch
-              label="Hide automatically after it expires"
-              hint="Recommended. It comes back when you enter a new expiration date."
-              checked={form.hideWhenExpired}
-              onChange={(value) => set("hideWhenExpired", value)}
-            />
-          ) : null}
           <Switch
             label="Highlight at the top of the credentials section"
             hint={`Up to ${MAX_HIGHLIGHTS} highlights. ${highlights} of ${MAX_HIGHLIGHTS} used${
@@ -428,165 +495,163 @@ export function CredentialEditor({
             checked={form.isFeatured}
             onChange={(value) => set("isFeatured", value)}
           />
-        </div>
+        </FormSection>
 
-        {/* Has someone checked it against the official record? */}
-        <div
-          className={cn(
-            "flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 ring-1 ring-inset",
-            form.private.verificationStatus === "verified"
-              ? "bg-emerald-50 ring-emerald-200"
-              : "bg-amber-50 ring-amber-200",
-          )}
+        <FormSection
+          id="cred-record"
+          title="Record check"
+          columns={1}
+          done={form.private.verificationStatus === "verified"}
+          description="Private. Nothing in this section shows on the website."
         >
-          <p className="text-[0.86rem]">
-            {form.private.verificationStatus === "verified" ? (
-              <span className="flex items-center gap-2 font-medium text-emerald-800">
-                <BadgeCheck className="size-4" />
-                Checked against the official record
-                {form.private.lastVerifiedAt
-                  ? ` on ${formatDate(form.private.lastVerifiedAt.slice(0, 10), "short")}`
-                  : ""}
-              </span>
-            ) : (
-              <span className="flex items-center gap-2 font-medium text-amber-900">
-                <AlertTriangle className="size-4" /> Not checked against the official record yet
-              </span>
+          {/* Has someone checked it against the official record? */}
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 ring-1 ring-inset",
+              form.private.verificationStatus === "verified"
+                ? "bg-emerald-50 ring-emerald-200"
+                : "bg-amber-50 ring-amber-200",
             )}
-          </p>
-          <Button size="sm" variant="secondary" onClick={markChecked}>
-            <BadgeCheck className="size-3.5" /> I checked it today
-          </Button>
-        </div>
+          >
+            <p className="text-[0.86rem]">
+              {form.private.verificationStatus === "verified" ? (
+                <span className="flex items-center gap-2 font-medium text-emerald-800">
+                  <BadgeCheck className="size-4" />
+                  Checked against the official record
+                  {form.private.lastVerifiedAt
+                    ? ` on ${formatDate(form.private.lastVerifiedAt.slice(0, 10), "short")}`
+                    : ""}
+                </span>
+              ) : (
+                <span className="flex items-center gap-2 font-medium text-amber-900">
+                  <AlertTriangle className="size-4" /> Not checked against the official record yet
+                </span>
+              )}
+            </p>
+            <Button size="sm" variant="secondary" onClick={markChecked}>
+              <BadgeCheck className="size-3.5" /> I checked it today
+            </Button>
+          </div>
 
-        <Field label="Private notes" hint="Only visible here, never on the website.">
-          <textarea
-            className={cn(inputClass, "min-h-16")}
-            value={form.private.internalNotes}
-            maxLength={4000}
-            onChange={(event) => setPrivate("internalNotes", event.target.value)}
-          />
-        </Field>
+          <Field label="Private notes" hint="Only visible here, never on the website.">
+            <textarea
+              className={cn(inputClass, "min-h-16")}
+              value={form.private.internalNotes}
+              maxLength={4000}
+              onChange={(event) => setPrivate("internalNotes", event.target.value)}
+            />
+          </Field>
 
-        {check.warnings.length ? (
-          <ul className="space-y-1 rounded-xl bg-amber-50 px-4 py-3 text-[0.82rem] text-amber-900 ring-1 ring-inset ring-amber-200">
-            {check.warnings.map((warning) => (
-              <li key={warning} className="flex gap-2">
-                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {warning}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+          {check.warnings.length ? (
+            <ul className="space-y-1 rounded-xl bg-amber-50 px-4 py-3 text-[0.82rem] text-amber-900 ring-1 ring-inset ring-amber-200">
+              {check.warnings.map((warning) => (
+                <li key={warning} className="flex gap-2">
+                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {warning}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </FormSection>
 
         {/* Rarely needed settings */}
-        <div className="rounded-xl border border-slate-200">
-          <button
-            type="button"
-            onClick={() => setMore((value) => !value)}
-            aria-expanded={more}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[0.88rem] font-medium text-slate-800"
-          >
-            More options
-            <span className="flex items-center gap-2 text-[0.78rem] font-normal text-slate-500">
-              Short label, description, icon, logo, where it appears, certificate file
-              <ChevronDown className={cn("size-4 transition-transform", more && "rotate-180")} />
-            </span>
-          </button>
-          {more ? (
-            <div className="space-y-4 border-t border-slate-200 px-4 py-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Short label" hint="Used on small cards, e.g. “California CSLB”.">
-                  <input
-                    className={inputClass}
-                    value={form.shortLabel}
-                    maxLength={60}
-                    onChange={(event) => set("shortLabel", event.target.value)}
-                  />
-                </Field>
-                <Field
-                  label="Web address name"
-                  hint="Used internally. Letters, numbers and dashes."
-                >
-                  <input
-                    className={cn(inputClass, "font-mono")}
-                    value={form.slug}
-                    maxLength={80}
-                    onChange={(event) => {
-                      setSlugEdited(true);
-                      set("slug", slugify(event.target.value));
-                    }}
-                  />
-                </Field>
-                <Field label="Description" className="sm:col-span-2">
-                  <textarea
-                    className={cn(inputClass, "min-h-16")}
-                    value={form.description}
-                    maxLength={400}
-                    onChange={(event) => set("description", event.target.value)}
-                  />
-                </Field>
-              </div>
-              <Switch
-                label="Show the number on the website"
-                checked={form.showNumber}
-                onChange={(value) => set("showNumber", value)}
-              />
-              <IconPicker
-                value={form.icon || TYPE_ICON[form.category]}
-                onChange={(value) => set("icon", value)}
-              />
-              <LogoField
-                url={form.logoUrl}
-                alt={form.logoAlt}
-                onUrl={(value) => set("logoUrl", value)}
-                onAlt={(value) => set("logoAlt", value)}
-              />
-              <fieldset>
-                <legend className="mb-1.5 text-[0.82rem] font-medium text-slate-700">
-                  Where it appears
-                </legend>
-                <div className="grid gap-1.5 sm:grid-cols-2">
-                  {PLACEMENTS.map((placement) => (
-                    <label
-                      key={placement.key}
-                      className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[0.82rem] hover:bg-slate-50"
-                    >
-                      <input
-                        type="checkbox"
-                        className="mt-0.5 size-4 accent-[var(--brand)]"
-                        checked={form.placements.includes(placement.key)}
-                        onChange={(event) =>
-                          set(
-                            "placements",
-                            event.target.checked
-                              ? [...form.placements, placement.key]
-                              : form.placements.filter((key) => key !== placement.key),
-                          )
-                        }
-                      />
-                      <span>
-                        <span className="block font-medium text-slate-800">{placement.label}</span>
-                        <span className="text-slate-500">{placement.page}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <Field label="Where this came from" hint="e.g. “CSLB website, checked 12/23/2026”.">
+        <FormSection
+          id="cred-more"
+          title="More options"
+          optional
+          defaultOpen={false}
+          columns={1}
+          description="Short label, description, icon, logo, where it appears and the certificate file."
+        >
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Short label" hint="Used on small cards, e.g. “California CSLB”.">
                 <input
                   className={inputClass}
-                  value={form.private.source}
-                  maxLength={300}
-                  onChange={(event) => setPrivate("source", event.target.value)}
+                  value={form.shortLabel}
+                  maxLength={60}
+                  onChange={(event) => set("shortLabel", event.target.value)}
                 />
               </Field>
-              <DocumentField
-                path={form.private.documentPath}
-                onPath={(value) => setPrivate("documentPath", value)}
-              />
+              <Field label="Web address name" hint="Used internally. Letters, numbers and dashes.">
+                <input
+                  className={cn(inputClass, "font-mono")}
+                  value={form.slug}
+                  maxLength={80}
+                  onChange={(event) => {
+                    setSlugEdited(true);
+                    set("slug", slugify(event.target.value));
+                  }}
+                />
+              </Field>
+              <Field label="Description" className="sm:col-span-2">
+                <textarea
+                  className={cn(inputClass, "min-h-16")}
+                  value={form.description}
+                  maxLength={400}
+                  onChange={(event) => set("description", event.target.value)}
+                />
+              </Field>
             </div>
-          ) : null}
-        </div>
+            <Switch
+              label="Show the number on the website"
+              checked={form.showNumber}
+              onChange={(value) => set("showNumber", value)}
+            />
+            <IconPicker
+              value={form.icon || TYPE_ICON[form.category]}
+              onChange={(value) => set("icon", value)}
+            />
+            <LogoField
+              url={form.logoUrl}
+              alt={form.logoAlt}
+              onUrl={(value) => set("logoUrl", value)}
+              onAlt={(value) => set("logoAlt", value)}
+            />
+            <fieldset>
+              <legend className="mb-1.5 text-[0.82rem] font-medium text-slate-700">
+                Where it appears
+              </legend>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                {PLACEMENTS.map((placement) => (
+                  <label
+                    key={placement.key}
+                    className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[0.82rem] hover:bg-slate-50"
+                  >
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 size-4 accent-[var(--brand)]"
+                      checked={form.placements.includes(placement.key)}
+                      onChange={(event) =>
+                        set(
+                          "placements",
+                          event.target.checked
+                            ? [...form.placements, placement.key]
+                            : form.placements.filter((key) => key !== placement.key),
+                        )
+                      }
+                    />
+                    <span>
+                      <span className="block font-medium text-slate-800">{placement.label}</span>
+                      <span className="text-slate-500">{placement.page}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Field label="Where this came from" hint="e.g. “CSLB website, checked 12/23/2026”.">
+              <input
+                className={inputClass}
+                value={form.private.source}
+                maxLength={300}
+                onChange={(event) => setPrivate("source", event.target.value)}
+              />
+            </Field>
+            <DocumentField
+              path={form.private.documentPath}
+              onPath={(value) => setPrivate("documentPath", value)}
+            />
+          </div>
+        </FormSection>
       </form>
     </Drawer>
   );
@@ -599,47 +664,7 @@ function nameHint(category: Category) {
   return undefined;
 }
 
-function Switch({
-  label,
-  hint,
-  checked,
-  onChange,
-}: {
-  label: string;
-  hint?: ReactNode;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 px-4 py-2.5 hover:bg-slate-50">
-      <span className="min-w-0">
-        <span className="block text-[0.88rem] font-medium text-slate-800">{label}</span>
-        {hint ? <span className="block text-[0.78rem] text-slate-500">{hint}</span> : null}
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="peer sr-only"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand/20",
-          checked ? "bg-emerald-500" : "bg-slate-300",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform",
-            checked ? "translate-x-5" : "translate-x-0.5",
-          )}
-        />
-      </span>
-    </label>
-  );
-}
+const Switch = SwitchRow;
 
 function IconPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (

@@ -300,7 +300,7 @@ Every solicitation names one NAICS code, and that code’s size standard decides
 
 Before award, confirm the contractor lists the solicitation’s NAICS code in SAM.gov and, for a set-aside, that it qualifies as small under that code. The SBA’s Small Business Search shows a firm’s NAICS codes, size status and certifications on one profile.
 
-RAS is registered under {{naics_count}} NAICS codes in SAM.gov, with {{naics_primary}} as its primary code. They span building and civil construction, specialty trades, environmental remediation and consulting, facilities support and equipment repair. The full list is on our [credentials page](/why-choose-us#credentials).
+RAS works under {{naics_count}} NAICS codes, with {{naics_primary}} as its primary code. They span building and civil construction, highway and specialty trades, environmental remediation, waste management and consulting, facilities support and equipment repair. The full list is on our [credentials page](/why-choose-us#credentials).
 
 ## How do you confirm cybersecurity readiness for defense work?
 
@@ -432,7 +432,7 @@ Requirements are summarized as of December 2026. Confirm current requirements in
     {
       question: "Is Right Angle Solutions registered for federal contracts?",
       answer:
-        "Yes. Federal registrations and compliance include {{!federal}}. RAS is registered under {{naics_count}} NAICS codes in SAM.gov, with {{naics_primary}} as its primary code.",
+        "Yes. Federal registrations and compliance include {{!federal}}. RAS works under {{naics_count}} NAICS codes, with {{naics_primary}} as its primary code.",
     },
     {
       question: "Can RAS support prime contractors as a subcontractor?",
@@ -598,7 +598,7 @@ These are the capabilities that keep water moving while the plant is rebuilt. Th
 :::stats
 24/7/365 | Emergency response line
 {{license_state_count}} | States with RAS contractor licenses or registrations
-{{naics_count}} | NAICS codes in RAS’s SAM.gov record
+{{naics_count}} | NAICS codes RAS works under
 Nationwide | Deployment capability
 :::
 

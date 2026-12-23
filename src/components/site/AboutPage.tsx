@@ -1,22 +1,14 @@
-import {
-  Award,
-  BadgeCheck,
-  CalendarDays,
-  Clock3,
-  Handshake,
-  Repeat2,
-  Scale,
-  ShieldCheck,
-} from "lucide-react";
+import { BadgeCheck, Handshake, Repeat2, Scale, ShieldCheck } from "lucide-react";
 import { Mail, Phone } from "@/components/site/icons";
 
 import { capabilityStatement, companyInfo, pastPerformance } from "@/data/company";
 import { about, communityPartners, values } from "@/data/content";
 import { SERVICE_REQUEST_URL } from "@/data/site";
 import { projectDetails, projectLink } from "@/data/panels";
-import { BandHeading, LandingHero, PanelStrip, PartnerBand, StatBand } from "./Landing";
+import { BandHeading, LandingHero, PanelStrip, PartnerBand } from "./Landing";
 import { ButtonLink, Email, LogoWall, Reveal, TrustBadges } from "./Shared";
 import { cn } from "@/lib/utils";
+import { useFill } from "./credentials/context";
 import { altFor, srcSetFor } from "@/data/image-catalog";
 
 const valueIcons = [Repeat2, Scale, ShieldCheck, Handshake];
@@ -53,13 +45,15 @@ const CULTURE: { src: string; alt: string; caption: string; layout: string; posi
     {
       src: "/images/ras/safety-environmental-team.jpg",
       alt: "An RAS safety lead with team members in protective suits preparing for a hazardous entry",
-      caption: "HAZWOPER-trained teams",
+      caption: "{{cred:hazwoper-40}}-trained teams",
       layout: "aspect-[4/3] lg:aspect-auto",
     },
   ];
 
 export function AboutPage() {
   const poc = companyInfo.pointOfContact;
+  const { fill } = useFill();
+  const mbe = fill("{{mbe_name}}");
   return (
     <div className="compact-sections">
       <LandingHero
@@ -133,10 +127,12 @@ export function AboutPage() {
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-sm bg-mist-soft px-4 py-2 font-display text-sm font-semibold uppercase tracking-[0.12em] text-brand">
-              <BadgeCheck className="size-4" aria-hidden="true" />
-              NMSDC certified Minority Business Enterprise
-            </p>
+            {mbe ? (
+              <p className="mt-6 inline-flex items-center gap-2 rounded-sm bg-mist-soft px-4 py-2 font-display text-sm font-semibold uppercase tracking-[0.12em] text-brand">
+                <BadgeCheck className="size-4" aria-hidden="true" />
+                {mbe.replace(/ \(MBE\)$/, "")}
+              </p>
+            ) : null}
           </Reveal>
         </div>
       </section>
@@ -172,7 +168,7 @@ export function AboutPage() {
                   aria-hidden="true"
                 />
                 <span className="absolute inset-x-0 bottom-0 p-3.5 font-display text-[0.9rem] font-semibold uppercase leading-tight tracking-[0.08em] text-white sm:p-5 sm:text-[1rem]">
-                  {photo.caption}
+                  {fill(photo.caption) || "Hazardous-entry teams"}
                 </span>
               </li>
             ))}
@@ -197,26 +193,6 @@ export function AboutPage() {
           ...projectLink(item),
         }))}
         action={{ label: "View our capabilities", to: "/capabilities" }}
-      />
-
-      <StatBand
-        label="RAS by the numbers"
-        stats={[
-          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
-          {
-            icon: Award,
-            value: "13+",
-            label: "Years",
-            caption: "With our longest-standing client",
-          },
-          { icon: Clock3, value: "24/7/365", caption: "Emergency response & support" },
-          {
-            icon: BadgeCheck,
-            value: "MBE",
-            label: "Certified",
-            caption: "NMSDC minority business",
-          },
-        ]}
       />
 
       {/* Leadership */}

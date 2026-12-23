@@ -25,14 +25,7 @@ import {
   specialEquipment,
 } from "@/data/company";
 import { SBA_KEYWORDS } from "@/data/keywords";
-import {
-  industries,
-  offices,
-  serviceRegions,
-  servedStates,
-  testimonials,
-  values,
-} from "@/data/content";
+import { industries, testimonials, values } from "@/data/content";
 import {
   capabilitiesFaqs,
   contactFaqs,
@@ -64,6 +57,16 @@ import {
   visible,
   type PublicCredential,
 } from "./credentials/model";
+import {
+  SEED_PUBLIC,
+  addressLines,
+  contactOf,
+  headquartersOf,
+  locationPhrases,
+  officesIn,
+  servedStates,
+  type PublicLocations,
+} from "./locations/model";
 
 const url = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
 const link = (title: string, path: string, note?: string) =>
@@ -76,16 +79,10 @@ const lower = (text: string) =>
     ? text.charAt(0).toLowerCase() + text.slice(1)
     : text;
 
-const fieldOfficeList = offices
-  .filter((office) => office.kind === "field")
-  .map((office) => `${office.city}, ${office.stateName}`);
-/** "A, B; C, D; and E, F" — semicolons because each item contains a comma. */
-const places = (items: string[]) =>
-  items.length > 1 ? `${items.slice(0, -1).join("; ")}; and ${items.at(-1)}` : (items[0] ?? "");
 const years = headlineFigures[0].value; // "17+"
 
 /** The one-paragraph answer to "Who is Right Angle Solutions?". Credential details ({{tokens}}) come from the live records. */
-const summaryTemplate = `Right Angle Solutions, Inc. (RAS) is a U.S. facilities, infrastructure, construction and operational support contractor for federal, military, utility, industrial and commercial clients. RAS self-performs facility support and maintenance, construction and renovation, civil and utility infrastructure, water and wastewater work, confined space rescue and safety services, certified welding and fabrication, program management, and 24/7/365 emergency response, with ${years} years of proven performance. Headquartered in Anaheim, California, with field offices in ${places(fieldOfficeList)}, RAS deploys crews nationwide and outside the continental United States (OCONUS). It is an {{mbe_name}}. Federal registrations include {{sam_ids}}.`;
+const summaryTemplate = `Right Angle Solutions, Inc. (RAS) is a U.S. facilities, infrastructure, construction and operational support contractor for federal, military, utility, industrial and commercial clients. RAS self-performs facility support and maintenance, construction and renovation, civil and utility infrastructure, water and wastewater work, confined space rescue and safety services, certified welding and fabrication, program management, and 24/7/365 emergency response, with ${years} years of proven performance. Headquartered in {{hq_city}}, with field offices in {{office_places}}, RAS deploys crews nationwide and outside the continental United States (OCONUS). It is an {{mbe_name}}. Federal registrations include {{sam_ids}}.`;
 
 /** Searches RAS is a strong answer to — phrased the way buyers ask. */
 const bestFitFor = [
@@ -113,7 +110,7 @@ const contactLines = [
 ];
 
 /** Key facts; credential lines come from the live records and drop out when empty. */
-function factLines(items: PublicCredential[]) {
+function factLines(items: PublicCredential[], locations: PublicLocations) {
   const live = visible(items);
   const values = phrases(live);
   const numbered = (list: PublicCredential[]) =>
@@ -159,7 +156,7 @@ function factLines(items: PublicCredential[]) {
       ofCategory(live, "membership").map((item) => item.name),
     ),
     ...(values["naics_list"] ? [`- NAICS codes: ${values["naics_list"]}`] : []),
-    `- Service area: nationwide and OCONUS; regional teams serving ${servedStates.join(", ")}`,
+    `- Service area: nationwide and OCONUS; regional teams serving ${servedStates(locations.areas).join(", ")}`,
     `- Industries: ${industries.join("; ")}`,
   ];
 }
@@ -172,10 +169,21 @@ function keywordLines() {
   return [...pages].map(([path, names]) => `- ${names.join(", ")}: ${url(path)}`);
 }
 
-type Input = { posts?: BlogPost[]; jobs?: Job[]; credentials?: PublicCredential[] };
+type Input = {
+  posts?: BlogPost[];
+  jobs?: Job[];
+  credentials?: PublicCredential[];
+  /** Live from /admin › Locations (the launch set when omitted). */
+  locations?: PublicLocations;
+};
 
-export function buildLlmsTxt({ posts = [], jobs = [], credentials = [] }: Input = {}) {
-  const tokens = phrases(visible(credentials));
+export function buildLlmsTxt({
+  posts = [],
+  jobs = [],
+  credentials = [],
+  locations = SEED_PUBLIC,
+}: Input = {}) {
+  const tokens = { ...locationPhrases(locations), ...phrases(visible(credentials)) };
   const llmsSummary = fillText(summaryTemplate, tokens);
   const pages = (group: string) => publicPages.filter((page) => page.group === group);
   return [
@@ -187,7 +195,7 @@ export function buildLlmsTxt({ posts = [], jobs = [], credentials = [] }: Input 
     "",
     "## Key facts",
     "",
-    ...factLines(credentials),
+    ...factLines(credentials, locations),
     "",
     "## Contact",
     "",
@@ -266,8 +274,14 @@ export function buildLlmsTxt({ posts = [], jobs = [], credentials = [] }: Input 
   ].join("\n");
 }
 
-export function buildLlmsFullTxt({ posts = [], jobs = [], credentials = [] }: Input = {}) {
-  const tokens = phrases(visible(credentials));
+export function buildLlmsFullTxt({
+  posts = [],
+  jobs = [],
+  credentials = [],
+  locations = SEED_PUBLIC,
+}: Input = {}) {
+  const tokens = { ...locationPhrases(locations), ...phrases(visible(credentials)) };
+  const hq = headquartersOf(locations.offices);
   const llmsSummary = fillText(summaryTemplate, tokens);
   const out: string[] = [
     "# Right Angle Solutions, Inc. (RAS) — full company profile",
@@ -285,7 +299,7 @@ export function buildLlmsFullTxt({ posts = [], jobs = [], credentials = [] }: In
     "",
     "## Key facts",
     "",
-    ...factLines(credentials),
+    ...factLines(credentials, locations),
     "",
     "## Contact and how to engage",
     "",
@@ -371,23 +385,22 @@ export function buildLlmsFullTxt({ posts = [], jobs = [], credentials = [] }: In
     "",
     "## Service area",
     "",
-    `Corporate office: ${HEADQUARTERS}. Field offices: ${places(fieldOfficeList)}.`,
+    `Corporate office: ${hq ? addressLines(hq).join(", ") : HEADQUARTERS}.${tokens["office_places"] ? ` Field offices: ${tokens["office_places"]}.` : ""}`,
     "",
     "### Offices",
     "",
-    ...offices.map(
-      (office) =>
-        `- ${office.city}, ${office.state} (${office.region}): ${office.phone}, ${office.email}`,
-    ),
+    ...locations.offices.map((office) => {
+      const contact = contactOf(office);
+      return `- ${office.city}, ${office.state} (${office.label}): ${contact.phone}, ${contact.email}`;
+    }),
     "",
     "### Regional teams",
     "",
-    ...serviceRegions
-      .filter((region) => region.id !== "corporate")
-      .map((region) => {
-        const here = offices.filter((office) => region.offices.includes(office.id));
-        return `- ${region.name}: serves ${region.states.join(", ")}${here.length ? `; offices in ${here.map((office) => `${office.city}, ${office.state}`).join(" and ")}` : ""}; ${region.phone}, ${region.email}`;
-      }),
+    ...locations.areas.map((region) => {
+      const here = officesIn(locations.offices, region);
+      const contact = contactOf(region);
+      return `- ${region.name}: serves ${region.states.join(", ")}${here.length ? `; offices in ${here.map((office) => `${office.city}, ${office.state}`).join(" and ")}` : ""}; ${contact.phone}, ${contact.email}`;
+    }),
     "",
     "Crews deploy nationwide and OCONUS.",
     "",

@@ -507,7 +507,21 @@ export function Sparkline({
   );
 }
 
-/** A slide-over panel from the right (full screen on phones). */
+export type DrawerSection = {
+  id: string;
+  label: string;
+  /** Shows a check once the section's required details are in. */
+  done?: boolean;
+  /** Marks the chip while required details are still missing. */
+  required?: boolean;
+};
+
+/**
+ * A slide-over form panel: a floating sheet from the right on tablets and
+ * desktops, full screen on phones. Optional extras make long forms quick to
+ * fill: `sections` adds a jump bar that follows your scroll, `progress` a
+ * required-details meter, `onSubmit` saves with Ctrl/⌘ + Enter.
+ */
 export function Drawer({
   title,
   subtitle,
@@ -516,6 +530,10 @@ export function Drawer({
   footer,
   width = "max-w-xl",
   label,
+  icon,
+  sections,
+  progress,
+  onSubmit,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
@@ -524,13 +542,30 @@ export function Drawer({
   footer?: ReactNode;
   width?: string;
   label: string;
+  icon?: ReactNode;
+  sections?: DrawerSection[];
+  progress?: { done: number; total: number };
+  onSubmit?: () => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(sections?.[0]?.id ?? "");
+  const submitRef = useRef(onSubmit);
+  submitRef.current = onSubmit;
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeRef.current();
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && submitRef.current) {
+        event.preventDefault();
+        submitRef.current();
+      }
+    };
     document.addEventListener("keydown", onKey);
     const previous = document.activeElement as HTMLElement | null;
-    panel.current?.focus();
+    if (!panel.current?.contains(document.activeElement)) panel.current?.focus();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -538,7 +573,40 @@ export function Drawer({
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [onClose]);
+  }, []);
+
+  // The jump bar follows the section in view.
+  const sectionKey = sections?.map((section) => section.id).join("|") ?? "";
+  useEffect(() => {
+    const root = body.current;
+    if (!root || !sectionKey) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const top = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (top) setCurrent(top.target.id);
+      },
+      { root, rootMargin: "0px 0px -65% 0px", threshold: 0 },
+    );
+    for (const id of sectionKey.split("|")) {
+      const element = root.querySelector(`#${CSS.escape(id)}`);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, [sectionKey]);
+
+  const jump = (id: string) => {
+    const root = body.current;
+    const element = root?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+    if (!root || !element) return;
+    root.scrollTo({ top: element.offsetTop - 12, behavior: "smooth" });
+    setCurrent(id);
+    element.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
+  };
+
+  const percent = progress?.total ? Math.round((progress.done / progress.total) * 100) : 0;
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end"
@@ -548,7 +616,7 @@ export function Drawer({
     >
       <button
         type="button"
-        className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px] animate-in fade-in duration-200"
+        className="absolute inset-0 bg-slate-950/40 backdrop-blur-[3px] animate-in fade-in duration-200"
         onClick={onClose}
         aria-label="Close"
         tabIndex={-1}
@@ -557,32 +625,331 @@ export function Drawer({
         ref={panel}
         tabIndex={-1}
         className={cn(
-          "relative flex h-full w-full flex-col bg-white shadow-2xl outline-none animate-in slide-in-from-right-8 duration-200",
+          "relative flex h-full w-full flex-col overflow-hidden bg-white shadow-[0_30px_80px_-20px_rgb(15_23_42/0.45)] outline-none animate-in slide-in-from-right-8 duration-300 sm:m-2 sm:h-[calc(100%-1rem)] sm:rounded-2xl sm:ring-1 sm:ring-slate-900/5",
           width,
         )}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
-          <div className="min-w-0">
-            <div className="text-lg font-semibold tracking-tight text-brand-ink">{title}</div>
-            {subtitle ? <div className="mt-0.5 text-sm text-slate-500">{subtitle}</div> : null}
+        <header className="relative shrink-0 border-b border-slate-200/80 bg-white">
+          <span
+            className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,var(--brand),#7aa7f7_60%,transparent)]"
+            aria-hidden="true"
+          />
+          <div className="flex items-start gap-3 px-4 pb-3 pt-4 sm:px-6 sm:pt-5">
+            {icon ? (
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/[0.08] text-brand ring-1 ring-inset ring-brand/10 [&_svg]:size-5">
+                {icon}
+              </span>
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <div className="text-[1.08rem] font-semibold leading-tight tracking-tight text-brand-ink sm:text-[1.15rem]">
+                {title}
+              </div>
+              {subtitle ? (
+                <div className="mt-1 text-[0.82rem] leading-snug text-slate-500">{subtitle}</div>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="-mr-1.5 -mt-1 grid size-10 shrink-0 place-items-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+              aria-label="Close"
+            >
+              <X className="size-5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-            aria-label="Close"
-          >
-            <X className="size-5" />
-          </button>
+          {progress ? (
+            <div className="flex items-center gap-3 px-4 pb-3 sm:px-6">
+              <div
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"
+                role="progressbar"
+                aria-label="Required details"
+                aria-valuemin={0}
+                aria-valuemax={progress.total}
+                aria-valuenow={progress.done}
+              >
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-[width] duration-500",
+                    percent === 100 ? "bg-emerald-500" : "bg-brand",
+                  )}
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              <span
+                className={cn(
+                  "shrink-0 text-[0.75rem] font-medium tabular-nums",
+                  percent === 100 ? "text-emerald-700" : "text-slate-500",
+                )}
+              >
+                {percent === 100 ? "Ready" : `${progress.done} of ${progress.total} required`}
+              </span>
+            </div>
+          ) : null}
+          {sections?.length ? (
+            <nav
+              aria-label="Form sections"
+              className="flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden"
+            >
+              {sections.map((section) => (
+                <button
+                  key={section.id}
+                  type="button"
+                  onClick={() => jump(section.id)}
+                  aria-current={current === section.id ? "true" : undefined}
+                  className={cn(
+                    "inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.78rem] font-medium ring-1 ring-inset transition-colors",
+                    current === section.id
+                      ? "bg-brand text-white ring-brand"
+                      : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-slate-900",
+                  )}
+                >
+                  {section.done ? (
+                    <Check
+                      className={cn(
+                        "size-3.5",
+                        current === section.id ? "text-white" : "text-emerald-600",
+                      )}
+                      strokeWidth={3}
+                    />
+                  ) : section.required ? (
+                    <span
+                      className={cn(
+                        "size-1.5 rounded-full",
+                        current === section.id ? "bg-white" : "bg-amber-500",
+                      )}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  {section.label}
+                </button>
+              ))}
+            </nav>
+          ) : null}
         </header>
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        <div
+          ref={body}
+          className="relative flex-1 overflow-y-auto overscroll-contain bg-slate-50/70 px-4 py-4 sm:px-6 sm:py-5"
+        >
+          {children}
+        </div>
         {footer ? (
-          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-5 py-3.5 sm:px-6">
+          <footer className="shrink-0 border-t border-slate-200/80 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
             {footer}
           </footer>
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * The standard drawer footer: a message (error or status) on the left and
+ * the actions on the right, full-width on phones, with a save shortcut hint.
+ */
+export function DrawerFooter({
+  message,
+  error = false,
+  start,
+  children,
+  shortcut = false,
+}: {
+  message?: ReactNode;
+  error?: boolean;
+  /** Left-side action, e.g. Delete. */
+  start?: ReactNode;
+  children: ReactNode;
+  /** Shows the Ctrl/⌘ + Enter hint (desktop). */
+  shortcut?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="min-w-0 sm:flex-1">
+        {message ? (
+          <p
+            className={cn(
+              "flex items-start gap-2 text-[0.82rem] leading-snug",
+              error ? "text-rose-700" : "text-slate-500",
+            )}
+            role={error ? "alert" : "status"}
+          >
+            {message}
+          </p>
+        ) : start ? (
+          start
+        ) : shortcut ? (
+          <p className="hidden text-[0.75rem] text-slate-400 sm:block">
+            <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans text-[0.7rem] text-slate-500">
+              Ctrl
+            </kbd>{" "}
+            +{" "}
+            <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans text-[0.7rem] text-slate-500">
+              Enter
+            </kbd>{" "}
+            to save
+          </p>
+        ) : null}
+      </div>
+      <div className="flex gap-2 max-sm:[&>*]:min-h-11 max-sm:[&>*]:flex-1">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * A card-style group of fields inside a drawer form. `optional` sections can
+ * be collapsed so the form shows only what's needed.
+ */
+export function FormSection({
+  id,
+  title,
+  description,
+  required = false,
+  done,
+  optional = false,
+  defaultOpen = true,
+  columns = 2,
+  children,
+}: {
+  id?: string;
+  title: string;
+  description?: ReactNode;
+  required?: boolean;
+  done?: boolean;
+  optional?: boolean;
+  defaultOpen?: boolean;
+  columns?: 1 | 2;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+  const heading = (
+    <>
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="text-[0.92rem] font-semibold text-brand-ink">{title}</span>
+        {done ? (
+          <span className="grid size-4 place-items-center rounded-full bg-emerald-500 text-white">
+            <Check className="size-2.5" strokeWidth={3.5} />
+          </span>
+        ) : required ? (
+          <span className="rounded-full bg-amber-50 px-1.5 py-px text-[0.66rem] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
+            Required
+          </span>
+        ) : optional ? (
+          <span className="rounded-full bg-slate-100 px-1.5 py-px text-[0.66rem] font-medium uppercase tracking-wide text-slate-500">
+            Optional
+          </span>
+        ) : null}
+      </span>
+      {description ? (
+        <span className="mt-0.5 block text-[0.78rem] font-normal leading-snug text-slate-500">
+          {description}
+        </span>
+      ) : null}
+    </>
+  );
+  return (
+    <section
+      id={id}
+      className="scroll-mt-3 rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]"
+    >
+      {optional ? (
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          className="flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left"
+        >
+          <span className="min-w-0">{heading}</span>
+          <ChevronDownIcon open={open} />
+        </button>
+      ) : (
+        <div className="px-4 pt-3.5">{heading}</div>
+      )}
+      {open ? (
+        <div
+          id={bodyId}
+          className={cn(
+            "grid gap-4 px-4 pb-4",
+            optional ? "border-t border-slate-100 pt-4" : "pt-3.5",
+            columns === 2 && "sm:grid-cols-2",
+          )}
+        >
+          {children}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function ChevronDownIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn(
+        "mt-0.5 size-4 shrink-0 text-slate-400 transition-transform",
+        open && "rotate-180",
+      )}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+/** A labelled on/off switch row. */
+export function SwitchRow({
+  label,
+  hint,
+  checked,
+  onChange,
+  disabled = false,
+  className,
+}: {
+  label: string;
+  hint?: ReactNode;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        "flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-2.5 transition-colors hover:bg-slate-50",
+        disabled && "cursor-not-allowed opacity-60 hover:bg-white",
+        className,
+      )}
+    >
+      <span className="min-w-0">
+        <span className="block text-[0.86rem] font-medium text-slate-800">{label}</span>
+        {hint ? <span className="block text-[0.76rem] text-slate-500">{hint}</span> : null}
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        className="peer sr-only"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand/20",
+          checked ? "bg-emerald-500" : "bg-slate-300",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform",
+            checked ? "translate-x-5" : "translate-x-0.5",
+          )}
+        />
+      </span>
+    </label>
   );
 }
 
@@ -741,24 +1108,47 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_1px_rgb(15_23_42/0.03)] outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:bg-slate-50";
+  "w-full min-h-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[16px] sm:text-sm text-slate-900 shadow-[0_1px_1px_rgb(15_23_42/0.03)] outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:bg-slate-50";
 
 export function Field({
   label,
   hint,
   children,
   className,
+  required = false,
+  error,
 }: {
   label: string;
   hint?: ReactNode;
   children: ReactNode;
   className?: string;
+  required?: boolean;
+  /** Shown in place of the hint, in red. */
+  error?: string | undefined;
 }) {
   return (
-    <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-[0.82rem] font-medium text-slate-700">{label}</span>
+    <label
+      className={cn(
+        "block",
+        error &&
+          "[&_input]:border-rose-300 [&_select]:border-rose-300 [&_textarea]:border-rose-300",
+        className,
+      )}
+    >
+      <span className="mb-1.5 flex items-baseline gap-1 text-[0.82rem] font-medium text-slate-700">
+        {label}
+        {required ? (
+          <span className="text-rose-600" aria-hidden="true">
+            *
+          </span>
+        ) : null}
+      </span>
       {children}
-      {hint ? <span className="mt-1 block text-xs text-slate-500">{hint}</span> : null}
+      {error ? (
+        <span className="mt-1 block text-xs font-medium text-rose-700">{error}</span>
+      ) : hint ? (
+        <span className="mt-1 block text-xs text-slate-500">{hint}</span>
+      ) : null}
     </label>
   );
 }

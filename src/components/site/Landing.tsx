@@ -24,7 +24,7 @@ import type { PanelDetails } from "@/data/panels";
 import { SERVICE_REQUEST_URL, type SitePath } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { FaqAccordion } from "./Enterprise";
-import { ButtonLink, HeroBreadcrumbs, Reveal, useInView } from "./Shared";
+import { ButtonLink, HeroBreadcrumbs, Reveal } from "./Shared";
 import { altFor, srcSetFor } from "@/data/image-catalog";
 
 /* -------------------------------------------------------- Photo credit -- */
@@ -704,7 +704,8 @@ export function PanelStrip({
       aria-labelledby={headingId}
       className={cn(
         "relative isolate scroll-mt-28 overflow-hidden",
-        light ? "border-y border-border bg-white" : "surface-dark bg-navy-deep",
+        // Dark bands turn into a light mist band below lg (see .panel-band-mist).
+        light ? "border-y border-border bg-white" : "surface-dark panel-band-mist bg-navy-deep",
       )}
     >
       {light ? null : (
@@ -713,13 +714,14 @@ export function PanelStrip({
             src={background}
             srcSet={srcSetFor(background)}
             alt={altFor(background)}
-            className="absolute inset-x-0 bottom-0 -z-20 h-full w-full object-cover object-bottom opacity-35"
+            className="absolute inset-x-0 bottom-0 -z-20 h-full w-full object-cover object-bottom opacity-35 max-lg:hidden"
             loading="lazy"
           />
           <div
-            className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_80%,transparent)_45%,color-mix(in_oklab,var(--navy)_70%,transparent)_100%)]"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_80%,transparent)_45%,color-mix(in_oklab,var(--navy)_70%,transparent)_100%)] max-lg:hidden"
             aria-hidden="true"
           />
+          <div className="panel-band-texture absolute inset-0 -z-10 lg:hidden" aria-hidden="true" />
         </>
       )}
 
@@ -743,7 +745,7 @@ export function PanelStrip({
               id={headingId}
               className={cn(
                 "display-title mt-2 text-[2.4rem] sm:text-5xl",
-                light ? "text-brand-ink" : "text-on-dark",
+                light ? "text-brand-ink" : "text-on-dark max-lg:text-brand-ink",
               )}
             >
               {title}
@@ -755,7 +757,7 @@ export function PanelStrip({
                 "max-w-xl text-[1.05rem] leading-snug lg:justify-self-end lg:border-l lg:py-1 lg:pl-8",
                 light
                   ? "text-muted-foreground lg:border-border"
-                  : "text-on-dark-muted lg:border-on-dark/25",
+                  : "text-on-dark-muted max-lg:text-muted-foreground lg:border-on-dark/25",
               )}
             >
               {lead}
@@ -767,7 +769,6 @@ export function PanelStrip({
           <PanelStack
             panels={panels}
             label={label ?? (typeof title === "string" ? title : eyebrow)}
-            light={!light}
           />
           {/* Desktop: the diagonal hover strip. */}
           <div className="max-lg:hidden">
@@ -808,7 +809,11 @@ export function PanelStrip({
                 to={action.to}
                 href={action.href}
                 variant={light ? "dark" : "outline"}
-                className="w-full sm:w-auto"
+                className={cn(
+                  "w-full sm:w-auto",
+                  !light &&
+                    "max-lg:border-brand max-lg:bg-brand max-lg:text-white max-lg:hover:bg-primary-hover",
+                )}
               >
                 {action.label}
               </ButtonLink>
@@ -1180,103 +1185,6 @@ function StripPanel({
         <div className={linkClass}>{inner}</div>
       )}
     </li>
-  );
-}
-
-/* ---------------------------------------------------------- Stats band -- */
-
-export type BandStat = { icon: LucideIcon; value: string; label?: string; caption: string };
-
-/** Animates numbers like "13+", "$5M+" or "24.5%"; other values render as-is. */
-function StatValue({ value }: { value: string }) {
-  const parsed = /^(\$?)(\d+(?:\.\d+)?)([A-Za-z+%]*)$/.exec(value);
-  // Codes such as NAICS 237110 are identifiers, not quantities — don't count them up.
-  const match = parsed && Number(parsed[2]) < 1000 ? parsed : null;
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref);
-  const target = match ? Number(match[2]) : 0;
-  const decimals = match?.[2]?.includes(".") ? (match[2].split(".")[1]?.length ?? 0) : 0;
-  const [current, setCurrent] = useState(target);
-
-  useEffect(() => {
-    if (!match || !inView) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    const start = performance.now();
-    const duration = 1400;
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      setCurrent(target * (1 - Math.pow(1 - progress, 3)));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inView, target]);
-
-  if (!match) return <span ref={ref}>{value}</span>;
-  return (
-    <span ref={ref} className="tabular-nums">
-      {match[1]}
-      {current.toFixed(decimals)}
-      {match[3]}
-    </span>
-  );
-}
-
-export function StatBand({ stats, label }: { stats: BandStat[]; label: string }) {
-  return (
-    <section aria-label={label} className="surface-dark border-y border-border bg-[#13203d]">
-      <ul className="site-container grid grid-cols-2 py-2 sm:py-4 lg:grid-cols-4">
-        {stats.map((stat, index) => {
-          const long = stat.value.length > 7 && !stat.label;
-          return (
-            <Reveal
-              as="li"
-              key={`${stat.value}-${stat.caption}`}
-              delay={index * 90}
-              className={cn(
-                "flex min-w-0 flex-col items-center justify-center gap-2.5 border-border px-3 py-6 text-center sm:gap-3 sm:px-6 sm:py-7",
-                index % 2 === 1 && "border-l",
-                index >= 2 && "border-t",
-                "lg:border-t-0",
-                index > 0 && "lg:border-l",
-              )}
-            >
-              <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-5">
-                <stat.icon
-                  className="size-8 shrink-0 text-on-dark sm:size-11"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <span className="text-center font-display font-semibold uppercase leading-[0.95] text-on-dark sm:text-left">
-                  <span
-                    className={cn(
-                      "block whitespace-nowrap",
-                      long
-                        ? "text-[1.3rem] sm:text-[2rem]"
-                        : stat.value.length > 6
-                          ? "text-[1.45rem] sm:text-[2.1rem]"
-                          : "text-[2.1rem] sm:text-[2.6rem]",
-                    )}
-                  >
-                    <StatValue value={stat.value} />
-                  </span>
-                  {stat.label ? (
-                    <span className="block text-base tracking-[0.06em] sm:text-xl">
-                      {stat.label}
-                    </span>
-                  ) : null}
-                </span>
-              </div>
-              <p className="text-[0.88rem] leading-snug text-on-dark sm:text-[1.02rem]">
-                {stat.caption}
-              </p>
-            </Reveal>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 

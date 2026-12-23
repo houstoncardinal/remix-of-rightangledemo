@@ -59,9 +59,12 @@ import { cn } from "@/lib/utils";
 import {
   Button,
   Drawer,
+  DrawerFooter,
   Empty,
   Field,
   Fill,
+  FormSection,
+  SwitchRow,
   Kpi,
   KpiRow,
   Loading,
@@ -593,20 +596,59 @@ const toMoney = (value: string) => {
 
 function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
   const save = useSaveJob();
-  const [draft, setDraft] = useState<Draft>(() => toDraft(job ?? emptyJob()));
+  const [start] = useState<Draft>(() => toDraft(job ?? emptyJob()));
+  const [draft, setDraft] = useState<Draft>(start);
   const [problem, setProblem] = useState("");
+  const [tried, setTried] = useState(false);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
+  const dirty = JSON.stringify(draft) !== JSON.stringify(start);
+
+  // What a live posting can't go without (drafts only need a title).
+  const remote = draft.workplace === "Remote";
+  const needs = {
+    title: draft.title.trim().length >= 2,
+    location: remote || (draft.city.trim().length > 0 && draft.state.trim().length === 2),
+    summary: draft.summary.trim().length >= 30,
+    about: draft.about.trim().length >= 40,
+    duties: toLines(draft.responsibilities).length > 0,
+    requirements: toLines(draft.requirements).length > 0,
+  };
+  const missing = [
+    !needs.title && "a job title",
+    !needs.location && "a city and state",
+    !needs.summary && "a summary (30+ characters)",
+    !needs.about && "an “About the role” paragraph",
+    !needs.duties && "at least one duty",
+    !needs.requirements && "at least one requirement",
+  ].filter((value): value is string => Boolean(value));
+  const doneCount = Object.values(needs).filter(Boolean).length;
+  const payMinValue = toMoney(draft.payMin);
+  const payMaxValue = toMoney(draft.payMax);
+  const payError =
+    payMinValue !== null && payMaxValue !== null && payMaxValue < payMinValue
+      ? "The top of the range is lower than the bottom."
+      : undefined;
+  const linkError =
+    draft.externalUrl && !/^https?:\/\//.test(draft.externalUrl)
+      ? "Links must start with https://"
+      : undefined;
+  const show = (ok: boolean, message: string) => (tried && !ok ? message : undefined);
+
+  const close = () => {
+    if (dirty && !window.confirm("Close without saving your changes?")) return;
+    onClose();
+  };
 
   const submit = (status?: JobStatus) => {
     setProblem("");
-    if (draft.title.trim().length < 2) return setProblem("Give the job a title.");
-    const payMin = toMoney(draft.payMin);
-    const payMax = toMoney(draft.payMax);
-    if (payMin !== null && payMax !== null && payMax < payMin)
-      return setProblem("The top of the pay range is lower than the bottom.");
-    if (draft.externalUrl && !/^https?:\/\//.test(draft.externalUrl))
-      return setProblem("The outside listing link must start with https://");
+    setTried(true);
+    const target = status ?? draft.status;
+    if (!needs.title) return setProblem("Give the job a title.");
+    if (payError) return setProblem(payError);
+    if (linkError) return setProblem("The Indeed link must start with https://");
+    if (target === "open" && missing.length)
+      return setProblem(`To publish, add ${joinList(missing)}. Or save it as a draft.`);
     const input: JobInput & { id?: string } = {
       ...draft,
       responsibilities: toLines(draft.responsibilities),
@@ -614,11 +656,11 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
       preferred: toLines(draft.preferred),
       certifications: toLines(draft.certifications),
       benefits: toLines(draft.benefits),
-      payMin,
-      payMax,
+      payMin: payMinValue,
+      payMax: payMaxValue,
       closesAt: draft.closesAt,
       openings: Math.max(1, Math.round(Number(draft.openings) || 1)),
-      status: status ?? draft.status,
+      status: target,
       ...(job ? { id: job.id } : {}),
     };
     save.mutate(input, {
@@ -628,58 +670,85 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
   };
 
   const preview = payRange({
-    payMin: toMoney(draft.payMin),
-    payMax: toMoney(draft.payMax),
+    payMin: payMinValue,
+    payMax: payMaxValue,
     payPeriod: draft.payPeriod,
     showPay: draft.showPay,
   });
+  const hasDetails = Boolean(draft.schedule || draft.travel || draft.closesAt || draft.externalUrl);
 
   return (
     <Drawer
       label={job ? `Edit ${job.title}` : "Post a job"}
-      title={job ? "Edit job" : "Post a job"}
+      title={job ? draft.title || "Edit job" : "Post a job"}
+      icon={<BriefcaseBusiness />}
       subtitle={
         job ? (
-          <span>
-            /careers/{job.slug} ·{" "}
+          <span className="flex flex-wrap items-center gap-1.5">
+            /careers/{job.slug}
             <Pill tone={STATUS_TONE[job.status]}>{statusLabel(job.status)}</Pill>
           </span>
         ) : (
-          "Save as a draft to finish later, or publish to go live now."
+          "Save a draft to finish later, or publish to go live on the careers page now."
         )
       }
-      onClose={onClose}
+      onClose={close}
       width="max-w-3xl"
+      progress={{ done: doneCount, total: Object.keys(needs).length }}
+      sections={[
+        { id: "job-role", label: "Role", required: true, done: needs.title },
+        { id: "job-location", label: "Location", required: true, done: needs.location },
+        { id: "job-pay", label: "Pay", done: Boolean(preview) },
+        {
+          id: "job-description",
+          label: "Description",
+          required: true,
+          done: needs.summary && needs.about && needs.duties && needs.requirements,
+        },
+        { id: "job-details", label: "Details", done: hasDetails },
+        { id: "job-visibility", label: "Visibility" },
+      ]}
+      onSubmit={() => submit()}
       footer={
-        <>
-          <p className="text-sm text-rose-700" role="alert">
-            {problem}
-          </p>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
+        <DrawerFooter
+          shortcut
+          error={Boolean(problem)}
+          message={
+            problem ? (
+              problem
+            ) : draft.status !== "open" && missing.length && tried ? (
+              <>Still needed to publish: {joinList(missing)}.</>
+            ) : undefined
+          }
+        >
+          <Button variant="ghost" onClick={close} className="max-sm:hidden">
+            Cancel
+          </Button>
+          {draft.status === "open" ? (
+            <Button onClick={() => submit()} disabled={save.isPending}>
+              {save.isPending ? "Saving…" : "Save changes"}
             </Button>
-            {draft.status === "open" ? (
-              <Button onClick={() => submit()} disabled={save.isPending}>
-                {save.isPending ? "Saving…" : "Save changes"}
+          ) : (
+            <>
+              <Button variant="secondary" onClick={() => submit()} disabled={save.isPending}>
+                Save {statusLabel(draft.status).toLowerCase()}
               </Button>
-            ) : (
-              <>
-                <Button variant="secondary" onClick={() => submit()} disabled={save.isPending}>
-                  Save as {statusLabel(draft.status).toLowerCase()}
-                </Button>
-                <Button onClick={() => submit("open")} disabled={save.isPending}>
-                  {save.isPending ? "Saving…" : "Publish live"}
-                </Button>
-              </>
-            )}
-          </div>
-        </>
+              <Button onClick={() => submit("open")} disabled={save.isPending}>
+                {save.isPending ? "Saving…" : "Publish live"}
+              </Button>
+            </>
+          )}
+        </DrawerFooter>
       }
     >
-      <div className="space-y-8">
-        <Section title="The role">
-          <Field label="Job title" className="sm:col-span-2">
+      <div className="space-y-4">
+        <FormSection id="job-role" title="The role" required done={needs.title}>
+          <Field
+            label="Job title"
+            className="sm:col-span-2"
+            required
+            error={show(needs.title, "Give the job a title.")}
+          >
             <input
               className={inputClass}
               value={draft.title}
@@ -745,9 +814,15 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               onChange={(event) => set("openings", Number(event.target.value))}
             />
           </Field>
-        </Section>
+        </FormSection>
 
-        <Section title="Location">
+        <FormSection
+          id="job-location"
+          title="Location"
+          required
+          done={needs.location}
+          description="Where the work happens. Remote jobs don’t need a city."
+        >
           <Field label="Work setting">
             <select
               className={inputClass}
@@ -760,7 +835,11 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
             </select>
           </Field>
           <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-3">
-            <Field label="City">
+            <Field
+              label="City"
+              required={!remote}
+              error={show(needs.location || Boolean(draft.city.trim()), "Add a city.")}
+            >
               <input
                 className={inputClass}
                 value={draft.city}
@@ -769,7 +848,11 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
                 maxLength={80}
               />
             </Field>
-            <Field label="State">
+            <Field
+              label="State"
+              required={!remote}
+              error={show(needs.location || draft.state.length === 2, "2 letters")}
+            >
               <input
                 className={cn(inputClass, "uppercase")}
                 value={draft.state}
@@ -791,10 +874,12 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               maxLength={160}
             />
           </Field>
-        </Section>
+        </FormSection>
 
-        <Section
+        <FormSection
+          id="job-pay"
           title="Pay"
+          done={Boolean(preview)}
           description={
             preview ? `Shows as ${preview}` : "Jobs that show pay get noticeably more applicants."
           }
@@ -809,7 +894,7 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
                 placeholder="28"
               />
             </Field>
-            <Field label="To">
+            <Field label="To" error={payError}>
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -829,18 +914,31 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               </select>
             </Field>
           </div>
-          <Toggle
+          <SwitchRow
+            className="sm:col-span-2"
             checked={draft.showPay}
             onChange={(value) => set("showPay", value)}
             label="Show pay on the careers page"
+            hint="California law requires a pay range on public job postings."
           />
-        </Section>
+        </FormSection>
 
-        <Section title="Description" description="Lists take one item per line.">
+        <FormSection
+          id="job-description"
+          title="Description"
+          required
+          done={needs.summary && needs.about && needs.duties && needs.requirements}
+          description="Lists take one item per line. Pasted bullets are cleaned up for you."
+        >
           <Field
             label="Summary"
-            hint={`Shown in the job list and Google · ${draft.summary.length}/400`}
+            hint={`Shown in the job list and on Google · ${draft.summary.length}/400`}
             className="sm:col-span-2"
+            required
+            error={show(
+              needs.summary,
+              `Write at least 30 characters (${draft.summary.trim().length} so far).`,
+            )}
           >
             <textarea
               className={cn(inputClass, "min-h-20")}
@@ -853,6 +951,8 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
             label="About the role"
             hint="Blank line between paragraphs"
             className="sm:col-span-2"
+            required
+            error={show(needs.about, "Add a short paragraph about the role.")}
           >
             <textarea
               className={cn(inputClass, "min-h-36")}
@@ -863,11 +963,15 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
           </Field>
           <ListField
             label="What you’ll do"
+            required
+            error={show(needs.duties, "Add at least one duty.")}
             value={draft.responsibilities}
             onChange={(value) => set("responsibilities", value)}
           />
           <ListField
             label="What you bring"
+            required
+            error={show(needs.requirements, "Add at least one requirement.")}
             value={draft.requirements}
             onChange={(value) => set("requirements", value)}
           />
@@ -891,9 +995,16 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               "Medical, dental and vision\nPaid time off\nPaid training and certifications"
             }
           />
-        </Section>
+        </FormSection>
 
-        <Section title="Schedule & details">
+        <FormSection
+          id="job-details"
+          title="Schedule & details"
+          optional
+          defaultOpen={hasDetails}
+          done={hasDetails}
+          description="Schedule, travel, closing date and an Indeed link."
+        >
           <Field label="Schedule" hint="Optional">
             <input
               className={inputClass}
@@ -923,7 +1034,11 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               onChange={(event) => set("closesAt", event.target.value)}
             />
           </Field>
-          <Field label="Same job on Indeed (link)" hint="Optional—offered as a second way to apply">
+          <Field
+            label="Same job on Indeed (link)"
+            hint="Optional—offered as a second way to apply"
+            error={linkError}
+          >
             <input
               className={inputClass}
               type="url"
@@ -933,9 +1048,9 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               placeholder="https://www.indeed.com/…"
             />
           </Field>
-        </Section>
+        </FormSection>
 
-        <Section title="Visibility">
+        <FormSection id="job-visibility" title="Visibility">
           <Field label="Status" className="sm:col-span-2">
             <div className="grid gap-2 sm:grid-cols-2">
               {JOB_STATUSES.map((item) => (
@@ -963,39 +1078,21 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               ))}
             </div>
           </Field>
-          <Toggle
+          <SwitchRow
             checked={draft.featured}
             onChange={(value) => set("featured", value)}
-            label="Feature at the top of the careers page"
+            label="Feature it"
+            hint="Pinned to the top of the careers page."
           />
-          <Toggle
+          <SwitchRow
             checked={draft.urgent}
             onChange={(value) => set("urgent", value)}
-            label="Show a “Hiring now” badge"
+            label="“Hiring now” badge"
+            hint="Flags the job as urgent."
           />
-        </Section>
+        </FormSection>
       </div>
     </Drawer>
-  );
-}
-
-function Section({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section>
-      <div className="mb-3 border-b border-slate-100 pb-2">
-        <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-brand">{title}</h3>
-        {description ? <p className="mt-0.5 text-xs text-slate-500">{description}</p> : null}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
-    </section>
   );
 }
 
@@ -1005,7 +1102,11 @@ function ListField({
   onChange,
   placeholder,
   className,
+  required = false,
+  error,
 }: {
+  required?: boolean;
+  error?: string | undefined;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -1017,6 +1118,8 @@ function ListField({
     <Field
       label={label}
       hint={`${items} item${items === 1 ? "" : "s"} · one per line`}
+      required={required}
+      error={error}
       {...(className ? { className } : {})}
     >
       <textarea
@@ -1026,39 +1129,6 @@ function ListField({
         {...(placeholder ? { placeholder } : {})}
       />
     </Field>
-  );
-}
-
-function Toggle({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  label: string;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-700 sm:col-span-2">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          "relative h-6 w-11 shrink-0 rounded-full transition-colors",
-          checked ? "bg-brand" : "bg-slate-300",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left]",
-            checked ? "left-[1.375rem]" : "left-0.5",
-          )}
-        />
-      </button>
-      {label}
-    </label>
   );
 }
 
@@ -2176,4 +2246,9 @@ function ApplicantDrawer({
       </div>
     </Drawer>
   );
+}
+
+function joinList(items: string[]) {
+  if (items.length < 2) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }

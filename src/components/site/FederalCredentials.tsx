@@ -99,20 +99,6 @@ export function FederalCredentials({
             {lead ??
               "Registrations, licenses and crew training, ready for contracting officers and prime contractors to check."}
           </p>
-          <Link
-            to="/why-choose-us"
-            hash="credentials"
-            className={cn(
-              "group mt-5 inline-flex items-center gap-2 self-start font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] transition-colors lg:mt-auto lg:pt-5",
-              dark ? "text-mist hover:text-white" : "text-brand hover:text-brand-ink",
-            )}
-          >
-            All licenses &amp; credentials
-            <ArrowRight
-              className="size-4 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
         </div>
 
         {/* Credentials */}
@@ -152,6 +138,23 @@ export function FederalCredentials({
                 ) : null}
               </div>
             ) : null}
+            {/* Every published record lives on Why Choose Us; this is the shortlist. */}
+            <div className="flex flex-col gap-2 border-t border-[#e3e7f0] bg-[#f7f8fb] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+              <p className="text-[0.84rem] leading-snug text-[#5a6680]">
+                Highlights from {items.length} credentials on record, updated as they renew.
+              </p>
+              <Link
+                to="/why-choose-us"
+                hash="credentials"
+                className="group inline-flex min-h-10 shrink-0 items-center gap-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:text-brand-ink"
+              >
+                View all certifications, licenses &amp; training
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
           </div>
           {dark ? (
             <div>

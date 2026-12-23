@@ -16,14 +16,16 @@ export const Route = createFileRoute("/llms-full.txt")({
           import("@/data/careers"),
         ]);
         const { readPublic } = await import("@/lib/credentials/repo.server");
-        const [posts, jobs, credentials] = await Promise.all([
+        const locationsRepo = await import("@/lib/locations/repo.server");
+        const [posts, jobs, credentials, locations] = await Promise.all([
           livePosts().catch(() => []),
           all<import("@/data/careers").Job>("jobs/")
             .then((list) => list.filter((job) => isLive(job)))
             .catch(() => []),
           readPublic().then((set) => set.items),
+          locationsRepo.readPublic(),
         ]);
-        return new Response(buildLlmsFullTxt({ posts, jobs, credentials }), {
+        return new Response(buildLlmsFullTxt({ posts, jobs, credentials, locations }), {
           headers: {
             "content-type": "text/plain; charset=utf-8",
             "cache-control": "public, max-age=60",

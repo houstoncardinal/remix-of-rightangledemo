@@ -48,7 +48,7 @@ const CAP_STATEMENT = "RAS capability statement";
 const SAM_SOURCE = "SAM.gov via SBA Small Business Search (profile updated 09/16/2026)";
 const CSLB_SOURCE = "CSLB license detail (checked 12/23/2026)";
 const NAICS_NOTE =
-  "On the capability statement but not in SAM.gov (checked 12/23/2026). Add it to SAM.gov, then show it on the website.";
+  "From the RAS capability statement; confirmed by RAS and shown on the website (12/23/2026). Not in the SAM.gov record yet: add it in SAM.gov so the two match.";
 
 const license = (
   slug: string,
@@ -85,9 +85,9 @@ const naics = (code: string, title: string, inSam: boolean, description = ""): S
   icon: "hash",
   ...(description ? { description } : {}),
   placements: ["wcu_naics", "summary_capabilities"],
-  verification: inSam ? "verified" : "needs_confirmation",
-  source: inSam ? SAM_SOURCE : CAP_STATEMENT,
-  ...(inSam ? {} : { notes: NAICS_NOTE, published: false }),
+  verification: "verified",
+  source: inSam ? SAM_SOURCE : `${CAP_STATEMENT}, confirmed by RAS (12/23/2026)`,
+  ...(inSam ? {} : { notes: NAICS_NOTE }),
 });
 
 const training = (
@@ -343,6 +343,7 @@ export const SEED_CREDENTIALS: SeedCredential[] = [
     icon: "shield-check",
     placements: [
       "wcu_licenses",
+      "summary_home",
       "summary_government",
       "summary_contact",
       "summary_capability_pages",

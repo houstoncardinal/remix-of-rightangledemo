@@ -184,7 +184,7 @@ export const divisions: Division[] = [
     metaTitle: "Safety Division: Confined Space Rescue & Safety Audits | RAS",
     heading: "Confined space rescue, safety audits & emergency response",
     metaDescription:
-      "Safety-driven operations, confined space entry and rescue, safety audits, and 24/7/365 emergency response by OSHA 10/30, HAZWOPER 40 and FEMA-trained crews.",
+      "Safety-driven operations, confined space entry and rescue, safety audits, and 24/7/365 emergency response by trained, credentialed crews.",
     heroText:
       "Safety-driven operations for high-consequence environments—credentialed crews, confined space capability, and 24/7/365 emergency response that protect your people and keep your operation running.",
     overview:
@@ -193,7 +193,7 @@ export const divisions: Division[] = [
       title: "Safety is how we work—not a line item.",
       paragraphs: [
         "RAS teams routinely work inside active manufacturing facilities, distribution centers, utility systems, and government installations—environments where operations continue while work is performed and a single lapse carries real consequences. Safety-driven operations are the reason federal and commercial clients trust us there.",
-        "Our crews carry OSHA 10 and OSHA 30 training, 40-hour HAZWOPER certification, confined space qualification, CPR / First Aid / AED certification, and FEMA incident management training, and our team includes TWIC credential holders for secure and port facilities. Every task is planned around the hazards, the people, and the operation that has to keep running.",
+        "Our crews carry current {{training}} training and credentials. Every task is planned around the hazards, the people, and the operation that has to keep running.",
         "When something does go wrong, the same accountable team responds. Our 24/7/365 emergency response capability covers disaster recovery and infrastructure failure response—so you are never left searching for help in the middle of an event.",
       ],
     },
@@ -229,7 +229,7 @@ export const divisions: Division[] = [
           "Infrastructure failure response",
           "Flood response & water / mold mitigation",
           "Hazardous material spill response",
-          "FEMA incident management–trained staff",
+          "{{cred:fema-incident-management}}–trained staff",
         ],
         image: field("bypass-pump-night"),
         icon: Siren,
@@ -260,10 +260,10 @@ export const divisions: Division[] = [
         items: [
           "General safety training programs for your teams",
           "Credentialed safety personnel on your site",
-          "OSHA 10 & 30–trained crews",
-          "HAZWOPER 40–certified personnel",
+          "{{cred:osha-10-30}}–trained crews",
+          "{{cred:hazwoper-40}}–trained personnel",
           "CPR / First Aid / AED–certified staff",
-          "TWIC credential holders for secure & port facilities",
+          "{{cred:twic}} credential holders for secure & port facilities",
         ],
         image: field("site-briefing-team"),
         icon: GraduationCap,
@@ -285,7 +285,7 @@ export const divisions: Division[] = [
       {
         question: "What safety certifications do RAS crews hold?",
         answer:
-          "RAS crews complete OSHA 10 and OSHA 30 training, hold 40-hour HAZWOPER, confined space, and CPR / First Aid / AED certifications, and are trained in FEMA incident management. Our team also includes TWIC credential holders for secure facilities.",
+          "RAS crews hold current training and credentials in {{!training}}. Each is tracked with its expiration date and listed under Credentials & Compliance on our Why Choose Us page.",
       },
       {
         question: "Does RAS provide confined space rescue standby?",
@@ -707,12 +707,12 @@ export const divisions: Division[] = [
           "RAS maintains the registrations federal programs require—so contracting officers and prime contractors can engage us without delay.",
         ],
         items: [
-          "Active SAM registration",
-          "PIEE & SPRS registered",
-          "NIST 800-171 compliance planning",
-          "CMMC Level 1",
+          "{{cred:sam-registration}} registration",
+          "{{cred:piee-registered}} & {{cred:sprs-registered}}",
+          "{{cred:nist-800-171-planning}}",
+          "{{cred:cmmc-level-1}}",
           "{{!ids}}",
-          "NMSDC certified MBE",
+          "{{mbe}}",
         ],
         image: "/images/field/secured-site-trailer.jpg",
         icon: Landmark,
@@ -748,8 +748,7 @@ export const divisions: Division[] = [
       },
       {
         question: "Is RAS registered for federal contracting?",
-        answer:
-          "Yes. RAS has {{!sam_ids}}, is PIEE and SPRS registered, is CMMC Level 1, maintains NIST 800-171 compliance planning, and is an NMSDC-certified Minority Business Enterprise.",
+        answer: "Yes. RAS holds {{!federal}}. RAS is an {{mbe_name}}.",
       },
     ],
     cta: {
@@ -794,7 +793,7 @@ export const divisions: Division[] = [
       title: "The right people make everything possible.",
       paragraphs: [
         "RAS is structured to rapidly assess complex challenges, mobilize resources, and execute in active operational environments. When a client needs labor, equipment, and expertise on site—across the country or outside the continental United States—we deploy a team that arrives ready to work.",
-        "Our people are uniformed, trained, and credentialed: skilled facility technicians, certified welders and inspectors, confined space specialists, and TWIC credential holders, backed by OSHA 10/30 and HAZWOPER 40 training. That’s how we’ve supported our longest-standing client for more than 13 years and run nationwide multi-site programs.",
+        "Our people are uniformed, trained, and credentialed: skilled facility technicians, certified welders and inspectors, and confined space specialists. Training and credentials include {{training}}. That’s how we’ve supported our longest-standing client for more than 13 years and run nationwide multi-site programs.",
         "Remote, contingency, and expeditionary requirements are part of our capability, too—with a single point of accountability from mobilization to demobilization.",
       ],
     },
@@ -844,8 +843,8 @@ export const divisions: Division[] = [
           "Skilled facility technicians",
           "Certified welders & CWI inspectors",
           "Confined space entry supervisors",
-          "TWIC credential holders",
-          "OSHA 10/30 & HAZWOPER 40 trained",
+          "{{cred:twic}} credential holders",
+          "{{cred:osha-10-30}} & {{cred:hazwoper-40}} trained",
         ],
         image: field("pump-install-crew"),
         icon: HardHat,
@@ -893,7 +892,7 @@ export const divisions: Division[] = [
       {
         question: "What kinds of personnel does RAS deploy?",
         answer:
-          "RAS deploys skilled facility technicians, certified welders and CWI inspectors, confined space entry supervisors and rescue teams, TWIC credential holders, and on-call facility staff—trained in OSHA 10/30 and HAZWOPER 40.",
+          "RAS deploys skilled facility technicians, certified welders and CWI inspectors, confined space entry supervisors and rescue teams, and on-call facility staff. Training and credentials include {{training}}.",
       },
     ],
     cta: {
@@ -922,7 +921,7 @@ export const divisions: Division[] = [
     metaTitle: "Sustainables Division: Water, Remediation & EV | RAS",
     heading: "Water, wastewater, remediation & EV charging infrastructure",
     metaDescription:
-      "Water and wastewater management, water reuse, stormwater, EV charging and remediation—backed by an EPA ID and HAZWOPER-certified crews.",
+      "Water and wastewater management, water reuse, stormwater, EV charging and environmental remediation by trained, credentialed crews.",
     heroText:
       "Water and wastewater management, water reuse, stormwater systems, EV charging infrastructure, and environmental compliance that protect critical resources and build resilient infrastructure.",
     overview:
@@ -993,7 +992,7 @@ export const divisions: Division[] = [
         title: "Remediation & Waste Management",
         lines: ["Safe cleanup.", "Clear communication."],
         paragraphs: [
-          "Remediation and waste management by HAZWOPER-certified teams—assessing, planning, and safely remediating while communicating clearly with you, your leadership, and regulators.",
+          "Remediation and waste management by trained teams—assessing, planning, and safely remediating while communicating clearly with you, your leadership, and regulators. Crews hold {{cred:hazwoper-40}} training.",
         ],
         items: [
           "Remediation services",
@@ -1059,7 +1058,7 @@ export const divisions: Division[] = [
       {
         question: "Is RAS registered for environmental work?",
         answer:
-          "Yes. RAS holds {{epa}}. Its personnel are HAZWOPER 40 trained. RAS is registered under {{naics:562910}} and {{naics:541620}}.",
+          "Yes. RAS holds {{epa}}. Its personnel hold {{cred:hazwoper-40}} training. RAS is registered under {{naics:562910}} and {{naics:541620}}.",
       },
     ],
     cta: {

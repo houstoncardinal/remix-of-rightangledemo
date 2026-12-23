@@ -33,7 +33,7 @@ import {
 import { demoDay, demoSubmissions, demoTickets, isDemoId } from "@/data/demo";
 import { cleanLine, cleanText, guardSubmission, visibleError } from "./form-security";
 import { ipinfoEnabled, lookupIp } from "./ipinfo";
-import { all, blobsKV, kv, resetStorage, sha, storageStatus } from "./store";
+import { all, blobsKV, getMany, kv, resetStorage, sha, storageStatus } from "./store";
 
 /* ------------------------------------------------------------ Storage -- */
 
@@ -740,11 +740,8 @@ export const getAnalytics = createServerFn({ method: "GET" })
     const dates = Array.from({ length: data.days * 2 }, (_, index) =>
       pacificDate(new Date(Date.now() - index * 86_400_000)),
     ).reverse();
-    const rows = await Promise.all(
-      dates.map(
-        async (date) => (await store.get<DayStats>(`analytics/days/${date}`)) ?? emptyDay(date),
-      ),
-    );
+    const found = await getMany<DayStats>(dates.map((date) => `analytics/days/${date}`));
+    const rows = dates.map((date) => found.get(`analytics/days/${date}`) ?? emptyDay(date));
     const demo = (await readSettings()).demo;
     const add = (a: Record<string, number>, b: Record<string, number>) => {
       const out = { ...a };

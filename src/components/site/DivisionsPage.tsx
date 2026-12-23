@@ -1,35 +1,19 @@
 import { Link } from "@tanstack/react-router";
-import {
-  CalendarDays,
-  Clock3,
-  Handshake,
-  HardHat,
-  Layers,
-  ShieldCheck,
-  Truck,
-  Wrench,
-} from "lucide-react";
+import { Handshake, HardHat, ShieldCheck, Truck } from "lucide-react";
 import { ArrowRight } from "@/components/site/icons";
 
-import { coreCapabilities } from "@/data/company";
 import { markets } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { marketDetails } from "@/data/panels";
 import { cn } from "@/lib/utils";
-import {
-  BandHeading,
-  BandIcon,
-  LandingHero,
-  PanelStrip,
-  PartnerBand,
-  PillarBand,
-  StatBand,
-} from "./Landing";
+import { BandHeading, BandIcon, LandingHero, PanelStrip, PartnerBand, PillarBand } from "./Landing";
 import { pillars } from "./pillars";
 import { ButtonLink, Reveal } from "./Shared";
+import { useFill } from "./credentials/context";
 import { altFor, srcSetFor } from "@/data/image-catalog";
 
 export function DivisionsPage() {
+  const { fill } = useFill();
   return (
     <>
       <LandingHero
@@ -213,21 +197,6 @@ export function DivisionsPage() {
         action={{ label: "View all markets", to: "/markets" }}
       />
 
-      <StatBand
-        label="Divisions by the numbers"
-        stats={[
-          { icon: Layers, value: "6", label: "Divisions", caption: "One accountable partner" },
-          {
-            icon: Wrench,
-            value: String(coreCapabilities.length),
-            label: "Capabilities",
-            caption: "One accountable partner",
-          },
-          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
-          { icon: Clock3, value: "24/7/365", caption: "Response capability" },
-        ]}
-      />
-
       <PillarBand
         id="one-partner"
         eyebrow="Why one partner"
@@ -255,7 +224,9 @@ export function DivisionsPage() {
           {
             key: "safety",
             title: "Safety-driven operations",
-            text: "OSHA 10/30, HAZWOPER 40 and FEMA-trained teams on every site.",
+            text:
+              fill("{{training}}-trained teams on every site.") ||
+              "Trained, credentialed teams on every site.",
             icon: <BandIcon icon={ShieldCheck} className="size-14" />,
           },
         ]}

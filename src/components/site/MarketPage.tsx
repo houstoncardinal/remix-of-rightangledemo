@@ -1,24 +1,15 @@
 import {
-  Award,
   BadgeCheck,
   Car,
-  Clock3,
-  Droplets,
-  EvCharger,
   Factory,
   FerrisWheel,
   Hotel,
   Landmark,
-  Layers,
   Leaf,
-  MapPinned,
   Plane,
   Quote,
-  ShieldCheck,
-  Shovel,
   Store,
   Truck,
-  UsersRound,
   Warehouse,
   Waves,
 } from "lucide-react";
@@ -40,89 +31,14 @@ import {
   PanelStrip,
   PartnerBand,
   PillarBand,
-  StatBand,
-  type BandStat,
 } from "./Landing";
 import { pillarIcons } from "./pillars";
 import { ButtonLink, Reveal, TrustBadges } from "./Shared";
-import { bySlug, shownNumber, type PublicCredential } from "@/lib/credentials/model";
-import { useCredentials, useFill } from "./credentials/context";
+import { useFill } from "./credentials/context";
 
 import { srcSetFor } from "@/data/image-catalog";
 const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 export const industryIcon = (name: string) => industryIcons[industries.indexOf(name)] ?? Factory;
-
-/**
- * Figures for each market's stats band. Credential figures (CAGE, CMMC, MBE,
- * EPA ID) come from the live records and drop out when unpublished.
- */
-function liveMarketStats(slug: string, items: PublicCredential[]): BandStat[] {
-  const find = (key: string) => bySlug(items, key);
-  if (slug === "federal-defense") {
-    const cage = find("cage-code");
-    const cmmc = find("cmmc-level-1");
-    const mbe = find("nmsdc-mbe");
-    const stats: (BandStat | null)[] = [
-      cage && shownNumber(cage)
-        ? {
-            icon: Landmark,
-            value: shownNumber(cage),
-            label: "CAGE",
-            caption: find("sam-registration")
-              ? "Active SAM.gov registration"
-              : "Commercial & Government Entity code",
-          }
-        : null,
-      cmmc
-        ? {
-            icon: ShieldCheck,
-            value: "CMMC",
-            label: "Level 1",
-            caption: find("nist-800-171-planning") ? "NIST 800-171 planning" : "Cybersecurity",
-          }
-        : null,
-      mbe
-        ? { icon: BadgeCheck, value: "MBE", label: "Certified", caption: "NMSDC minority business" }
-        : null,
-      { icon: MapPinned, value: "OCONUS", caption: "& nationwide deployment" },
-    ];
-    return stats.filter((stat): stat is BandStat => stat !== null);
-  }
-  if (slug === "sustainability") {
-    const epa = find("epa-id");
-    return (marketStats[slug] ?? []).concat(
-      epa && shownNumber(epa)
-        ? [{ icon: BadgeCheck, value: "EPA", label: "ID", caption: shownNumber(epa) }]
-        : [],
-    );
-  }
-  return marketStats[slug] ?? [];
-}
-
-const marketStats: Record<string, BandStat[]> = {
-  "commercial-industrial": [
-    { icon: MapPinned, value: "Nationwide", caption: "Multi-site facility programs" },
-    { icon: Award, value: "13+", label: "Years", caption: "With our longest-standing client" },
-    { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging" },
-    { icon: UsersRound, value: "Fortune 50", caption: "Trusted by industry leaders" },
-  ],
-  infrastructure: [
-    {
-      icon: Droplets,
-      value: "Water",
-      label: "& Wastewater",
-      caption: "Systems built & maintained",
-    },
-    { icon: Shovel, value: "Civil", label: "& Utility", caption: "Site work to underground" },
-    { icon: Clock3, value: "24/7/365", caption: "Infrastructure failure response" },
-    { icon: Layers, value: "6", label: "Divisions", caption: "One accountable partner" },
-  ],
-  sustainability: [
-    { icon: Droplets, value: "Water", label: "Reuse", caption: "Recycling & conservation" },
-    { icon: Factory, value: "Wastewater", caption: "Management & discharge compliance" },
-    { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging" },
-  ],
-};
 
 /** One icon per market, in the order markets are listed. */
 export const MARKET_ICONS = [Factory, Landmark, Waves, Leaf];
@@ -138,7 +54,6 @@ export function MarketPage({ market }: { market: Market }) {
     marketDivisions.map((division) => division.title),
   );
   const proof = market.proof.map(getPastPerformance);
-  const { items } = useCredentials();
   const number = markets.findIndex((item) => item.path === market.path) + 1;
 
   // Flow for a buyer: what this market needs → who delivers it → proof →
@@ -212,11 +127,6 @@ export function MarketPage({ market }: { market: Market }) {
           ...projectLink(item),
         }))}
         action={{ label: "All past performance", to: "/capabilities" }}
-      />
-
-      <StatBand
-        label={`${market.title} by the numbers`}
-        stats={liveMarketStats(market.slug, items)}
       />
 
       {/* 4. Federal readiness (government markets): why federal clients choose RAS,

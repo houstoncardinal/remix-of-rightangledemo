@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Layers, MapPinned, UsersRound } from "lucide-react";
 import { ArrowRight } from "@/components/site/icons";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
@@ -9,7 +8,7 @@ import { markets } from "@/data/markets";
 import { marketDetails, waterDetails } from "@/data/panels";
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
-import { PanelStrip, PartnerBand, PillarBand, StatBand, type Panel } from "./Landing";
+import { PanelStrip, PartnerBand, PillarBand, type Panel } from "./Landing";
 import { pillars } from "./pillars";
 import { ButtonLink, Reveal, TrustBadges } from "./Shared";
 
@@ -55,15 +54,6 @@ export function HomePage() {
       />
       <WaterBand />
       <CapabilityIndex />
-      <StatBand
-        label="RAS by the numbers"
-        stats={[
-          { icon: MapPinned, value: "Nationwide", caption: "Deployment capability" },
-          { icon: CalendarDays, value: "17+", label: "Years", caption: "Proven performance" },
-          { icon: UsersRound, value: "Fortune 50", caption: "Trusted by industry leaders" },
-          { icon: Layers, value: "6", label: "Divisions", caption: "One accountable partner" },
-        ]}
-      />
       <FederalCredentials
         placement="summary_home"
         id="credentials"
@@ -498,9 +488,11 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     };
   }, [section]);
 
-  const fit = "absolute inset-0 -z-20 size-full object-cover object-[68%_center] xl:object-center";
+  // Pinned to the top so only the bottom of the clip is trimmed; the right
+  // edge is favoured where the frame is cropped sideways, keeping the vest in view.
+  const fit = "absolute inset-0 size-full object-cover object-[88%_0%] md:object-[100%_0%]";
   return (
-    <>
+    <div className="absolute inset-x-0 top-0 -z-20 aspect-video overflow-hidden md:bottom-0 md:aspect-auto">
       {/* The opening frame as a responsive image (phones get a small WebP);
           the video has no poster of its own and covers it once it plays. */}
       <img
@@ -531,55 +523,69 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
           </>
         ) : null}
       </video>
-    </>
+    </div>
   );
 }
 
+/**
+ * The homepage hero. The footage is pinned to its top edge and the band is
+ * sized from the viewport width (38vw + 4rem on tablets and up, a 16:9 window on
+ * phones), so only the bottom of the clip is ever trimmed and the RAS logo
+ * on the vest (77–92% across, 55–68% down the frame) is never cropped or
+ * covered by the copy.
+ */
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   return (
     <section
       ref={ref}
       aria-label="Right Angle Solutions"
-      className="surface-dark relative isolate flex min-h-[540px] items-center overflow-hidden bg-navy-deep py-14 sm:min-h-[600px] sm:py-20 lg:min-h-[640px] 2xl:min-h-[700px]"
+      className="surface-dark relative isolate overflow-hidden bg-navy-deep pb-9 pt-[calc(56.25vw-1rem)] md:flex md:min-h-[max(36rem,calc(38vw+4rem))] md:items-center md:py-14 lg:py-16"
     >
       <HeroVideo section={ref} />
-      <div className="hero-overlay absolute inset-0 -z-10" aria-hidden="true" />
-      <div className="absolute inset-0 -z-10 bg-navy-deep/45 md:hidden" aria-hidden="true" />
+      {/* Phones: the footage is a full-frame window above the copy, fading
+          into the navy beneath the vest logo. */}
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,color-mix(in_oklab,var(--navy-deep)_55%,transparent),transparent_35%)]"
+        className="home-hero-fade absolute inset-x-0 top-0 -z-10 aspect-video md:hidden"
         aria-hidden="true"
       />
+      {/* Tablets and up: shade only the copy side; the vest stays clear. */}
+      <div className="home-hero-shade absolute inset-0 -z-10 hidden md:block" aria-hidden="true" />
 
       <div className="site-container relative">
-        <div className="max-w-[40rem]">
-          <p className="font-display text-lg font-medium uppercase leading-snug tracking-[0.28em] text-on-dark animate-in fade-in slide-in-from-bottom-3 duration-700 sm:text-xl">
-            Complex challenges.
-            <br />
-            <span className="text-mist">Real solutions.</span>
+        <div className="max-w-[36rem] md:max-w-[28rem] lg:max-w-[38rem] 2xl:max-w-[42rem]">
+          <p className="flex items-center gap-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.24em] text-mist animate-in fade-in slide-in-from-bottom-3 duration-700 sm:text-[0.9rem] lg:text-[0.95rem]">
+            <span className="h-0.5 w-7 shrink-0 bg-mist sm:w-9" aria-hidden="true" />
+            Complex challenges. Real solutions.
           </p>
-          <h1 className="display-title mt-4 text-[3.9rem] text-on-dark animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both sm:text-[5.5rem] lg:text-[6.6rem]">
+          <h1 className="display-title mt-3 text-[clamp(3.1rem,13vw,4.5rem)] text-on-dark animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both md:mt-4 md:text-[clamp(4.25rem,7.4vw,6.25rem)]">
             <span className="block">
               Built for
               <br />
               what’s next.
             </span>
-            <span className="mt-4 block font-display text-[1.1rem] font-semibold uppercase leading-snug tracking-[0.12em] text-mist sm:text-[1.35rem] lg:text-[1.5rem]">
+            <span className="mt-3 block text-balance font-display text-[clamp(0.95rem,3.9vw,1.15rem)] font-semibold leading-snug tracking-[0.1em] text-mist md:mt-4 md:text-[1.15rem] lg:text-[1.3rem]">
               Facility services, construction &amp; 24/7 emergency response
             </span>
           </h1>
-          <div
-            className="mt-7 h-1 w-14 bg-mist animate-in fade-in delay-300 duration-700 fill-mode-both"
-            aria-hidden="true"
-          />
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-on-dark animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.2rem]">
+          <p className="mt-4 max-w-[34rem] text-pretty text-[1rem] leading-relaxed text-on-dark/90 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.06rem] md:mt-6 md:border-l-2 md:border-mist/60 md:pl-5 lg:text-[1.15rem]">
             Right Angle Solutions delivers integrated construction, technical services, and
             workforce solutions to the most demanding commercial, industrial, and government
             organizations.
           </p>
-          <div className="hero-cta mt-9 flex flex-wrap gap-4 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both">
-            <ButtonLink to="/capabilities">Our capabilities</ButtonLink>
-            <ButtonLink to="/contact" hash="partner" variant="outline">
+          <div className="hero-cta mt-6 grid grid-cols-2 gap-2.5 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both sm:flex sm:flex-wrap sm:gap-4 md:mt-8">
+            <ButtonLink
+              to="/capabilities"
+              className="gap-2 px-3 text-[0.8rem] tracking-[0.06em] sm:gap-4 sm:px-6 sm:text-[0.95rem] sm:tracking-[0.09em]"
+            >
+              Our capabilities
+            </ButtonLink>
+            <ButtonLink
+              to="/contact"
+              hash="partner"
+              variant="outline"
+              className="gap-2 px-3 text-[0.8rem] tracking-[0.06em] backdrop-blur-[2px] sm:gap-4 sm:px-6 sm:text-[0.95rem] sm:tracking-[0.09em]"
+            >
               Partner with RAS
             </ButtonLink>
           </div>

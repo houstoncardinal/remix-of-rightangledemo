@@ -8,7 +8,15 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import netlify from "@netlify/vite-plugin-tanstack-start";
+
+// Netlify's Node-only emulation cannot run during Lovable config extraction.
+const onNetlify = process.env["NETLIFY"] === "true" &&
+  !process.env["LOVABLE_SANDBOX"] &&
+  !process.env["DEV_SERVER__PROJECT_PATH"] &&
+  !process.env["LOVABLE_NITRO_PRESET"];
+const deploymentPlugins = onNetlify
+  ? [(await import("@netlify/vite-plugin-tanstack-start")).default()]
+  : [];
 
 export default defineConfig({
   tanstackStart: {
@@ -19,7 +27,7 @@ export default defineConfig({
   // Target Netlify for production builds (overrides the default cloudflare-module preset).
   // In Lovable builds, LOVABLE_NITRO_PRESET takes precedence; on Netlify this pins netlify.
   nitro: { preset: "netlify" },
-  plugins: [netlify()],
+  plugins: deploymentPlugins,
   // The build day, used as <lastmod> for static pages in /sitemap.xml.
   vite: { define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) } },
 });
